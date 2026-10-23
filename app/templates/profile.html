@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_progress.html" import progress_card %}
+{% block title %}Profile · Math Practice{% endblock %}
+{% block content %}
+<div class="results">
+  <div class="page-head">
+    <h1>{{ current_user.name or current_user.email }}</h1>
+  </div>
+
+  {% if not insights %}
+    <p class="empty">No practice yet while logged in. Solve some problems or take a mock to see your analysis here.</p>
+  {% else %}
+    {% if overall %}
+      <section class="progress-overall">
+        <h2>Overall</h2>
+        {{ progress_card(overall, 'All subjects', none) }}
+      </section>
+    {% endif %}
+    {% if not overall.timed %}
+      <p class="muted small">
+        {% if timer_on %}Answer a practice question with the timer running and your speed shows up here.
+        {% else %}Turn on the question timer in <a href="{{ url_for('settings.page') }}">Settings</a> to see how fast you answer.{% endif %}
+      </p>
+    {% endif %}
+
+    {% if subjects %}
+      <section>
+        <h2>By subject</h2>
+        <div class="subject-grid">
+          {% for s in subjects %}
+            {{ progress_card(s, s.name, url_for('main.browse', part='aptitude') if s.id == 'aptitude' else url_for('main.browse', topic=s.id)) }}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section>
+      <h2>By topic</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Topic</th><th>Accuracy</th><th>Correct / attempted</th><th>Avg time</th><th>Trend</th><th>Mastery</th></tr></thead>
+          <tbody>
+            {% for t in insights %}
+              <tr>
+                <td><a href="{{ url_for('main.browse', topic=t.topic_id) }}">{{ t.name }}</a></td>
+                <td>
+                  {% if t.accuracy is none %}<span class="muted">—</span>
+                  {% else %}
+                    {% set acc = (t.accuracy * 100)|round|int %}
+                    <span class="bar-cell"><span class="bar"><span style="width: {{ acc }}%"></span></span>{{ acc }}%</span>
+                  {% endif %}
+                </td>
+                <td>{{ t.correct }} / {{ t.attempted }}</td>
+                <td>{{ t.avg_time_sec|duration if t.avg_time_sec else '—' }}</td>
+                <td>
+                  <span class="chip trend-{{ t.trend|replace(' ', '-') }}">
+                    {{ {'improving': '↑ Improving', 'declining': '↓ Declining', 'steady': '→ Steady',
+                        'not enough data': 'Not enough data'}[t.trend] }}
+                  </span>
+                </td>
+                <td>{{ t.mastery_score|round|int ~ '%' if t.mastery_score is not none else '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="profile-recs">
+    <section>
+      <h2>Practice this next</h2>
+      {% if not weak %}<p class="muted small">Not enough data yet to pick out weak topics.</p>{% endif %}
+      <ul class="history">
+        {% for t in weak %}
+          <li>
+            <span>{{ t.name }}</span>
+            <span class="muted small">{{ (t.accuracy * 100)|round|int }}% accuracy over {{ t.attempted }} attempts</span>
+            <a class="button" href="{{ url_for('main.browse', topic=t.topic_id) }}">Practice</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Try something new</h2>
+      {% if not untouched %}<p class="muted small">You've tried every topic.</p>{% endif %}
+      <ul class="history">
+        {% for t in untouched %}
+          <li>
+            <span>{{ t.name }}</span>
+            <a class="button" href="{{ url_for('main.browse', topic=t.topic_id) }}">Browse</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

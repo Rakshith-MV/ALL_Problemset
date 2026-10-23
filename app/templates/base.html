@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"{% if settings.theme != 'system' %} data-theme="{{ settings.theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Math Practice{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='katex/katex.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+{% block header %}
+  {% set ep = request.endpoint or '' %}
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="{{ url_for('main.browse') }}" class="brand">Math Practice</a>
+      <nav>
+        <a href="{{ url_for('main.browse') }}" class="{{ 'active' if ep in ('main.browse', 'main.solve') }}">Browse</a>
+        <a href="{{ url_for('main.mock_home') }}" class="{{ 'active' if ep.startswith('main.mock') }}">Mock<span class="wide-only"> exams</span></a>
+      </nav>
+      <span class="spacer"></span>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.login') }}" class="wide-only">Log in</a>
+        <a href="{{ url_for('auth.signup') }}" class="button wide-only">Sign up</a>
+      {% endif %}
+      {# Account menu: a native <details>, so it works without JavaScript (common.js adds close-on-outside-click). #}
+      <details class="user-menu">
+        <summary aria-label="Account menu" title="{{ (current_user.name or current_user.email) if current_user.is_authenticated else 'Menu' }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+          </svg>
+        </summary>
+        <div class="user-menu-panel">
+          {% if current_user.is_authenticated %}
+            <p class="user-menu-who">{{ current_user.name or current_user.email }}</p>
+            <a href="{{ url_for('auth.profile') }}" class="{{ 'active' if ep == 'auth.profile' }}">Profile</a>
+            <a href="{{ url_for('bookmarks.index') }}" class="{{ 'active' if ep.startswith('bookmarks.') }}">My bookmarks</a>
+            <a href="{{ url_for('notes.index') }}" class="{{ 'active' if ep.startswith('notes.') }}">My notebooks</a>
+          {% else %}
+            {# On a phone the header has no room for these, so they live here. #}
+            <a href="{{ url_for('auth.login') }}" class="narrow-only">Log in</a>
+            <a href="{{ url_for('auth.signup') }}" class="narrow-only">Sign up</a>
+            <hr class="narrow-only">
+          {% endif %}
+          <a href="{{ url_for('main.review') }}" class="{{ 'active' if ep.startswith('main.review') }}">Review questions</a>
+          <a href="{{ url_for('settings.page') }}" class="{{ 'active' if ep == 'settings.page' }}">Settings</a>
+          {% if session.admin %}
+            <form method="post" action="{{ url_for('main.review_logout') }}">
+              <button type="submit">Log out of Review</button>
+            </form>
+          {% endif %}
+          {% if current_user.is_authenticated %}
+            <hr>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <button type="submit">Log out</button>
+            </form>
+          {% endif %}
+        </div>
+      </details>
+    </div>
+  </header>
+{% endblock %}
+<main class="{% block main_class %}page{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="banner {{ category if category in ('ok', 'warn', 'error') else 'ok' }}" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='katex/katex.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

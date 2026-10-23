@@ -1,0 +1,13 @@
+id: quick-mixed-30
+title: Quick mixed set - 30 minutes
+description: Ten questions from every published paper, for a short timed session.
+duration_min: 30
+exams: []          # empty = all exams
+sections:
+  - {id: Q, name: Mixed, type: any, count: 10}
+topic_weights: {}
+scoring_rules:
+  verified: true
+  note: Practice scoring - +1 per correct answer, no negative marking.
+  by_section:
+    Q: {correct: 1, wrong: 0, blank: 0}

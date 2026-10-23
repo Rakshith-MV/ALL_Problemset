@@ -1,0 +1,104 @@
+# Math Practice
+
+Practice site for exam problems (TIFR GS so far): a filterable problem bank, practice mode with instant verdicts and hints, timed mock exams with per-topic results, and a Review screen for checking and publishing questions.
+
+It's one Flask app. Pages are rendered on the server with Jinja; a little plain JavaScript handles the exam timer, autosave, the Review preview, and typesetting maths with KaTeX (bundled, so it works offline).
+
+## Run it
+
+```sh
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt   # macOS/Linux: .venv/bin/python
+.venv/Scripts/python run.py                               # open http://127.0.0.1:8000
+```
+
+The database (`data/app.db`) is created and filled from `data/papers/` on the first page load.
+
+The Review screen asks for an admin token: the `ADMIN_TOKEN` environment variable, `dev` if unset. Set a real token before anyone else can reach the server.
+
+## Adding or changing a paper
+
+Put a `.md` file in `data/papers/` (copy `data/paper-template.md` to start), or upload it on the Review screen. That's all: the site notices new, changed and deleted files on the next page load and updates itself.
+
+- Questions start hidden unless the file says `default_status: published`. Publish them on the Review screen.
+- A file with a mistake is listed on the Review screen ("Paper files") with the error; the other papers keep working.
+- Edits made on the Review screen are never overwritten by the file. Use "Reset to file version" on a question to take the file's version again.
+- Deleting a file, or a question from a file, hides it rather than deleting it, so students' past results stay intact.
+- Topics not in `data/topics.yaml` are created automatically and named from their id.
+
+Prefer a spreadsheet? Fill in `data/paper-template.csv` and `data/paper-template.meta.yaml`, then
+`.venv/Scripts/python ingest/csv_to_paper.py my.csv my.meta.yaml -o data/papers/my-paper.md`.
+
+The full format and how the code works are in [docs/ADDING_PAPERS.md](docs/ADDING_PAPERS.md).
+
+## Question timer
+
+Logged-in students can switch on **Question timer** in Settings. A clock then runs on each problem from the moment it opens (pausing while the tab is hidden) and stops when the answer is checked; the time is shown with the verdict and saved with the attempt. Profile shows the average time per question, and per topic. An optional time limit (minutes, 0 for none) makes the clock blink once it's passed. Answers given with the timer off don't count towards the averages. Code: `static/js/question_timer.js`, `app/settings.py`.
+
+## Papers with a General Aptitude section (GATE)
+
+A section named "...Aptitude..." (or marked `aptitude: true` in the paper's front matter) is kept apart from the subject: Browse has a separate **General aptitude** tab for it, generated mocks never draw from it, and replaying the whole paper includes it. NAT answers can be a range (`answer: 0.55 to 0.59`), and text-extracted papers with page footers and stray OCR lines import with the strays turned into review notes. Details in [docs/ADDING_PAPERS.md](docs/ADDING_PAPERS.md).
+
+## Short-answer questions (NBHM)
+
+A question of type `SA` has a text box instead of options: the student types a number, an expression, a list (`376, 625`) or an interval (`[-2,1]`). It counts as right if it matches the key or any `accept:` line you add, comparing numbers and expressions by value (`1/2` = `0.5`, `4^2023` = `4^{2023}`, `9!` = `362880`, `3^(n-1)/2^(n-2)` = `2(3/2)^(n-1)`) and comma lists as sets. Matching rules and the file format are in [docs/ADDING_PAPERS.md](docs/ADDING_PAPERS.md); the code is `app/shortanswer.py`. The NBHM papers `data/papers/nbhm-comb-2023.md`, `-2024.md` and `-2025.md` use them (50 questions each: short answer, a few multiple select, and true/false, scored from the paper cover: +4 short answer, ±2 true/false). An older `papers.db` is upgraded to allow the new type the first time the app opens it.
+
+## Notebook
+
+Logged-in students get a private notebook beside each problem (the **Notebook** button on Solve): several pages per problem, each with typed text (`$maths$` is previewed), a sketch canvas, and pasted or dropped images. Everything autosaves. The **Notebook** screen lists recently attempted problems (practice and mocks) and every problem with notes, filtered by exam, year, paper or topic; tick any of them and **Download PDF** opens them in the print view with the print dialog ready. The print view has the same filters, plus which problems (with notes, attempted, or both) and what to include (questions and notes, questions only, notes only). Printed questions show their options with your last answer highlighted.
+
+**Settings** (top right) has the theme (match the device, light or dark) and notebook defaults (open on text or the sketch pad; open, closed or as last left). Logged-in users' settings are saved on their account; otherwise in the browser.
+
+Text and sketches (stored as pen strokes) live in `data/app.db`. Images are downscaled to at most 1600 px in the browser and saved under `data/notes/<user id>/`, with a 1.5 MB cap per image and 200 MB per student (see the limits at the top of `app/notes.py`). Back up `data/notes/` together with `data/app.db`.
+
+## Bookmarks
+
+Logged-in students can bookmark a problem with the **★ Bookmark** button on Solve and, if they like, add a short note (up to 500 characters; it autosaves). The **Bookmarks** screen lists every bookmarked problem with its note for editing or removal, and Browse has a "Bookmarked only" filter, so Previous/Next on Solve can step through just the bookmarks. Bookmarks are private to the account. For longer working use the notebook. Code: `app/bookmarks.py`, `static/js/bookmarks.js`.
+
+## Community answers
+
+Under each problem on Solve there's a **Community answers** thread. It stays locked until the student is logged in **and** has solved that problem (a correct practice answer, or a correct answer in a finished mock), so nobody sees answers to a problem they haven't worked through. Logged-out visitors and students who haven't solved it yet see a locked notice with the number of answers. Once it's open they can post an answer (`$maths$` works as in the paper files), vote other people's answers up or down (voting the same way again takes the vote back; you can't vote on your own), and comment on an answer. Answers are listed best-scored first. Authors can edit or delete their own posts; a deleted answer that has comments stays as a placeholder so the comments still make sense. Someone logged in to Review can read every thread and delete any post. Code: `app/community.py`, `static/js/community.js` (votes update without reloading the page).
+
+## Profile analysis
+
+**Profile** shows an overall card and one card per subject (the top-level topics, with General aptitude kept separate). Each card has three rings:
+
+- **Solved**: distinct problems answered correctly, out of the published problems in the subject.
+- **Accuracy**: correct answers out of all graded answers (practice and mocks).
+- **Time**: average time per timed answer. The ring is full when that's at or under the paper's own time per question (its duration divided by its number of questions); slower fills it less.
+
+Under the rings each card compares the **first** answers with the **latest** (up to 10 of each, at least 3) for accuracy and for time per question, marked improving, declining or steady, and two small charts follow accuracy and time across groups of answers from first to latest (hover a point for its value). The per-topic table and recommendations are below the cards. Code: `subject_progress` in `app/analytics.py`, `templates/_progress.html`.
+
+## Layout
+
+```text
+app/          Flask app
+  __init__.py   app factory, config, template filters (incl. the LaTeX splitter)
+  views.py      all pages: Browse, Solve, Mock, Results, Review
+  notes.py      the per-problem notebook: JSON API, Notebook screen, print view
+  bookmarks.py  bookmarks with an optional note: JSON API, Bookmarks screen
+  community.py  the answer thread under each problem: answers, votes, comments
+  analytics.py  per-topic stats and the per-subject progress on Profile
+  settings.py   the Settings page (theme, notebook defaults)
+  papers.py     keeps the database in step with data/papers/*.md
+  queries.py    problem lists, mock building, review validation
+  scoring.py    grading and mock scoring
+  db.py         SQLite schema and helpers
+  templates/    Jinja pages
+  static/       styles.css, js/ (common, mock, review, notebook, community), katex/
+ingest/       parse_latex_md.py (the paper format), csv_to_paper.py,
+              parse_paper.py + symbol_map.py (repairing damaged PDF extractions)
+data/         papers/*.md (live), papers-pending/ (held back), templates, topics.yaml, blueprints/,
+              notes/ (students' notebook images, not committed)
+tests/        .venv/Scripts/python -m pytest -q tests
+run.py        starts the site
+```
+
+`.venv/Scripts/flask --app app sync` imports the papers immediately and prints a report; add `--reset` to rebuild the database from scratch (this also deletes student attempts and mock results).
+
+## Open items
+
+- **Scoring rules are placeholders**: A +3/−1, B +2/−1, 180 min. Results pages show a warning until `scoring_rules.verified` is `true` in a paper's front matter.
+- **PhD at CAM papers**: answers are the source PDF author's own solutions, so they're held for review.
+- **2017 and 2024 papers**: extracted from PDFs; held for review. 2018–2023 have no answer keys and wait in `data/papers-pending/`.
+- **Hosting past papers**: keep the instance private until TIFR grants permission.

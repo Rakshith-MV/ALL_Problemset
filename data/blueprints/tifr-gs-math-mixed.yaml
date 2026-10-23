@@ -1,0 +1,20 @@
+id: tifr-gs-math-mixed
+title: TIFR GS Mathematics - generated mock
+description: A full-length paper drawn at random from all published TIFR GS Mathematics questions, weighted toward analysis and linear algebra.
+duration_min: 180
+exams: [TIFR GS Mathematics]
+sections:
+  - {id: A, name: Part A (multiple choice), type: MCQ, count: 20}
+  - {id: B, name: Part B (True/False), type: TF, count: 20}
+# Relative weight of each top-level topic when drawing; unlisted topics weigh 1.
+topic_weights:
+  real-analysis: 3
+  linear-algebra: 3
+  topology: 2
+  algebra: 2
+scoring_rules:
+  verified: false
+  note: Placeholder marks copied from the TIFR GS papers. Replace once the official marking scheme is confirmed.
+  by_section:
+    A: {correct: 3, wrong: -1, blank: 0}
+    B: {correct: 2, wrong: -1, blank: 0}

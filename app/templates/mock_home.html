@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Mock exams · Math Practice{% endblock %}
+{% block content %}
+<div class="mock-home">
+  <div class="page-head"><h1>Mock exams</h1></div>
+
+  {% if not current_user.is_authenticated %}
+    <div class="banner ok" role="status">
+      <a href="{{ url_for('auth.signup') }}">Sign up</a> to save your progress and see a per-topic analysis — practice now won't be saved to a profile.
+    </div>
+  {% endif %}
+
+  {% if active %}
+    <section>
+      <h2>In progress</h2>
+      <ul class="history">
+        {% for m in active %}
+          <li>
+            <span>{{ m.title }}</span>
+            <span class="muted small">started {{ m.started_at|localtime }}</span>
+            <a class="button primary" href="{{ url_for('main.mock_session', mid=m.id) }}">Resume</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section>
+    <h2>Replay a past paper</h2>
+    <p class="muted">The full paper under exam conditions: timer, question palette, mark for review, auto-submit when time runs out.</p>
+    <div class="card-grid">
+      {% for p in papers %}
+        {% set minutes = p.duration_min or 180 %}
+        {% set held = p.total - p.published %}
+        <div class="tile">
+          <h3>{{ p.title }}</h3>
+          <p class="muted small">{{ p.published }} of {{ p.total }} questions published · {{ minutes }} min</p>
+          {% if p.aptitude %}<p class="muted small">Includes {{ p.aptitude }} general-aptitude question{{ '' if p.aptitude == 1 else 's' }}.</p>{% endif %}
+          {% if held > 0 %}
+            <p class="small warn-text">{{ held }} question{{ ' is' if held == 1 else 's are' }} held for review{{ ' (answers not from the official key)' if p.answer_source == 'unofficial' }}.</p>
+          {% endif %}
+          {% if not p.rules_verified %}<p class="small warn-text">Scoring rules are placeholders.</p>{% endif %}
+          <form method="post" action="{{ url_for('main.mock_start') }}"
+                data-confirm="Start a timed mock? The {{ minutes }}-minute clock starts immediately and keeps running if you leave the page.">
+            <input type="hidden" name="paper_id" value="{{ p.id }}">
+            <button type="submit" class="primary" {{ 'disabled' if p.published == 0 }}>
+              {{ 'Nothing published yet' if p.published == 0 else 'Start' }}
+            </button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Generate a mock</h2>
+    <p class="muted">Questions drawn at random from published problems, following a blueprint of topic weights, type mix and time.
+      {% if papers|selectattr('aptitude')|list %}General-aptitude questions only appear when you replay a whole paper that has them.{% endif %}</p>
+    <div class="card-grid">
+      {% for b in blueprints %}
+        <div class="tile">
+          <h3>{{ b.title }}</h3>
+          {% if b.description %}<p class="small">{{ b.description }}</p>{% endif %}
+          <p class="muted small">{{ b.questions }} questions · {{ b.duration_min }} min</p>
+          <form method="post" action="{{ url_for('main.mock_start') }}"
+                data-confirm="Start a timed mock? The {{ b.duration_min }}-minute clock starts immediately and keeps running if you leave the page.">
+            <input type="hidden" name="blueprint_id" value="{{ b.id }}">
+            <button type="submit" class="primary">Generate and start</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Past results</h2>
+    {% if not done %}<p class="muted">No submitted mocks yet.</p>{% endif %}
+    <ul class="history">
+      {% for m in done %}
+        <li>
+          <span>{{ m.title }}</span>
+          <span class="muted small">{{ m.started_at|localtime }}</span>
+          <span class="score">{{ '%g'|format(m.score) }} / {{ '%g'|format(m.max) }}</span>
+          <a href="{{ url_for('main.mock_result', mid=m.id) }}">Results</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

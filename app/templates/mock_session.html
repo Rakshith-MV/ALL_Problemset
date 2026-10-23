@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import answer_input %}
+{% block title %}{{ mock.title }} · Mock exam{% endblock %}
+{% block header %}{% endblock %}{# The exam hides site navigation, like the real exam. #}
+{% block main_class %}exam-main{% endblock %}
+{% block content %}
+<div class="exam">
+  <header class="exam-bar">
+    <div class="exam-title">{{ mock.title }}</div>
+    <div class="timer" id="timer" role="timer">--:--</div>
+    <span class="save-state saved" id="save-state">Saved</span>
+    <button type="button" class="danger" id="btn-submit">Submit</button>
+  </header>
+
+  {% if mock.held_back > 0 %}
+    <div class="banner warn">
+      {{ mock.held_back }} question{{ ' was' if mock.held_back == 1 else 's were' }} left out of this mock
+      (still under review, or not enough published questions to draw).
+    </div>
+  {% endif %}
+
+  <div class="exam-body">
+    <div class="exam-question-wrap">
+      {% set ns = namespace(n=0) %}
+      {% set total = state.order|length %}
+      {% for sec in mock.sections %}
+        {% for pid in sec.problem_ids if pid in problems %}
+          {% set ns.n = ns.n + 1 %}
+          {% set p = problems[pid] %}
+          {% set saved = mock.responses.get(pid) %}
+          <section class="exam-question" data-pid="{{ pid }}" hidden>
+            <p class="q-label">{{ sec.name }} · Question {{ loop.index }}
+              <span class="muted">({{ ns.n }} of {{ total }})</span></p>
+            <div class="statement">{{ p.statement_latex|tex }}</div>
+            {% set typed = p.type in ('NAT', 'SA') %}
+            {{ answer_input(p, chosen=(saved if saved and not typed else []),
+                            name=('value-' if typed else 'choice-') ~ pid,
+                            nat_value=(saved[0] if saved and typed else none)) }}
+          </section>
+        {% endfor %}
+      {% endfor %}
+      <div class="exam-actions">
+        <button type="button" class="secondary" id="btn-prev">Previous</button>
+        <button type="button" class="secondary" id="btn-clear">Clear response</button>
+        <button type="button" class="secondary" id="btn-flag">Mark for review &amp; next</button>
+        <button type="button" class="primary" id="btn-next">Save &amp; next</button>
+        <a class="button secondary narrow-only" href="#palette">All questions</a>
+      </div>
+    </div>
+
+    <aside class="palette" id="palette" aria-label="Question palette">
+      {% for sec in mock.sections %}
+        <div class="palette-section">
+          <h3>{{ sec.name }}</h3>
+          <div class="palette-grid">
+            {% for pid in sec.problem_ids if pid in problems %}
+              <button type="button" class="pal new" data-pid="{{ pid }}"
+                      aria-label="{{ sec.name }} question {{ loop.index }}">{{ loop.index }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+      <ul class="legend small">
+        <li><span class="pal done"></span> Answered</li>
+        <li><span class="pal seen"></span> Seen, not answered</li>
+        <li><span class="pal new"></span> Not visited</li>
+        <li><span class="pal flag"></span> Marked for review</li>
+      </ul>
+      <p class="small muted" id="progress"></p>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="submit-modal" role="dialog" aria-modal="true" aria-labelledby="submit-title" hidden>
+    <div class="modal">
+      <h2 id="submit-title">Submit this mock?</h2>
+      <p id="submit-summary"></p>
+      <div class="actions">
+        <button type="button" class="secondary" id="btn-keep">Keep working</button>
+        <button type="button" class="danger" id="btn-submit-now">Submit now</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="mock-state">{{ state|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/mock.js') }}"></script>{% endblock %}

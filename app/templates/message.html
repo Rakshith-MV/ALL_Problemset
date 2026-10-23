@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Math Practice{% endblock %}
+{% block content %}
+<div class="token-gate">
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <p><a href="{{ url_for('main.browse') }}">Back to the problem bank</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+# Sidecar front matter for data/paper-template.csv - paired by ingest/csv_to_paper.py.
+# Same meaning as the --- header block in data/paper-template.md; see that file
+# for comments on each field.
+
+id: example-csv-paper-2026
+exam: Example Exam
+year: 2026
+subject: Mathematics
+title: Example Exam 2026 (from spreadsheet)
+duration_min: 120
+
+default_status: needs_review
+default_note: Replace with why this paper needs checking before publishing.
+source_note: Where this paper came from.
+
+sections:
+  A: {name: Part A (multiple choice), type: MCQ}
+  B: {name: Part B (True/False), type: TF}
+
+scoring_rules:
+  verified: false
+  note: Placeholder marks - replace with the real instructions before trusting mock scores.
+  by_section:
+    A: {correct: 3, wrong: -1, blank: 0}
+    B: {correct: 2, wrong: -1, blank: 0}
+
+notation: |
+  Standard notation unless stated otherwise.

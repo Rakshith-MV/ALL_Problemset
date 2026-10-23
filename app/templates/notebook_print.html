@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import printed_options, filter_selects %}
+{% block title %}{{ heading }} · Math Practice{% endblock %}
+{% block header %}{% endblock %}
+{% block main_class %}page print-page{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <a href="{{ url_for('notes.index') }}">← Notebook</a>
+  <span class="spacer"></span>
+  <span class="muted small">{{ items|length }} problem{{ 's' if items|length != 1 }}</span>
+  <button type="button" class="primary" onclick="window.print()">Print or save as PDF</button>
+</div>
+
+{# What to print. Filters live in the URL, so a print set can be bookmarked. #}
+<form class="filters print-filters no-print" method="get" aria-label="What to print">
+  {% if ids %}
+    {% for i in ids %}<input type="hidden" name="id" value="{{ i }}">{% endfor %}
+    <p class="print-selection">Printing the {{ ids|length }} problem{{ 's' if ids|length != 1 }} you selected.
+      <a href="{{ clear_ids_url }}">Choose with filters instead</a></p>
+  {% else %}
+    <label>Problems
+      <select name="source" data-autosubmit>
+        {% for value, label in sources.items() %}<option value="{{ value }}" {{ 'selected' if source == value }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    {{ filter_selects(f, fv) }}
+  {% endif %}
+  <label>Include
+    <select name="show" data-autosubmit>
+      {% for value, label in shows.items() %}<option value="{{ value }}" {{ 'selected' if show == value }}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+
+<h1>{{ heading }}</h1>
+
+{% if not items %}
+  <p class="empty">Nothing matches. Try other filters, or choose “Problems I've attempted”.</p>
+{% endif %}
+
+{% for problem, pages in items %}
+  <article class="print-problem">
+    <h2>{{ source_label(problem) }}
+      {% for t in problem.topic_ids %}<span class="topic">{{ names.get(t, t) }}</span>{% endfor %}
+    </h2>
+    {% if show != 'notes' %}
+      <div class="statement">{{ problem.statement_latex|tex }}</div>
+      {{ printed_options(problem, chosen.get(problem.id)) }}
+    {% endif %}
+    {% for pg in pages %}
+      <section class="print-note">
+        <h3>{{ pg.title }}</h3>
+        {% if pg.body.strip() %}<div class="print-body">{{ pg.body|tex }}</div>{% endif %}
+        {{ pg.svg }}
+        {% for im in pg.images %}<img class="print-image" src="{{ im.url }}" alt="Attached image {{ loop.index }}">{% endfor %}
+      </section>
+    {% endfor %}
+  </article>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+{% if autoprint and items %}
+<script>
+  // "Download PDF" from the Notebook: open the print dialog once maths and images are in.
+  window.addEventListener("load", function () { setTimeout(function () { window.print(); }, 300); });
+</script>
+{% endif %}
+{% endblock %}

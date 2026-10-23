@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import meta_chips, multi_filter, check_item, topic_filter %}
+{% block title %}Problem bank · Math Practice{% endblock %}
+{% block content %}
+<div class="browse">
+  <div class="page-head">
+    <h1>Problem bank</h1>
+    <p class="muted">{{ items|length }} problem{{ '' if items|length == 1 else 's' }}</p>
+  </div>
+
+  {# General-aptitude questions (e.g. GATE GA) live on their own tab, never among the subject questions. #}
+  {% set aptitude = f.part == 'aptitude' %}
+  {% if fv.has_aptitude %}
+    <nav class="part-tabs" aria-label="Question group">
+      <a href="{{ url_for('main.browse') }}" class="{{ 'active' if not aptitude }}" {{ 'aria-current=page' if not aptitude }}>Mathematics</a>
+      <a href="{{ url_for('main.browse', part='aptitude') }}" class="{{ 'active' if aptitude }}" {{ 'aria-current=page' if aptitude }}>General aptitude</a>
+    </nav>
+  {% endif %}
+
+  {% if not current_user.is_authenticated %}
+    <div class="banner ok" role="status">
+      <a href="{{ url_for('auth.signup') }}">Sign up</a> to save your progress and see a per-topic analysis — practice now won't be saved to a profile.
+    </div>
+  {% endif %}
+
+  {# Filters live in the URL, so a filtered view can be bookmarked or shared. #}
+  <form class="filters" method="get" aria-label="Filters">
+    {% if aptitude %}<input type="hidden" name="part" value="aptitude">{% endif %}
+    {% call multi_filter('exam', 'Exam', 'All exams', f.exam) %}
+      {% for x in fv.exams %}{{ check_item('exam', x, x, f.exam) }}{% endfor %}
+    {% endcall %}
+    {% call multi_filter('year', 'Year', 'All years', f.year) %}
+      {% for y in fv.years %}{{ check_item('year', y, y, f.year) }}{% endfor %}
+    {% endcall %}
+    {{ topic_filter(f, fv) }}
+    {% call multi_filter('type', 'Type', 'All types', f.type) %}
+      {% for t in fv.types %}{{ check_item('type', t, TYPE_NAMES[t], f.type) }}{% endfor %}
+    {% endcall %}
+    {% call multi_filter('difficulty', 'Difficulty', 'Any', f.difficulty) %}
+      {% for d in fv.difficulties %}{{ check_item('difficulty', d, DIFFICULTY[d], f.difficulty) }}{% endfor %}
+    {% endcall %}
+    <label>Progress
+      <select name="solved" data-autosubmit>
+        {% for value, label in [('', 'All'), ('new', 'Not attempted'), ('attempted', 'Attempted, not solved'),
+                                ('unsolved', 'Not solved'), ('solved', 'Solved')] %}
+          <option value="{{ value }}" {{ 'selected' if f.solved == value }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if current_user.is_authenticated %}
+      <label>Bookmarks
+        <select name="bookmarked" data-autosubmit>
+          <option value="">All problems</option>
+          <option value="1" {{ 'selected' if f.bookmarked == '1' }}>Bookmarked only</option>
+        </select>
+      </label>
+    {% endif %}
+    <p class="filter-hint muted small">Tick as many as you like in each dropdown; the page updates when you close it.</p>
+    <noscript><button type="submit" class="primary">Apply</button></noscript>
+    {% if f.exam or f.year or f.topic or f.type or f.difficulty or f.solved or f.bookmarked %}
+      <a class="link-button" href="{{ url_for('main.browse', part=('aptitude' if aptitude else none)) }}">Clear filters</a>
+    {% endif %}
+  </form>
+
+  {% if not items %}<p class="empty">No problems match these filters.</p>{% endif %}
+
+  <ol class="problem-list">
+    {% for p in items %}
+      <li>
+        <a href="{{ url_for('main.solve', pid=p.id) }}{{ '?' ~ qs if qs }}" class="problem-card">
+          <div class="card-meta">
+            <span class="source">{{ source_label(p) }}</span>
+            {{ meta_chips(p, names) }}
+            {% if p.bookmarked %}<span class="chip bookmarked" title="Bookmarked">★ Bookmarked</span>{% endif %}
+            {% if p.solved is sameas true %}<span class="chip solved">Solved</span>{% endif %}
+            {% if p.solved is sameas false %}<span class="chip tried">Tried</span>{% endif %}
+          </div>
+          <div class="card-statement">{{ p.statement_latex|tex }}</div>
+          <div class="card-topics">
+            {% for t in p.topic_ids %}<span class="topic">{{ names.get(t, t) }}</span>{% endfor %}
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}

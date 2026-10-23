@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "_macros.html" import filter_selects %}
+{% block title %}Notebook · Math Practice{% endblock %}
+{% block content %}
+{% set sep = '&' if qs else '' %}
+<div class="page-head">
+  <h1>Notebook</h1>
+  <span class="spacer"></span>
+  {% if has_anything %}
+    <a class="button secondary" href="{{ url_for('notes.print_view') }}?{{ qs }}{{ sep }}source=both" target="_blank" rel="noopener">Print with filters…</a>
+  {% endif %}
+</div>
+
+{% if not has_anything %}
+  <p class="empty">Nothing here yet. Open any problem and use the <strong>Notebook</strong> button beside it to start a page — problems you check answers on will show up here too.</p>
+{% else %}
+  <form class="filters" method="get" aria-label="Filters">
+    {{ filter_selects(f, fv) }}
+    {% if filtered %}<a class="small" href="{{ url_for('notes.index') }}">Clear filters</a>{% endif %}
+  </form>
+  <p class="muted small">
+    Using {{ usage.text|filesize }} for text and sketches and {{ usage.images|filesize }} of
+    {{ usage.quota|filesize }} for images. Tick problems to download them together.
+  </p>
+
+  {# One form around both lists: the ticked problems go to the print view, which opens the print dialog. #}
+  <form method="get" action="{{ url_for('notes.print_view') }}" target="_blank" id="nb-select">
+    <input type="hidden" name="autoprint" value="1">
+
+    <section>
+      <div class="section-head">
+        <h2>Recently attempted</h2>
+        {% if recent %}<label class="inline small"><input type="checkbox" data-select-all="recent"> Select all shown</label>{% endif %}
+      </div>
+      {% if not recent %}
+        <p class="muted">{{ 'No attempted problems match these filters.' if filtered else 'Problems you check an answer on, or answer in a mock, appear here.' }}</p>
+      {% else %}
+        <ul class="pick-list" data-group="recent">
+          {% for r in recent %}
+            <li class="pick-row">
+              <input type="checkbox" name="id" value="{{ r.problem.id }}" aria-label="Select {{ source_label(r.problem) }}">
+              <a class="problem-card" href="{{ url_for('main.solve', pid=r.problem.id) }}">
+                <div class="card-meta">
+                  <span class="source">{{ source_label(r.problem) }}</span>
+                  <span class="chip {{ 'solved' if r.h.correct else 'tried' }}">{{ 'Correct' if r.h.correct else 'Not correct' }}</span>
+                  {% if r.h.tries > 1 %}<span class="chip">{{ r.h.tries }} tries{{ ', solved before' if r.h.solved and not r.h.correct }}</span>{% endif %}
+                  <span class="chip">{{ r.h.where }}</span>
+                  {% if r.pages %}<span class="chip">{{ r.pages }} note page{{ 's' if r.pages != 1 }}</span>{% endif %}
+                  <span class="spacer"></span>
+                  <span class="muted small">{{ r.h.at|localtime }}</span>
+                </div>
+                <div class="card-statement nb-snippet">{{ r.problem.statement_latex|tex }}</div>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+        {% if recent_total > recent|length %}
+          <p><a href="?{{ qs }}{{ sep }}recent=all">Show all {{ recent_total }}</a></p>
+        {% elif show_all and recent_total > 20 %}
+          <p><a href="?{{ qs }}">Show fewer</a></p>
+        {% endif %}
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>Notes</h2>
+      {% if not groups %}
+        <p class="muted">{{ 'No notes match these filters.' if filtered else 'No notes yet. Open a problem and use the Notebook button beside it.' }}</p>
+      {% endif %}
+      {% for paper_id, entries in groups %}
+        {% set paper = papers.get(paper_id) %}
+        <div class="section-head nb-group-head">
+          <h3>{{ paper.title if paper else 'Other problems' }}</h3>
+          <label class="inline small"><input type="checkbox" data-select-all="paper-{{ loop.index }}"> Select all</label>
+        </div>
+        <ul class="pick-list" data-group="paper-{{ loop.index }}">
+          {% for e in entries %}
+            <li class="pick-row">
+              <input type="checkbox" name="id" value="{{ e.problem.id }}" aria-label="Select {{ source_label(e.problem) }}">
+              <a class="problem-card" href="{{ url_for('main.solve', pid=e.problem.id) }}">
+                <div class="card-meta">
+                  <span class="source">{{ source_label(e.problem) }}</span>
+                  <span class="chip">{{ e.pages }} page{{ 's' if e.pages != 1 }}</span>
+                  {% if e.sketched %}<span class="chip">Sketch</span>{% endif %}
+                  {% if e.images %}<span class="chip">{{ e.images }} image{{ 's' if e.images != 1 }}</span>{% endif %}
+                  <span class="spacer"></span>
+                  <span class="muted small">Updated {{ e.updated_at[:16] }} UTC</span>
+                </div>
+                {% if e.snippet %}<div class="card-statement nb-snippet">{{ e.snippet|tex }}</div>{% endif %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </section>
+
+    <div class="select-bar" id="select-bar" hidden>
+      <span><strong id="select-count">0</strong> selected</span>
+      <label class="inline">Include
+        <select name="show">
+          <option value="everything">Questions and my notes</option>
+          <option value="questions">Questions only</option>
+          <option value="notes">My notes only</option>
+        </select>
+      </label>
+      <span class="spacer"></span>
+      <button type="button" class="link-button" id="select-clear">Clear</button>
+      <button type="submit" class="primary" title="Opens the print dialog: choose “Save as PDF”">Download PDF</button>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  // Ticking: a problem can be listed twice (attempted and in notes), so boxes with the
+  // same value stay in step and the count is of distinct problems.
+  (function () {
+    var form = document.getElementById("nb-select");
+    if (!form) return;
+    var boxes = Array.prototype.slice.call(form.querySelectorAll('input[name="id"]'));
+    var bar = document.getElementById("select-bar"), count = document.getElementById("select-count");
+
+    function update() {
+      var picked = new Set(boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }));
+      count.textContent = picked.size;
+      bar.hidden = picked.size === 0;
+      form.querySelectorAll("[data-select-all]").forEach(function (all) {
+        var group = form.querySelectorAll('[data-group="' + all.dataset.selectAll + '"] input[name="id"]');
+        var on = Array.prototype.filter.call(group, function (b) { return b.checked; }).length;
+        all.checked = on > 0 && on === group.length;
+        all.indeterminate = on > 0 && on < group.length;
+      });
+    }
+    function setValue(value, checked) {
+      boxes.forEach(function (b) { if (b.value === value) b.checked = checked; });
+    }
+    boxes.forEach(function (b) {
+      b.addEventListener("change", function () { setValue(b.value, b.checked); update(); });
+    });
+    form.querySelectorAll("[data-select-all]").forEach(function (all) {
+      all.addEventListener("change", function () {
+        form.querySelectorAll('[data-group="' + all.dataset.selectAll + '"] input[name="id"]').forEach(function (b) {
+          setValue(b.value, all.checked);
+        });
+        update();
+      });
+    });
+    document.getElementById("select-clear").addEventListener("click", function () {
+      boxes.forEach(function (b) { b.checked = false; });
+      update();
+    });
+    // Send each problem once, however many times it is ticked on the page.
+    form.addEventListener("submit", function () {
+      var seen = new Set();
+      boxes.forEach(function (b) {
+        b.disabled = b.checked && seen.has(b.value);
+        if (b.checked) seen.add(b.value);
+      });
+      setTimeout(function () { boxes.forEach(function (b) { b.disabled = false; }); }, 0);
+    });
+    update();      // the browser may restore ticks on Back
+  })();
+</script>
+{% endblock %}

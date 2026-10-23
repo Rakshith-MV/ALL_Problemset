@@ -1,0 +1,104 @@
+{# Profile page pieces: three progress rings per subject and the first-vs-latest charts.
+   Data comes from analytics.subject_progress. #}
+
+{% macro ring(fill, value, label, sub='') %}
+  {% set r = 34 %}{% set c = 2 * 3.14159265 * r %}
+  <figure class="ring">
+    <svg viewBox="0 0 84 84" width="84" height="84" role="img"
+         aria-label="{{ label }}: {{ value }}{{ ', ' ~ sub if sub }}">
+      <circle class="ring-track" cx="42" cy="42" r="{{ r }}"/>
+      {% if fill > 0 %}
+        <circle class="ring-fill" cx="42" cy="42" r="{{ r }}" transform="rotate(-90 42 42)"
+                stroke-dasharray="{{ '%.2f'|format(c * fill) }} {{ '%.2f'|format(c) }}"/>
+      {% endif %}
+      <text x="42" y="47" text-anchor="middle" class="ring-value">{{ value }}</text>
+    </svg>
+    <figcaption><strong>{{ label }}</strong>{% if sub %}<span class="muted small">{{ sub }}</span>{% endif %}</figcaption>
+  </figure>
+{% endmacro %}
+
+{% macro change(cmp, kind) %}
+  {# kind "accuracy": higher is better; "time": lower is better. #}
+  {% if cmp %}
+    {% if kind == 'accuracy' %}
+      {% set diff = ((cmp.latest - cmp.first) * 100)|round|int %}
+      {% set better, worse = diff >= 5, diff <= -5 %}
+      <span>{{ (cmp.first * 100)|round|int }}% → <strong>{{ (cmp.latest * 100)|round|int }}%</strong></span>
+      <span class="chip {{ 'trend-improving' if better else ('trend-declining' if worse else 'trend-steady') }}">
+        {{ '↑ +' ~ diff ~ ' pts' if better else ('↓ ' ~ diff ~ ' pts' if worse else '→ steady') }}</span>
+    {% else %}
+      {% set diff = (cmp.latest - cmp.first)|round|int %}
+      {% set better, worse = diff <= -(cmp.first * 0.1), diff >= cmp.first * 0.1 %}
+      <span>{{ cmp.first|round|int|duration }} → <strong>{{ cmp.latest|round|int|duration }}</strong></span>
+      <span class="chip {{ 'trend-improving' if better else ('trend-declining' if worse else 'trend-steady') }}">
+        {{ '↑ ' ~ (-diff)|duration ~ ' faster' if better else ('↓ ' ~ diff|duration ~ ' slower' if worse else '→ steady') }}</span>
+    {% endif %}
+  {% else %}
+    <span class="muted">Not enough answers yet</span>
+  {% endif %}
+{% endmacro %}
+
+{% macro chart(series, kind, title) %}
+  {# One series, one axis: the mean of each consecutive group of answers, oldest on the left. #}
+  {% set W, H, L, R, T, B = 260, 96, 38, 10, 10, 20 %}
+  {% set top = 1 if kind == 'accuracy' else ([60] + series|map(attribute='mean')|list)|max * 1.15 %}
+  {% set n = series|length %}
+  <figure class="spark">
+    <figcaption class="small">{{ title }}</figcaption>
+    <svg viewBox="0 0 {{ W }} {{ H }}" role="img" aria-label="{{ title }}, {{ n }} groups of answers, oldest first">
+      {% for frac in [0, 0.5, 1] %}
+        {% set y = T + (H - T - B) * (1 - frac) %}
+        <line class="grid" x1="{{ L }}" x2="{{ W - R }}" y1="{{ y }}" y2="{{ y }}"/>
+        <text class="axis" x="{{ L - 6 }}" y="{{ y + 4 }}" text-anchor="end">{{
+          ((frac * 100)|int ~ '%') if kind == 'accuracy' else (top * frac)|round|int|duration }}</text>
+      {% endfor %}
+      {% set pts = [] %}
+      {% for b in series %}
+        {% set x = L + (W - L - R) * loop.index0 / (n - 1) %}
+        {% set y = T + (H - T - B) * (1 - b.mean / top) %}
+        {% set _ = pts.append('%.1f,%.1f'|format(x, y)) %}
+      {% endfor %}
+      <polyline class="line" points="{{ pts|join(' ') }}"/>
+      {% for b in series %}
+        {% set xy = pts[loop.index0].split(',') %}
+        <g class="pt">
+          <circle class="hit" cx="{{ xy[0] }}" cy="{{ xy[1] }}" r="10"/>
+          <circle class="dot" cx="{{ xy[0] }}" cy="{{ xy[1] }}" r="4"/>
+          <title>Answers {{ b.from }}–{{ b.to }}: {{ ((b.mean * 100)|round|int ~ '%') if kind == 'accuracy' else b.mean|round|int|duration }}</title>
+        </g>
+      {% endfor %}
+      <text class="axis" x="{{ L }}" y="{{ H - 4 }}">first</text>
+      <text class="axis" x="{{ W - R }}" y="{{ H - 4 }}" text-anchor="end">latest</text>
+    </svg>
+  </figure>
+{% endmacro %}
+
+{% macro progress_card(s, name, href) %}
+  <article class="progress-card">
+    <header>
+      <h3>{% if href %}<a href="{{ href }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</h3>
+      <span class="muted small">{{ s.answers }} answer{{ '' if s.answers == 1 else 's' }}</span>
+    </header>
+    <div class="rings">
+      {{ ring(s.rings.solved, s.solved ~ '/' ~ s.total, 'Solved', 'problems') }}
+      {{ ring(s.rings.accuracy, (s.accuracy * 100)|round|int ~ '%', 'Accuracy', s.correct ~ ' of ' ~ s.answers ~ ' right') }}
+      {% if s.avg_time_sec %}
+        {{ ring(s.rings.speed, s.avg_time_sec|round|int|duration, 'Time', 'target ' ~ s.budget_sec|round|int|duration ~ ' each') }}
+      {% else %}
+        {{ ring(0, '—', 'Time', 'no timed answers') }}
+      {% endif %}
+    </div>
+    <dl class="compare">
+      <dt>Accuracy{% if s.accuracy_change %} <span class="muted small">first {{ s.accuracy_change.n }} vs latest {{ s.accuracy_change.n }}</span>{% endif %}</dt>
+      <dd>{{ change(s.accuracy_change, 'accuracy') }}</dd>
+      <dt>Time per question{% if s.time_change %} <span class="muted small">first {{ s.time_change.n }} vs latest {{ s.time_change.n }}</span>{% endif %}</dt>
+      <dd>{{ change(s.time_change, 'time') }}</dd>
+    </dl>
+    {% if s.accuracy_series or s.time_series %}
+      <div class="sparks">
+        {% if s.accuracy_series %}{{ chart(s.accuracy_series, 'accuracy', 'Accuracy over time') }}{% endif %}
+        {% if s.time_series %}{{ chart(s.time_series, 'time', 'Time per question over time') }}{% endif %}
+      </div>
+    {% endif %}
+  </article>
+{% endmacro %}

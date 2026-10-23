@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import meta_chips %}
+{% block title %}Bookmarks · Math Practice{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Bookmarks</h1>
+  <p class="muted"><span id="bm-count">{{ items|length }}</span> saved</p>
+</div>
+
+<p class="empty" id="bm-empty" {{ 'hidden' if items }}>
+  Nothing bookmarked yet. Use the <strong>★ Bookmark</strong> button on any problem to save it here, with a note if you like.
+</p>
+
+{% if items %}
+  <ol class="problem-list">
+    {% for i in items %}
+      {% set p = i.problem %}
+      <li class="bm-item">
+        <div class="bm-card">
+          <a class="bm-link" href="{{ url_for('main.solve', pid=p.id) }}">
+            <div class="card-meta">
+              <span class="source">{{ source_label(p) }}</span>
+              {{ meta_chips(p, names) }}
+              {% for t in p.topic_ids %}<span class="topic">{{ names.get(t, t) }}</span>{% endfor %}
+            </div>
+            <div class="card-statement">{{ p.statement_latex|tex }}</div>
+          </a>
+          <form data-bm-note data-url="{{ url_for('bookmarks.api', pid=p.id) }}">
+            <label>Note (optional)
+              <textarea name="note" rows="2" maxlength="{{ max_note }}"
+                        placeholder="Why you saved it, what to revisit…">{{ i.note }}</textarea>
+            </label>
+            <div class="bm-actions">
+              <span class="save-state" aria-live="polite"></span>
+              <span class="spacer"></span>
+              <button type="button" class="link-button nb-danger" data-bm-remove
+                      data-url="{{ url_for('bookmarks.api', pid=p.id) }}">Remove bookmark</button>
+            </div>
+          </form>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/bookmarks.js') }}"></script>{% endblock %}

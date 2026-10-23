@@ -1,0 +1,337 @@
+"""SQLite storage: papers, topics, problems (data/papers.db), practice attempts, mock sessions, notebooks,
+bookmarks and the community threads.
+
+JSON columns hold lists/dicts; rows come back as plain dicts with those columns
+decoded. One connection per request lives on flask.g (see get_db).
+"""
+
+import json
+import re
+import shutil
+import sqlite3
+from pathlib import Path
+
+from flask import current_app, g
+
+# The questions live in their own file (data/papers.db: papers, topics, problems and their review
+# state) so it can be copied around without touching the students' data in data/app.db (accounts,
+# attempts, notebooks, bookmarks, threads). SQLite can't enforce a foreign key across two files, so
+# the user tables name a problem or topic by id only. "@" is replaced by the schema prefix.
+PAPERS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS @paper (
+    id TEXT PRIMARY KEY,
+    exam TEXT NOT NULL,
+    year INTEGER NOT NULL,
+    subject TEXT,
+    title TEXT NOT NULL,
+    duration_min INTEGER,
+    scoring_rules TEXT,          -- JSON
+    sections TEXT,               -- JSON {id: {name, type}}
+    notation TEXT,
+    answer_source TEXT,
+    source_note TEXT,
+    source_file TEXT,
+    active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS @topic (
+    id TEXT PRIMARY KEY,         -- "linear-algebra" or "linear-algebra/eigenvalues"
+    name TEXT NOT NULL,
+    parent_id TEXT REFERENCES topic(id),
+    exams TEXT                   -- JSON list
+);
+CREATE TABLE IF NOT EXISTS @problem (
+    id TEXT PRIMARY KEY,
+    paper_id TEXT REFERENCES paper(id),
+    type TEXT NOT NULL CHECK (type IN ('MCQ', 'MSQ', 'NAT', 'TF', 'SA')),
+    statement_latex TEXT NOT NULL,
+    options TEXT NOT NULL,       -- JSON list
+    answer TEXT NOT NULL,        -- JSON list (option indices; [value] for NAT; [shown answer, accepted...] for SA)
+    tolerance REAL,
+    marks REAL,
+    negative_marks REAL,
+    topic_ids TEXT NOT NULL,     -- JSON list
+    difficulty INTEGER,
+    source TEXT,                 -- JSON {exam, year, section, number}
+    status TEXT NOT NULL CHECK (status IN ('draft', 'needs_review', 'published')),
+    review_notes TEXT,           -- JSON list
+    solution_latex TEXT,
+    hint_latex TEXT,
+    raw_source TEXT,
+    edited INTEGER NOT NULL DEFAULT 0,
+    aptitude INTEGER NOT NULL DEFAULT 0,   -- 1 for general-aptitude questions (GATE GA), kept apart from the subject
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS @problem_status ON problem(status);
+"""
+
+APP_SCHEMA = """
+CREATE TABLE IF NOT EXISTS user (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT,          -- null if signed up via Google only
+    google_sub TEXT UNIQUE,      -- null if signed up via password only
+    name TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS user_topic_stats (
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    topic_id TEXT NOT NULL,
+    attempted INTEGER NOT NULL DEFAULT 0,
+    correct INTEGER NOT NULL DEFAULT 0,
+    weighted_correct REAL NOT NULL DEFAULT 0,   -- difficulty-weighted, for mastery_score
+    weighted_total REAL NOT NULL DEFAULT 0,
+    total_time_sec REAL NOT NULL DEFAULT 0,
+    recent_attempted REAL NOT NULL DEFAULT 0,   -- decayed recent window, for trend
+    recent_correct REAL NOT NULL DEFAULT 0,
+    timed_attempts INTEGER NOT NULL DEFAULT 0,  -- attempts with a recorded time; total_time_sec / this = average time
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, topic_id)
+);
+CREATE TABLE IF NOT EXISTS attempt (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id TEXT NOT NULL,
+    user_id INTEGER REFERENCES user(id),
+    problem_id TEXT NOT NULL,
+    response TEXT NOT NULL,      -- JSON
+    correct INTEGER NOT NULL,
+    time_sec REAL,               -- seconds spent, when the student had the question timer on
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS attempt_client ON attempt(client_id, problem_id);
+CREATE TABLE IF NOT EXISTS mock (
+    id TEXT PRIMARY KEY,
+    client_id TEXT NOT NULL,
+    user_id INTEGER REFERENCES user(id),
+    kind TEXT NOT NULL CHECK (kind IN ('replay', 'generated')),
+    paper_id TEXT,
+    blueprint_id TEXT,
+    title TEXT NOT NULL,
+    problem_ids TEXT NOT NULL,   -- JSON list, in exam order
+    sections TEXT NOT NULL,      -- JSON [{id, name, problem_ids}]
+    duration_min INTEGER NOT NULL,
+    scoring_rules TEXT,          -- JSON, frozen at start
+    started_at REAL NOT NULL,    -- unix seconds
+    deadline REAL NOT NULL,
+    submitted_at REAL,
+    auto_submitted INTEGER NOT NULL DEFAULT 0,
+    held_back INTEGER NOT NULL DEFAULT 0,
+    responses TEXT NOT NULL DEFAULT '{}',
+    times TEXT NOT NULL DEFAULT '{}',
+    flags TEXT NOT NULL DEFAULT '{}',
+    result TEXT
+);
+CREATE TABLE IF NOT EXISTS note_page (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    problem_id TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',          -- text with $maths$, as in the paper files
+    sketch TEXT NOT NULL DEFAULT '{}',      -- JSON {h, strokes: [{c, w, p: [x, y, ...]}]}
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS note_page_user ON note_page(user_id, problem_id, position);
+CREATE TABLE IF NOT EXISTS note_image (
+    id TEXT PRIMARY KEY,                    -- random hex; the file is NOTES_DIR/<user_id>/<id>.<ext>
+    page_id INTEGER NOT NULL REFERENCES note_page(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    ext TEXT NOT NULL,
+    bytes INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS note_image_page ON note_image(page_id);
+CREATE TABLE IF NOT EXISTS bookmark (
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    problem_id TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',          -- optional one-line reminder, see app/bookmarks.py
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, problem_id)
+);
+CREATE TABLE IF NOT EXISTS thread_post (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    parent_id INTEGER REFERENCES thread_post(id),   -- null for an answer; the answer, for a comment on it
+    body TEXT NOT NULL,                             -- text with $maths$, see app/community.py
+    deleted INTEGER NOT NULL DEFAULT 0,             -- kept as a placeholder while comments hang off it
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS thread_post_problem ON thread_post(problem_id, parent_id);
+CREATE TABLE IF NOT EXISTS thread_vote (
+    post_id INTEGER NOT NULL REFERENCES thread_post(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    value INTEGER NOT NULL CHECK (value IN (-1, 1)),
+    PRIMARY KEY (post_id, user_id)
+);
+"""
+
+JSON_COLUMNS = {
+    "paper": ("scoring_rules", "sections"),
+    "topic": ("exams",),
+    "problem": ("options", "answer", "topic_ids", "source", "review_notes"),
+    "user": ("settings",),
+    "attempt": ("response",),
+    "mock": ("problem_ids", "sections", "scoring_rules", "responses", "times", "flags", "result"),
+    "note_page": ("sketch",),
+    "note_image": (),
+    "bookmark": (),
+    "thread_post": (),
+    "thread_vote": (),
+}
+
+PAPERS_TABLES = ("paper", "topic", "problem")
+
+# Columns added after the first release, so an older database keeps working: (file, table, column, decl).
+MIGRATIONS = [
+    ("papers", "problem", "hint_latex", "TEXT"),
+    ("papers", "paper", "source_file", "TEXT"),
+    ("papers", "paper", "active", "INTEGER NOT NULL DEFAULT 1"),
+    ("papers", "problem", "aptitude", "INTEGER NOT NULL DEFAULT 0"),
+    ("main", "attempt", "time_sec", "REAL"),
+    ("main", "attempt", "user_id", "INTEGER"),
+    ("main", "mock", "user_id", "INTEGER"),
+    ("main", "user", "settings", "TEXT"),               # JSON, see app/settings.py
+]
+
+# User tables that once declared REFERENCES problem(id) / topic(id), now impossible across two files.
+CROSS_FILE_TABLES = ("attempt", "note_page", "bookmark", "thread_post", "user_topic_stats")
+
+
+def papers_schema(prefix=""):
+    return PAPERS_SCHEMA.replace("@", prefix)
+
+
+def default_papers_path(path):
+    """Where the questions live when the config doesn't say: papers.db beside app.db."""
+    return Path(path).with_name("papers.db")
+
+
+def _split_legacy(conn):
+    """One-off: an app.db from before the split still holds paper/topic/problem. Copy them into
+    papers.db, rebuild the user tables without the cross-file foreign keys, drop the old copies."""
+    conn.execute("BEGIN")
+    for table in PAPERS_TABLES:
+        new = {r["name"] for r in conn.execute(f"PRAGMA papers.table_info({table})")}
+        cols = ", ".join(r["name"] for r in conn.execute(f"PRAGMA main.table_info({table})") if r["name"] in new)
+        conn.execute(f"INSERT OR IGNORE INTO papers.{table} ({cols}) SELECT {cols} FROM main.{table}")
+    for table in CROSS_FILE_TABLES:
+        row = conn.execute("SELECT sql FROM main.sqlite_master WHERE type = 'table' AND name = ?", (table,)).fetchone()
+        if not row or not re.search(r"REFERENCES\s+(problem|topic)\b", row["sql"], re.I):
+            continue
+        sql = re.sub(r"\s+REFERENCES\s+(?:problem|topic)\s*\(\s*id\s*\)", "", row["sql"], flags=re.I)
+        sql = re.sub(r"^\s*CREATE TABLE\s+\"?\w+\"?", f"CREATE TABLE {table}__new", sql, count=1, flags=re.I)
+        conn.execute(f"DROP TABLE IF EXISTS main.{table}__new")
+        conn.execute(sql)
+        conn.execute(f"INSERT INTO main.{table}__new SELECT * FROM main.{table}")
+        conn.execute(f"DROP TABLE main.{table}")
+        conn.execute(f"ALTER TABLE main.{table}__new RENAME TO {table}")
+    for table in ("problem", "topic", "paper"):
+        conn.execute(f"DROP TABLE main.{table}")
+    conn.commit()
+
+
+def _allow_short_answers(conn):
+    """One-off: a papers.db made before the SA type has a CHECK on problem.type that refuses it.
+    SQLite can't change a CHECK in place, so build the table again and copy the rows across."""
+    row = conn.execute("SELECT sql FROM papers.sqlite_master WHERE type = 'table' AND name = 'problem'").fetchone()
+    if not row or "'SA'" in row["sql"]:
+        return
+    create = re.search(r"CREATE TABLE IF NOT EXISTS @problem \(.*?\n\);", PAPERS_SCHEMA, re.S).group(0)
+    conn.execute("BEGIN")
+    conn.execute(create.replace("IF NOT EXISTS @problem", "papers.problem__new"))
+    old = {r["name"] for r in conn.execute("PRAGMA papers.table_info(problem)")}
+    cols = ", ".join(r["name"] for r in conn.execute("PRAGMA papers.table_info(problem__new)") if r["name"] in old)
+    conn.execute(f"INSERT INTO papers.problem__new ({cols}) SELECT {cols} FROM papers.problem")
+    conn.execute("DROP TABLE papers.problem")
+    conn.execute("ALTER TABLE papers.problem__new RENAME TO problem")
+    conn.execute("CREATE INDEX IF NOT EXISTS papers.problem_status ON problem(status)")
+    conn.commit()
+
+
+def connect(path, papers_path=None):
+    path = Path(path)
+    papers_path = Path(papers_path) if papers_path else default_papers_path(path)
+    for p in (path, papers_path):
+        p.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("ATTACH DATABASE ? AS papers", (str(papers_path),))
+    conn.execute("PRAGMA foreign_keys = OFF")          # off while tables are created, moved and rebuilt
+    legacy = conn.execute("SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = 'problem'").fetchone()
+    if legacy:
+        backup = path.with_name(path.name + ".before-papers-split")
+        if not backup.exists():
+            shutil.copy2(path, backup)
+    conn.executescript(papers_schema("papers."))
+    _allow_short_answers(conn)
+    if legacy:
+        _split_legacy(conn)
+    conn.executescript(APP_SCHEMA)
+    for schema, table, column, decl in MIGRATIONS:
+        cols = {r["name"] for r in conn.execute(f"PRAGMA {schema}.table_info({table})")}
+        if column not in cols:
+            conn.execute(f"ALTER TABLE {schema}.{table} ADD COLUMN {column} {decl}")
+    if "timed_attempts" not in {r["name"] for r in conn.execute("PRAGMA table_info(user_topic_stats)")}:
+        # Before this column, every time on record came from a mock, where each answer was timed.
+        conn.execute("ALTER TABLE user_topic_stats ADD COLUMN timed_attempts INTEGER NOT NULL DEFAULT 0")
+        conn.execute("UPDATE user_topic_stats SET timed_attempts = attempted WHERE total_time_sec > 0")
+    # Indexed on columns added above, so it must run after the migration loop.
+    conn.execute("CREATE INDEX IF NOT EXISTS attempt_user ON attempt(user_id, problem_id)")
+    conn.commit()
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def get_db():
+    if "db" not in g:
+        g.db = connect(current_app.config["DATABASE"], current_app.config.get("PAPERS_DATABASE"))
+    return g.db
+
+
+def close_db(_exc=None):
+    conn = g.pop("db", None)
+    if conn is not None:
+        conn.close()
+
+
+def decode(table, row):
+    if row is None:
+        return None
+    d = dict(row)
+    for col in JSON_COLUMNS[table]:
+        if d.get(col) is not None:
+            d[col] = json.loads(d[col])
+    return d
+
+
+def encode(table, values):
+    out = dict(values)
+    for col in JSON_COLUMNS[table]:
+        if col in out and out[col] is not None:
+            out[col] = json.dumps(out[col], ensure_ascii=False)
+    return out
+
+
+def insert(conn, table, values, replace=False):
+    values = encode(table, values)
+    cols = ", ".join(values)
+    marks = ", ".join(f":{c}" for c in values)
+    verb = "INSERT OR REPLACE" if replace else "INSERT"
+    return conn.execute(f"{verb} INTO {table} ({cols}) VALUES ({marks})", values).lastrowid
+
+
+def update(conn, table, row_id, values):
+    values = encode(table, values)
+    sets = ", ".join(f"{c} = :{c}" for c in values)
+    conn.execute(f"UPDATE {table} SET {sets} WHERE id = :_id", {**values, "_id": row_id})
+
+
+def get(conn, table, row_id):
+    return decode(table, conn.execute(f"SELECT * FROM {table} WHERE id = ?", (row_id,)).fetchone())
+
+
+def query(conn, table, sql="", params=()):
+    return [decode(table, r) for r in conn.execute(f"SELECT * FROM {table} {sql}", params).fetchall()]

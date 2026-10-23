@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Settings · Math Practice{% endblock %}
+{% block content %}
+<div class="settings">
+  <div class="page-head">
+    <h1>Settings</h1>
+    <p class="muted small">
+      {% if current_user.is_authenticated %}Saved to your account, so they follow you to any device.
+      {% else %}Saved in this browser. <a href="{{ url_for('auth.login', next=url_for('settings.page')) }}">Log in</a> to keep them with your account.{% endif %}
+    </p>
+  </div>
+
+  <form method="post" class="settings-form">
+    <fieldset>
+      <legend>Theme</legend>
+      <div class="theme-choices">
+        {% for value, label in choices.theme.items() %}
+          <label class="theme-choice">
+            <input type="radio" name="theme" value="{{ value }}" class="sr-only" {{ 'checked' if s.theme == value }}>
+            <span class="theme-preview theme-{{ value }}" aria-hidden="true">
+              <span class="tp-bar"></span><span class="tp-line"></span><span class="tp-line short"></span><span class="tp-button"></span>
+            </span>
+            <span class="theme-label">{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Notebook</legend>
+      <div class="setting-row">
+        <span class="setting-name">Notebook opens on</span>
+        <div class="choice-pills" role="radiogroup" aria-label="Notebook opens on">
+          {% for value, label in choices.notebook_mode.items() %}
+            <label class="pill"><input type="radio" name="notebook_mode" value="{{ value }}" class="sr-only" {{ 'checked' if s.notebook_mode == value }}>{{ label }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <p class="muted small setting-help">Which side of a page shows first when you open the notebook on a problem. You can switch any time with Write / Sketch.</p>
+      <div class="setting-row">
+        <span class="setting-name">On a problem, the notebook is</span>
+        <div class="choice-pills" role="radiogroup" aria-label="On a problem, the notebook is">
+          {% for value, label in choices.notebook_open.items() %}
+            <label class="pill"><input type="radio" name="notebook_open" value="{{ value }}" class="sr-only" {{ 'checked' if s.notebook_open == value }}>{{ label }}</label>
+          {% endfor %}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Question timer</legend>
+      {% if not current_user.is_authenticated %}
+        <p class="muted small setting-help">
+          <a href="{{ url_for('auth.login', next=url_for('settings.page')) }}">Log in</a> to time your questions and see your average time in your profile.
+        </p>
+      {% else %}
+        <div class="setting-row">
+          <span class="setting-name">Time each question</span>
+          <div class="choice-pills" role="radiogroup" aria-label="Time each question">
+            {% for value, label in choices.timer.items() %}
+              <label class="pill"><input type="radio" name="timer" value="{{ value }}" class="sr-only" {{ 'checked' if s.timer == value }}>{{ label }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <p class="muted small setting-help">The clock starts when you open a question and stops when you check your answer. Your average time per topic shows in your profile.</p>
+        <div class="setting-row">
+          <label class="setting-name" for="time-limit">Time limit per question (minutes)</label>
+          <input type="number" id="time-limit" name="time_limit" min="0" max="{{ max_time_limit }}" step="1" value="{{ s.time_limit }}" class="narrow-input">
+        </div>
+        <p class="muted small setting-help">0 means no limit. With a limit, the timer blinks once you've taken longer than that.</p>
+      {% endif %}
+    </fieldset>
+
+    <div class="actions"><button type="submit" class="primary">Save settings</button></div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Preview the theme as soon as it's picked; Save keeps it.
+  document.querySelectorAll('input[name="theme"]').forEach(function (input) {
+    input.addEventListener("change", function () {
+      if (input.value === "system") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", input.value);
+    });
+  });
+</script>
+{% endblock %}

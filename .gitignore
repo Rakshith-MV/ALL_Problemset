@@ -1,0 +1,34 @@
+# Python virtualenv and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+updates.txt
+
+# Local database: rebuilt from data/papers by the app, and holds student attempts,
+# so it should never be committed. Includes SQLite's journal files.
+data/app.db
+data/app.db-*
+
+# Students' notebook images (see app/notes.py)
+data/notes/
+
+# Session signing key, generated on first run
+data/.secret_key
+
+# Secrets and local overrides (e.g. ADMIN_TOKEN)
+.env
+.env.*
+*.local
+
+# Editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# The questions database and the copy exported for the website (see `flask export-web`)
+data/papers.db
+data/papers.db-*
+data/papers_web.db
+data/app.db.before-papers-split

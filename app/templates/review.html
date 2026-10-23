@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Review · Math Practice{% endblock %}
+{% block content %}
+{% set total = counts.values()|sum %}
+<div class="review">
+  <div class="page-head">
+    <h1>Review</h1>
+    <p class="muted">{{ counts.get('needs_review', 0) }} need review · {{ counts.get('published', 0) }} published · {{ total }} total</p>
+  </div>
+
+  {# ---------------------------------------------------------- paper files #}
+  {% set broken = report.files|rejectattr('ok')|list %}
+  <details class="sources" {{ 'open' if broken or not report.files }}>
+    <summary>Paper files ({{ report.files|length }}{{ ', ' ~ broken|length ~ ' with errors' if broken }})</summary>
+    <p class="small muted">The site reads every <code>.md</code> file in <code>data/papers/</code> and updates itself when one is added, changed or removed. Upload a paper here, or copy it into that folder. The format is in <code>data/paper-template.md</code>.</p>
+    <form class="upload-row" method="post" action="{{ url_for('main.review_upload', status=status, paper=paper or none) }}" enctype="multipart/form-data">
+      <input type="file" name="paper" accept=".md,text/markdown" required aria-label="Paper file (.md)">
+      <button type="submit" class="primary">Upload paper</button>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>File</th><th>Status</th><th>Questions</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for f in report.files %}
+            <tr>
+              <td><code>{{ f.file }}</code></td>
+              {% if f.ok %}
+                <td class="ok-text">Imported</td>
+                <td>{{ f.questions }}</td>
+                <td class="small">
+                  {{ f.inserted }} new, {{ f.refreshed }} updated, {{ f.kept_edits }} kept your edits{{ ', ' ~ f.hidden ~ ' hidden' if f.hidden }}.
+                  {% for w in f.warnings %}<br><span class="warn-text">{{ w }}</span>{% endfor %}
+                </td>
+              {% else %}
+                <td class="err">Not imported</td><td>—</td>
+                <td class="small err">{{ f.error }}</td>
+              {% endif %}
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="muted">No paper files in data/papers/ yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="{{ url_for('main.review_sync', status=status, paper=paper) }}" class="upload-row">
+      <button type="submit" class="secondary">Re-read files now</button>
+      {% if report.synced_at %}<span class="small muted">Last read {{ report.synced_at|localtime }}</span>{% endif %}
+    </form>
+  </details>
+
+  <div class="review-layout">
+    {# ---------------------------------------------------------- sidebar #}
+    <aside class="review-sidebar">
+      <div class="segmented" role="group" aria-label="Status">
+        {% for s in ['needs_review', 'draft', 'published', 'all'] %}
+          <a href="{{ url_for('main.review', status=s, paper=paper or none) }}" class="{{ 'active' if status == s }}">
+            {{ 'All' if s == 'all' else STATUS_LABEL[s] }}{{ ' (' ~ counts[s] ~ ')' if s != 'all' and counts.get(s) }}
+          </a>
+        {% endfor %}
+      </div>
+      <form method="get" action="{{ url_for('main.review') }}">
+        <input type="hidden" name="status" value="{{ status }}">
+        <select name="paper" aria-label="Paper" data-autosubmit>
+          <option value="">All papers</option>
+          {% for p in papers %}<option value="{{ p.id }}" {{ 'selected' if paper == p.id }}>{{ p.title }}</option>{% endfor %}
+        </select>
+      </form>
+      <ul class="review-items">
+        {% for p in items %}
+          <li>
+            <a href="{{ url_for('main.review', status=status, paper=paper or none, id=p.id) }}" class="{{ 'active' if p.id == selected }}">
+              <span>{{ source_label(p) }}</span>
+              <span class="status-pill {{ p.status }}">{{ STATUS_LABEL[p.status] }}</span>
+            </a>
+          </li>
+        {% else %}
+          <li class="muted small">Nothing here.</li>
+        {% endfor %}
+      </ul>
+    </aside>
+
+    {# ---------------------------------------------------------- editor #}
+    {% if not problem %}
+      <p class="muted">Choose a problem to review.</p>
+    {% else %}
+      {% set d = draft %}
+      {% set is_choice = d.type in ('MCQ', 'MSQ') %}
+      {% set choice_options = d.options if is_choice else ['', '', '', ''] %}
+      {% set choice_answer = d.answer if is_choice else [] %}
+      <div class="editor">
+        <div class="editor-head">
+          <h2>{{ paper_row.title if paper_row else problem.paper_id }} · {{ problem.source.section }}{{ problem.source.number }}</h2>
+          <span class="status-pill {{ problem.status }}">{{ STATUS_LABEL[problem.status] }}</span>
+          {% if problem.edited %}<span class="muted small">edited {{ problem.updated_at }}</span>{% endif %}
+        </div>
+
+        {% if problem.review_notes %}
+          <div class="banner warn">
+            <strong>Review notes</strong>
+            <ul>{% for n in problem.review_notes %}<li>{{ n|tex }}</li>{% endfor %}</ul>
+          </div>
+        {% endif %}
+
+        {% if problem.edited and paper_row and paper_row.source_file %}
+          <form method="post" action="{{ url_for('main.review_save', pid=problem.id, status=status, paper=paper or none) }}"
+                class="editor-note" data-confirm="Throw away the edits made here and use the version in {{ paper_row.source_file }}?">
+            You edited this question here, so later changes to <code>{{ paper_row.source_file }}</code> don't apply to it.
+            <input type="hidden" name="action" value="reset">
+            <button type="submit" class="link-button">Reset to file version</button>
+          </form>
+        {% endif %}
+
+        {% if errors %}<div class="banner error">{{ errors|join('; ') }}</div>{% endif %}
+
+        <form id="editor-form" method="post" action="{{ url_for('main.review_save', pid=problem.id) }}">
+          <input type="hidden" name="_status" value="{{ status }}">
+          <input type="hidden" name="_paper" value="{{ paper }}">
+          <input type="hidden" name="_id" value="{{ problem.id }}">
+
+          <div class="editor-grid">
+            <section class="editor-source">
+              <h3>Source</h3>
+              {% if paper_row and paper_row.source_note %}<p class="small muted">{{ paper_row.source_note }}</p>{% endif %}
+              {% if paper_row and paper_row.source_file %}<p class="small muted">File: <code>data/papers/{{ paper_row.source_file }}</code></p>{% endif %}
+              <pre>{{ problem.raw_source }}</pre>
+            </section>
+
+            <section class="editor-form">
+              <h3>Record</h3>
+              <div class="row">
+                <label>Type
+                  <select name="type">
+                    {% for t in ['MCQ', 'MSQ', 'TF', 'NAT', 'SA'] %}<option {{ 'selected' if d.type == t }}>{{ t }}</option>{% endfor %}
+                  </select>
+                </label>
+                <label>Difficulty
+                  <select name="difficulty">
+                    <option value="">Unset</option>
+                    {% for v in [1, 2, 3] %}<option value="{{ v }}" {{ 'selected' if d.difficulty == v }}>{{ DIFFICULTY[v] }}</option>{% endfor %}
+                  </select>
+                </label>
+              </div>
+
+              <label>Statement (LaTeX in $…$ and $$…$$)
+                <textarea name="statement_latex" rows="8" spellcheck="false">{{ d.statement_latex }}</textarea>
+              </label>
+
+              <fieldset id="choice-fields">
+                <legend id="options-legend">Options — tick the correct one</legend>
+                <div id="option-list">
+                  {% for o in choice_options %}
+                    <div class="option-edit">
+                      <input type="{{ 'checkbox' if d.type == 'MSQ' else 'radio' }}" name="correct" value="{{ loop.index0 }}"
+                             {{ 'checked' if loop.index0 in choice_answer }}>
+                      <span class="option-letter">{{ LETTERS[loop.index0] }}</span>
+                      <input type="text" name="option" value="{{ o }}" spellcheck="false">
+                      <button type="button" class="link-button" data-remove>Remove</button>
+                    </div>
+                  {% endfor %}
+                </div>
+                <button type="button" class="link-button" id="add-option">Add option</button>
+                <template id="option-template">
+                  <div class="option-edit">
+                    <input type="radio" name="correct" value="0">
+                    <span class="option-letter"></span>
+                    <input type="text" name="option" value="" spellcheck="false">
+                    <button type="button" class="link-button" data-remove>Remove</button>
+                  </div>
+                </template>
+              </fieldset>
+
+              <fieldset id="tf-fields">
+                <legend>Answer</legend>
+                {% set tf = d.answer[0] if d.type == 'TF' and d.answer else 0 %}
+                <label class="inline"><input type="radio" name="tf" value="0" {{ 'checked' if tf == 0 }}> True</label>
+                <label class="inline"><input type="radio" name="tf" value="1" {{ 'checked' if tf == 1 }}> False</label>
+              </fieldset>
+
+              <div class="row" id="nat-fields">
+                <label>Answer
+                  <input type="number" step="any" name="nat_answer"
+                         value="{{ ('%g'|format(d.answer[0])) if d.type == 'NAT' and d.answer else '' }}">
+                </label>
+                <label>Tolerance (±)
+                  <input type="number" step="any" min="0" name="tolerance" value="{{ d.tolerance if d.tolerance is not none else '' }}">
+                </label>
+              </div>
+
+              <fieldset id="sa-fields">
+                <legend>Short answer</legend>
+                <label>Answer shown to students ($maths$ is typeset)
+                  <input type="text" name="sa_answer" spellcheck="false" value="{{ d.answer[0] if d.type == 'SA' and d.answer else '' }}">
+                </label>
+                <label>Also accept (one per line)
+                  <textarea name="sa_accept" rows="3" spellcheck="false">{{ d.answer[1:]|join('\n') if d.type == 'SA' and d.answer else '' }}</textarea>
+                </label>
+                <p class="muted small">Matching ignores spaces, case and LaTeX, accepts numbers and simple expressions that
+                  are equal (1/2 = 0.5), and treats comma lists as sets. Add other wordings under “Also accept”.</p>
+              </fieldset>
+
+              <fieldset>
+                <legend>Topics</legend>
+                <div class="chips" id="topic-chips">
+                  {% for t in d.topic_ids %}
+                    <span class="topic"><input type="hidden" name="topic" value="{{ t }}"><span>{{ names.get(t, t) }}</span><button type="button" aria-label="Remove {{ t }}">×</button></span>
+                  {% endfor %}
+                </div>
+                <select id="add-topic" aria-label="Add topic">
+                  <option value="">Add a topic…</option>
+                  {% for top in topics %}
+                    {% for c in top.children %}<option value="{{ c.id }}">{{ top.name }} › {{ c.name }}</option>{% endfor %}
+                  {% endfor %}
+                </select>
+              </fieldset>
+
+              <label>Hint (optional — shown on Solve before the student answers, never during a timed mock)
+                <textarea name="hint_latex" rows="2" spellcheck="false">{{ d.hint_latex or '' }}</textarea>
+              </label>
+
+              <label>Solution (optional)
+                <textarea name="solution_latex" rows="4" spellcheck="false">{{ d.solution_latex or '' }}</textarea>
+              </label>
+            </section>
+
+            <section class="editor-preview" id="preview">
+              <h3>Student view</h3>
+              <div class="statement" id="pv-statement"></div>
+              <div class="hint-box" id="pv-hint" hidden><h3>Hint</h3><div id="pv-hint-body"></div></div>
+              <div id="pv-answer"></div>
+              <div class="solution" id="pv-solution" hidden><h4>Solution sketch</h4><div id="pv-solution-body"></div></div>
+            </section>
+          </div>
+
+          <div class="actions sticky-actions">
+            <button type="button" class="secondary" id="btn-discard" data-needs-change>Discard changes</button>
+            <button type="submit" class="secondary" name="action" value="save" data-needs-change>Save</button>
+            {% if problem.status == 'published' %}
+              <button type="submit" class="secondary" name="action" value="unpublish">Unpublish</button>
+            {% else %}
+              <button type="submit" class="primary" name="action" value="publish" id="btn-publish">Publish</button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/review.js') }}"></script>{% endblock %}

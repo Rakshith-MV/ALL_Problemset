@@ -1,0 +1,274 @@
+"""Per-user, per-topic practice insights.
+
+Kept as running sums in `user_topic_stats`, updated incrementally right after
+each graded attempt or finished mock (see record_attempt/record_mock_result),
+so the profile page is a cheap read rather than a recompute. recompute_user_stats
+rebuilds the same rows from scratch from `attempt`/`mock` history, for backfill
+and as a check that the incremental path hasn't drifted.
+"""
+
+import math
+
+from . import db
+
+DIFFICULTY_WEIGHT = {1: 1, 2: 1.5, 3: 2}
+RECENT_WINDOW = 20      # attempts; older ones are decayed out, not dropped outright
+RECENT_DECAY = 0.9
+TREND_THRESHOLD = 0.05  # +/- 5 points of accuracy to call it improving/declining
+MIN_RECENT_FOR_TREND = 5
+MIN_ATTEMPTS_FOR_WEAK = 3
+
+
+def _weight(difficulty):
+    return DIFFICULTY_WEIGHT.get(difficulty, 1)
+
+
+def _upsert(conn, user_id, topic_id, correct, time_sec, weight):
+    row = conn.execute(
+        "SELECT recent_attempted, recent_correct FROM user_topic_stats WHERE user_id = ? AND topic_id = ?",
+        (user_id, topic_id)).fetchone()
+    recent_attempted, recent_correct = (row["recent_attempted"], row["recent_correct"]) if row else (0.0, 0.0)
+    if recent_attempted >= RECENT_WINDOW:
+        recent_attempted *= RECENT_DECAY
+        recent_correct *= RECENT_DECAY
+    recent_attempted += 1
+    recent_correct += int(correct)
+
+    conn.execute("""
+        INSERT INTO user_topic_stats
+            (user_id, topic_id, attempted, correct, weighted_correct, weighted_total,
+             total_time_sec, timed_attempts, recent_attempted, recent_correct, updated_at)
+        VALUES (:user_id, :topic_id, 1, :correct, :weighted_correct, :weight,
+                :time_sec, :timed, :recent_attempted, :recent_correct, datetime('now'))
+        ON CONFLICT(user_id, topic_id) DO UPDATE SET
+            attempted = attempted + 1,
+            correct = correct + :correct,
+            weighted_correct = weighted_correct + :weighted_correct,
+            weighted_total = weighted_total + :weight,
+            total_time_sec = total_time_sec + :time_sec,
+            timed_attempts = timed_attempts + :timed,
+            recent_attempted = :recent_attempted,
+            recent_correct = :recent_correct,
+            updated_at = datetime('now')
+    """, {"user_id": user_id, "topic_id": topic_id, "correct": int(correct),
+          "weighted_correct": weight if correct else 0, "weight": weight, "time_sec": time_sec,
+          "timed": int(time_sec > 0),
+          "recent_attempted": recent_attempted, "recent_correct": recent_correct})
+
+
+def record_attempt(conn, user_id, problem, correct, time_sec=0):
+    """Call right after a graded `attempt` row is inserted for a logged-in user.
+    time_sec is 0 or None when the answer wasn't timed; those don't count towards average time."""
+    if correct is None:
+        return
+    time_sec = time_sec or 0
+    weight = _weight(problem.get("difficulty"))
+    for topic_id in problem.get("topic_ids") or ["untagged"]:
+        _upsert(conn, user_id, topic_id, correct, time_sec, weight)
+
+
+def record_mock_result(conn, user_id, mock_result, problems):
+    """Call right after a mock is scored for a logged-in user.
+
+    mock_result: the dict returned by scoring.score_mock (has 'questions', each
+    with problem_id/outcome/time_sec). problems: {problem_id: problem dict}.
+    """
+    for q in mock_result["questions"]:
+        if q["outcome"] == "blank":
+            continue
+        problem = problems.get(q["problem_id"])
+        if not problem:
+            continue
+        record_attempt(conn, user_id, problem, q["outcome"] == "correct", q["time_sec"])
+
+
+def recompute_user_stats(conn, user_id):
+    """Full rebuild from scratch, for backfill/repair and testing against the incremental path."""
+    conn.execute("DELETE FROM user_topic_stats WHERE user_id = ?", (user_id,))
+    rows = conn.execute(
+        "SELECT a.problem_id, a.correct, a.time_sec, a.created_at FROM attempt a "
+        "WHERE a.user_id = ? ORDER BY a.id", (user_id,)).fetchall()
+    for row in rows:
+        problem = db.get(conn, "problem", row["problem_id"])
+        if problem:
+            record_attempt(conn, user_id, problem, bool(row["correct"]), row["time_sec"])
+    for mock in db.query(conn, "mock", "WHERE user_id = ? AND result IS NOT NULL ORDER BY started_at", (user_id,)):
+        probs = db.query(conn, "problem", f"WHERE id IN ({','.join('?' * len(mock['problem_ids']))})",
+                         mock["problem_ids"]) if mock["problem_ids"] else []
+        record_mock_result(conn, user_id, mock["result"], {p["id"]: p for p in probs})
+    conn.commit()
+
+
+def _trend(row):
+    if row["attempted"] == 0 or row["recent_attempted"] < MIN_RECENT_FOR_TREND:
+        return "not enough data", None
+    overall = row["correct"] / row["attempted"]
+    recent = row["recent_correct"] / row["recent_attempted"]
+    delta = recent - overall
+    if delta >= TREND_THRESHOLD:
+        return "improving", delta
+    if delta <= -TREND_THRESHOLD:
+        return "declining", delta
+    return "steady", delta
+
+
+def topic_insights(conn, user_id):
+    """[{topic_id, name, accuracy, attempted, correct, avg_time_sec, trend, trend_delta, mastery_score}, ...]"""
+    names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
+    rows = conn.execute("SELECT * FROM user_topic_stats WHERE user_id = ? ORDER BY topic_id", (user_id,)).fetchall()
+    out = []
+    for row in rows:
+        trend, delta = _trend(row)
+        out.append({
+            "topic_id": row["topic_id"],
+            "name": names.get(row["topic_id"], row["topic_id"]),
+            "attempted": row["attempted"],
+            "correct": row["correct"],
+            "accuracy": row["correct"] / row["attempted"] if row["attempted"] else None,
+            "avg_time_sec": row["total_time_sec"] / row["timed_attempts"] if row["timed_attempts"] else None,
+            "mastery_score": 100 * row["weighted_correct"] / row["weighted_total"] if row["weighted_total"] else None,
+            "trend": trend,
+            "trend_delta": delta,
+        })
+    return out
+
+
+def practice_time(conn, user_id):
+    """(average seconds, number of timed answers) over a student's timed practice answers."""
+    avg, n = conn.execute("SELECT AVG(time_sec), COUNT(time_sec) FROM attempt "
+                          "WHERE user_id = ? AND time_sec > 0", (user_id,)).fetchone()
+    return avg, n
+
+
+def recommendations(conn, user_id, limit=5):
+    """-> (weak_topics, untouched_topics). weak_topics ranked worst-first among topics
+    with enough signal; untouched_topics are leaf topics the user has never attempted."""
+    insights = topic_insights(conn, user_id)
+    seen = {t["topic_id"] for t in insights}
+
+    weak = [t for t in insights if t["attempted"] >= MIN_ATTEMPTS_FOR_WEAK and t["accuracy"] is not None]
+    weak.sort(key=lambda t: (1 - t["accuracy"]) * math.log1p(t["attempted"]), reverse=True)
+
+    all_topics = db.query(conn, "topic")
+    names = {t["id"]: t["name"] for t in all_topics}
+    leaf_ids = {t["id"] for t in all_topics if t["parent_id"] is not None}
+    untouched = [{"topic_id": tid, "name": names[tid]} for tid in leaf_ids if tid not in seen]
+    untouched.sort(key=lambda t: t["name"])
+
+    return weak[:limit], untouched[:limit]
+
+
+# ---------------------------------------------------------------- per-subject progress (Profile)
+
+DEFAULT_BUDGET_SEC = 180   # time per question when a paper has no duration
+COMPARE_WINDOW = 10        # answers in each of the "first" and "latest" groups
+MIN_COMPARE = 3            # fewer than this in each group is too little to compare
+TREND_BUCKETS = 8          # points on the progress charts
+APTITUDE_SUBJECT = "aptitude"
+
+
+def answer_history(conn, user_id):
+    """Every graded answer a student has given, oldest first: practice attempts and the
+    answered questions of finished mocks. [{problem_id, correct, time_sec, at}], at in unix seconds."""
+    out = [{"problem_id": r["problem_id"], "correct": bool(r["correct"]), "time_sec": r["time_sec"] or 0,
+            "at": float(r["at"])}
+           for r in conn.execute("SELECT problem_id, correct, time_sec, CAST(strftime('%s', created_at) AS REAL) AS at "
+                                 "FROM attempt WHERE user_id = ? ORDER BY id", (user_id,))]
+    for mock in db.query(conn, "mock", "WHERE user_id = ? AND result IS NOT NULL", (user_id,)):
+        for q in mock["result"]["questions"]:
+            if q["outcome"] != "blank":
+                out.append({"problem_id": q["problem_id"], "correct": q["outcome"] == "correct",
+                            "time_sec": q.get("time_sec") or 0, "at": mock["submitted_at"]})
+    out.sort(key=lambda a: a["at"])      # stable, so answers at the same moment keep their order
+    return out
+
+
+def subjects_of(problem):
+    """The top-level subjects a problem counts towards (aptitude questions form their own)."""
+    if problem.get("aptitude"):
+        return [APTITUDE_SUBJECT]
+    return list(dict.fromkeys(t.split("/")[0] for t in problem.get("topic_ids") or ["untagged"]))
+
+
+def _time_budgets(conn):
+    """{paper_id: seconds per question}, from each paper's duration and its number of questions."""
+    counts = dict(conn.execute("SELECT paper_id, COUNT(*) FROM problem WHERE status = 'published' "
+                               "GROUP BY paper_id").fetchall())
+    return {p["id"]: p["duration_min"] * 60 / counts[p["id"]]
+            for p in db.query(conn, "paper") if p["duration_min"] and counts.get(p["id"])}
+
+
+def _mean(xs):
+    return sum(xs) / len(xs) if xs else None
+
+
+def _compare(values):
+    """First vs latest COMPARE_WINDOW values (fewer when there aren't enough for two
+    separate groups) -> {first, latest, n} or None if there's too little to compare."""
+    k = min(COMPARE_WINDOW, len(values) // 2)
+    if k < MIN_COMPARE:
+        return None
+    return {"first": _mean(values[:k]), "latest": _mean(values[-k:]), "n": k}
+
+
+def _buckets(values):
+    """values (oldest first) -> up to TREND_BUCKETS consecutive group means, for the charts."""
+    n = len(values)
+    if n < 2 * MIN_COMPARE:
+        return []
+    k = min(TREND_BUCKETS, n // MIN_COMPARE)
+    edges = [round(i * n / k) for i in range(k + 1)]
+    return [{"mean": _mean(values[a:b]), "from": a + 1, "to": b} for a, b in zip(edges, edges[1:])]
+
+
+def _summarise(answers, problems, budgets, total):
+    correct = [1.0 if a["correct"] else 0.0 for a in answers]
+    timed = [a for a in answers if a["time_sec"] > 0]
+    times = [a["time_sec"] for a in timed]
+    solved = len({a["problem_id"] for a in answers if a["correct"]})
+    accuracy = _mean(correct)
+    avg_time = _mean(times)
+    budget = _mean([budgets.get(problems[a["problem_id"]]["paper_id"], DEFAULT_BUDGET_SEC) for a in timed])
+    return {
+        "total": total, "solved": solved, "answers": len(answers), "correct": int(sum(correct)),
+        "accuracy": accuracy, "avg_time_sec": avg_time, "timed": len(times), "budget_sec": budget,
+        # Ring fills, 0..1. Speed is full at or under the paper's time per question.
+        "rings": {
+            "solved": solved / total if total else 0,
+            "accuracy": accuracy or 0,
+            "speed": min(1.0, budget / avg_time) if avg_time else 0,
+        },
+        "accuracy_change": _compare(correct),
+        "time_change": _compare(times),
+        "accuracy_series": _buckets(correct),
+        "time_series": _buckets(times),
+    }
+
+
+def subject_progress(conn, user_id):
+    """-> (overall, [subject, ...]) for the Profile page. Each has the three ring fills
+    (problems solved, accuracy, speed against the paper's time per question), how the
+    first answers compare with the latest, and grouped series for the progress charts."""
+    from .queries import published    # queries imports this module
+    problems = {p["id"]: p for p in db.query(conn, "problem")}
+    pub = published(conn)
+    totals = {}
+    for p in pub:
+        for s in subjects_of(p):
+            totals[s] = totals.get(s, 0) + 1
+    budgets = _time_budgets(conn)
+    history = [a for a in answer_history(conn, user_id) if a["problem_id"] in problems]
+
+    by_subject = {}
+    for a in history:
+        for s in subjects_of(problems[a["problem_id"]]):
+            by_subject.setdefault(s, []).append(a)
+    names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
+    names[APTITUDE_SUBJECT] = "General aptitude"
+
+    subjects = [{"id": s, "name": names.get(s, s.replace("-", " ").capitalize()),
+                 **_summarise(answers, problems, budgets, totals.get(s, 0))}
+                for s, answers in by_subject.items()]
+    subjects.sort(key=lambda s: (-s["answers"], s["name"]))
+    overall = _summarise(history, problems, budgets, len(pub)) if history else None
+    return overall, subjects

@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% from "_macros.html" import answer_input, meta_chips, eraser_icon, lasso_icon %}
+{% from "_macros.html" import post_meta with context %}
+{% block title %}{{ source_label(p) }} · Math Practice{% endblock %}
+{% block main_class %}page page-wide{% endblock %}
+{% block content %}
+{% set suffix = '?' ~ qs if qs else '' %}
+<div class="solve-layout" id="solve-layout">
+<article class="solve">
+  <nav class="solve-nav">
+    <a href="{{ url_for('main.browse') }}{{ suffix }}">← Problem bank</a>
+    {% if nav.pos >= 0 %}<span class="muted">{{ nav.pos + 1 }} of {{ nav.count }}</span>{% endif %}
+    <span class="spacer"></span>
+    {% if bookmark.loggedIn %}
+      <button type="button" class="secondary bm-toggle {{ 'on' if bookmark.bookmarked }}" id="bm-toggle"
+              data-url="{{ bookmark.url }}" aria-pressed="{{ 'true' if bookmark.bookmarked else 'false' }}"
+              ><span class="bm-star" aria-hidden="true">★</span> <span class="bm-label">{{ 'Bookmarked' if bookmark.bookmarked else 'Bookmark' }}</span></button>
+    {% else %}
+      <a class="button secondary bm-toggle" href="{{ url_for('auth.login', next=request.full_path) }}"
+         title="Log in to bookmark problems"><span class="bm-star" aria-hidden="true">★</span> Bookmark</a>
+    {% endif %}
+    <button type="button" class="secondary" id="nb-toggle" aria-pressed="false" aria-controls="notebook">Notebook</button>
+    {% if nav.prev %}<a class="button secondary" href="{{ url_for('main.solve', pid=nav.prev) }}{{ suffix }}">Previous</a>
+    {% else %}<button class="secondary" disabled>Previous</button>{% endif %}
+    {% if nav.next %}<a class="button secondary" href="{{ url_for('main.solve', pid=nav.next) }}{{ suffix }}">Next</a>
+    {% else %}<button class="secondary" disabled>Next</button>{% endif %}
+  </nav>
+
+  <header class="solve-head">
+    <p class="source">{{ source_label(p) }}</p>
+    <div class="card-meta">
+      {{ meta_chips(p, names) }}
+      {% for t in p.topic_ids %}<span class="topic">{{ names.get(t, t) }}</span>{% endfor %}
+    </div>
+    {% if timer and not result %}
+      <p class="q-timer" id="q-timer" data-limit="{{ timer.limit }}" role="timer" aria-label="Time on this question">
+        <span aria-hidden="true">⏱</span> <span id="q-timer-text">0:00</span>
+        {% if timer.limit %}<span class="muted small">of {{ timer.limit|duration }}</span>{% endif %}
+      </p>
+    {% endif %}
+    {% if last %}
+      <p class="muted small">Last time you answered {{ answer_text(p, last.response) }} —
+        {{ 'correct' if last.correct else 'not correct' }}.</p>
+    {% endif %}
+  </header>
+
+  {% if bookmark.loggedIn %}
+    <section class="bm-panel" id="bm-panel" aria-label="Bookmark note" {{ 'hidden' if not bookmark.bookmarked }}>
+      <form data-bm-note data-url="{{ bookmark.url }}">
+        <label>Note on this bookmark (optional)
+          <textarea name="note" rows="2" maxlength="{{ bookmark.maxNote }}"
+                    placeholder="Why you saved it, what to revisit…">{{ bookmark.note }}</textarea>
+        </label>
+        <span class="save-state" aria-live="polite"></span>
+      </form>
+    </section>
+  {% endif %}
+
+  {% if paper and paper.notation %}
+    <details class="notation">
+      <summary>Notation and conventions for this paper</summary>
+      <div>{{ paper.notation|tex }}</div>
+    </details>
+  {% endif %}
+
+  <div class="statement">{{ p.statement_latex|tex }}</div>
+
+  {% if p.hint_latex and not result %}
+    <div class="hint-box">
+      <button type="button" class="secondary" data-reveal="hint-body">Show hint</button>
+      <div id="hint-body" hidden><h3>Hint</h3><div>{{ p.hint_latex|tex }}</div></div>
+    </div>
+  {% endif %}
+
+  {% if not result %}
+    <form method="post" action="{{ request.full_path }}" data-answer-form>
+      {{ answer_input(p, chosen=chosen, name=('value' if p.type in ('NAT', 'SA') else 'choice'), nat_value=nat_value) }}
+      {% if timer %}<input type="hidden" name="elapsed" id="q-elapsed" value="">{% endif %}
+      {% if error %}<div class="banner error">{{ error }}</div>{% endif %}
+      <div class="actions">
+        <button type="submit" class="primary">Check answer</button>
+      </div>
+    </form>
+  {% else %}
+    {{ answer_input(p, chosen=chosen, reveal=result.answer, locked=true, nat_value=nat_value, correct=result.correct) }}
+    <section class="verdict {{ 'ok' if result.correct else 'bad' }}" aria-live="polite">
+      <h2>{{ 'Correct' if result.correct else 'Not quite' }}</h2>
+      {% if time_taken %}
+        <p class="muted small">Time taken: {{ time_taken|round|int|duration }}{% if timer.limit and time_taken > timer.limit %} · over your {{ timer.limit|duration }} limit{% endif %}</p>
+      {% endif %}
+      {% if not result.correct %}<p>The correct answer is {{ answer_text(p, result.answer, key=true) }}.</p>{% endif %}
+      {% if p.solution_latex %}
+        <div class="solution">
+          <h3>Solution sketch</h3>
+          <div>{{ p.solution_latex|tex }}</div>
+        </div>
+      {% endif %}
+      <div class="actions">
+        <a class="button secondary" href="{{ url_for('main.solve', pid=p.id) }}?retry=1{{ '&' ~ qs if qs }}">Try again</a>
+        {% if nav.next %}<a class="button primary" href="{{ url_for('main.solve', pid=nav.next) }}{{ suffix }}">Next problem</a>{% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="community" id="community" aria-labelledby="community-title">
+    <h2 id="community-title">Community answers
+      {% if thread.count %}<span class="muted small">· {{ thread.count }}</span>{% endif %}</h2>
+    {% if thread.access == 'login' %}
+      <p class="community-locked muted">
+        <span aria-hidden="true">🔒</span> Discussion opens once you've solved this problem.
+        <a href="{{ url_for('auth.signup', next=request.full_path) }}">Sign up</a> or
+        <a href="{{ url_for('auth.login', next=request.full_path) }}">log in</a> to take part.
+      </p>
+    {% elif thread.access == 'locked' %}
+      <p class="community-locked muted">
+        <span aria-hidden="true">🔒</span> Solve this problem to unlock the discussion:
+        read others' answers, vote on them and add your own.
+      </p>
+    {% else %}
+      {% if not thread.answers %}<p class="muted small">No answers yet. Be the first to explain how you solved it.</p>{% endif %}
+      <ol class="thread">
+        {% for a in thread.answers %}
+          <li class="post answer" id="post-{{ a.id }}">
+            {% if a.deleted %}
+              <p class="muted small">Answer deleted.</p>
+            {% else %}
+              <div class="vote" data-vote>
+                {% for value, label, glyph in [(1, 'Upvote', '▲'), (-1, 'Downvote', '▼')] %}
+                  <form method="post" action="{{ url_for('community.vote', post_id=a.id) }}">
+                    <input type="hidden" name="value" value="{{ value }}">
+                    <button type="submit" class="vote-btn {{ 'on' if a.my_vote == value }}"
+                            aria-pressed="{{ 'true' if a.my_vote == value else 'false' }}" aria-label="{{ label }}"
+                            {{ 'disabled' if a.mine or thread.access != 'open' }}
+                            title="{{ 'Your own answer' if a.mine else label }}">{{ glyph }}</button>
+                  </form>
+                  {% if value == 1 %}<span class="vote-score" aria-label="Score">{{ a.score }}</span>{% endif %}
+                {% endfor %}
+              </div>
+              <div class="post-main">
+                <div class="post-body statement">{{ a.body|tex }}</div>
+                {{ post_meta(a) }}
+              </div>
+            {% endif %}
+            <ul class="comments">
+              {% for c in a.comments %}
+                <li class="post comment" id="post-{{ c.id }}">
+                  <div class="post-body">{{ c.body|tex }}</div>
+                  {{ post_meta(c) }}
+                </li>
+              {% endfor %}
+            </ul>
+            {% if thread.access == 'open' and not a.deleted %}
+              <details class="add-comment">
+                <summary class="small">Add a comment</summary>
+                <form method="post" action="{{ url_for('community.comment', post_id=a.id) }}">
+                  <textarea name="body" rows="2" maxlength="{{ thread.max_comment }}" required
+                            aria-label="Comment" placeholder="Ask a question or point out a gap…"></textarea>
+                  <div class="actions"><button type="submit" class="secondary">Comment</button></div>
+                </form>
+              </details>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+      {% if thread.access == 'open' %}
+        <form method="post" action="{{ url_for('community.answer', pid=p.id) }}" class="answer-form">
+          <label for="answer-body"><strong>Your answer</strong>
+            <span class="muted small">Explain your reasoning; use $x^2$ for maths.</span></label>
+          <textarea id="answer-body" name="body" rows="5" maxlength="{{ thread.max_answer }}" required></textarea>
+          <div class="actions"><button type="submit" class="primary">Post answer</button></div>
+        </form>
+      {% endif %}
+    {% endif %}
+  </section>
+</article>
+
+<div class="nb-resize" id="nb-resize" role="separator" aria-orientation="vertical" tabindex="0" hidden
+     aria-label="Resize notebook" title="Drag to resize · double-click to reset"></div>
+
+<aside class="notebook" id="notebook" aria-label="Notebook" hidden>
+  <div class="nb-head">
+    <h2>Notebook</h2>
+    <span class="save-state" id="nb-save" aria-live="polite"></span>
+    <span class="spacer"></span>
+    {% if notebook.loggedIn %}
+      <a class="small" href="{{ url_for('notes.print_view', problem=p.id) }}" target="_blank" rel="noopener">Print</a>
+    {% endif %}
+    <button type="button" class="link-button" data-nb-close aria-label="Close notebook">✕</button>
+  </div>
+
+  {% if not notebook.loggedIn %}
+    <p class="muted">Log in to keep notes, sketches and images for each problem. They're private to you.</p>
+    <p><a class="button primary" href="{{ url_for('auth.login', next=request.full_path) }}">Log in</a></p>
+  {% else %}
+    <div class="nb-tabs" id="nb-tabs" role="tablist" aria-label="Pages"></div>
+
+    <div id="nb-empty" class="nb-empty">
+      <p class="muted">No pages yet. Type your working, sketch a diagram, or paste a photo of your rough work.</p>
+      <button type="button" class="primary" id="nb-start">Start a page</button>
+    </div>
+
+    <div id="nb-page" hidden>
+      <div class="nb-page-head">
+        <input type="text" id="nb-title" maxlength="80" aria-label="Page title">
+        <div class="segmented">
+          <button type="button" data-nb-mode="write" class="active" aria-pressed="true">Write</button>
+          <button type="button" data-nb-mode="sketch" aria-pressed="false">Sketch</button>
+        </div>
+      </div>
+
+      <section data-nb-pane="write">
+        <textarea id="nb-body" rows="10" aria-label="Notes"
+                  placeholder="Working, ideas, where you got stuck… Use $x^2$ for maths. Paste or drop an image to attach it."></textarea>
+        <div class="nb-preview statement" id="nb-preview" hidden></div>
+      </section>
+
+      <section data-nb-pane="sketch" hidden>
+        <div class="nb-tools" role="toolbar" aria-label="Sketch tools">
+          <button type="button" class="nb-pen active" data-nb-tool="ink" aria-pressed="true" title="Ink"><span class="swatch ink"></span><span class="sr-only">Ink</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="blue" aria-pressed="false" title="Blue"><span class="swatch blue"></span><span class="sr-only">Blue</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="red" aria-pressed="false" title="Red"><span class="swatch red"></span><span class="sr-only">Red</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="green" aria-pressed="false" title="Green"><span class="swatch green"></span><span class="sr-only">Green</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="eraser" aria-pressed="false">{{ eraser_icon() }} Eraser</button>
+          <button type="button" class="nb-pen" data-nb-tool="select" aria-pressed="false"
+                  title="Lasso select: loop round ink (or tap a stroke), then drag it, resize from the corner, or press Delete. Ctrl+C / X / V copy, cut and paste.">{{ lasso_icon() }} Select</button>
+          <button type="button" id="nb-snap" aria-pressed="false"
+                  title="Snap shapes: pause at the end of a stroke and a rough line or ellipse becomes a clean one">Snap shapes</button>
+          <select id="nb-width" aria-label="Pen width">
+            <option value="2">Fine</option><option value="3" selected>Medium</option><option value="6">Thick</option>
+          </select>
+          <span class="spacer"></span>
+          <button type="button" id="nb-sel-delete" hidden>Delete selection</button>
+          <button type="button" id="nb-undo" title="Undo (Ctrl+Z)">Undo</button>
+          <button type="button" id="nb-redo" title="Redo (Ctrl+Y)">Redo</button>
+          <button type="button" id="nb-clear">Clear</button>
+        </div>
+        <div class="nb-canvas-wrap" id="nb-canvas-wrap"><canvas id="nb-canvas" aria-label="Sketch area"></canvas></div>
+        <button type="button" class="link-button small" id="nb-extend">More space ↓</button>
+      </section>
+
+      <ul class="nb-images" id="nb-images" hidden></ul>
+      <div class="nb-foot">
+        <label class="button secondary nb-file">Add image<input type="file" id="nb-file" accept="image/*" multiple class="sr-only"></label>
+        <span class="spacer"></span>
+        <button type="button" class="link-button nb-danger" id="nb-delete">Delete page</button>
+      </div>
+    </div>
+  {% endif %}
+</aside>
+</div>
+<script type="application/json" id="notebook-state">{{ notebook|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/notebook.js') }}"></script>
+{% if bookmark.loggedIn %}<script src="{{ url_for('static', filename='js/bookmarks.js') }}"></script>{% endif %}
+{% if timer and not result %}<script src="{{ url_for('static', filename='js/question_timer.js') }}"></script>{% endif %}
+{% if thread.access == 'open' %}<script src="{{ url_for('static', filename='js/community.js') }}"></script>{% endif %}
+{% endblock %}
