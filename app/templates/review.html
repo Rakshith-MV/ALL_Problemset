@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Review · Math Practice{% endblock %}
+{% block title %}Review · GS Practice{% endblock %}
 {% block content %}
 {% set total = counts.values()|sum %}
 <div class="review">
@@ -62,7 +62,11 @@
         <input type="hidden" name="status" value="{{ status }}">
         <select name="paper" aria-label="Paper" data-autosubmit>
           <option value="">All papers</option>
-          {% for p in papers %}<option value="{{ p.id }}" {{ 'selected' if paper == p.id }}>{{ p.title }}</option>{% endfor %}
+          {% for sid, group in papers|groupby('subject_id') %}
+            <optgroup label="{{ subject_names.get(sid, sid) }}">
+              {% for p in group %}<option value="{{ p.id }}" {{ 'selected' if paper == p.id }}>{{ p.title }}</option>{% endfor %}
+            </optgroup>
+          {% endfor %}
         </select>
       </form>
       <ul class="review-items">

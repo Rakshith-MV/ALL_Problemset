@@ -14,8 +14,10 @@ Rules:
 - A question removed from its file, or a paper whose file is deleted, is
   hidden (status "draft", paper marked inactive) rather than deleted, so
   student attempts and mock results that refer to it stay intact.
-- Topics a file uses that aren't in data/topics.yaml are created
-  automatically, named from their id, and listed as warnings.
+- Topics a file uses that aren't in data/subjects.yaml are created
+  automatically under the paper's subject, named from their id, and listed as warnings.
+- Each paper is filed under the subject its `subject:` line names (see app/subjects.py);
+  a subject that isn't in data/subjects.yaml is created and listed as a warning.
 """
 
 import json
@@ -27,7 +29,7 @@ from pathlib import Path
 
 import yaml
 
-from . import db
+from . import db, subjects
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "ingest"))
@@ -38,38 +40,46 @@ def _title_from_id(slug):
     return slug.replace("-", " ").replace("_", " ").capitalize()
 
 
-def load_topics(conn, topics_file):
-    tree = yaml.safe_load(Path(topics_file).read_text(encoding="utf-8")) if Path(topics_file).exists() else []
-    for top in tree or []:
-        conn.execute("INSERT INTO topic (id, name, parent_id, exams) VALUES (?, ?, NULL, '[]') "
-                     "ON CONFLICT(id) DO UPDATE SET name = excluded.name, parent_id = NULL",
-                     (top["id"], top["name"]))
-        for child in top.get("children", []):
-            cid = f"{top['id']}/{child['id']}"
-            conn.execute("INSERT INTO topic (id, name, parent_id, exams) VALUES (?, ?, ?, '[]') "
-                         "ON CONFLICT(id) DO UPDATE SET name = excluded.name, parent_id = excluded.parent_id",
-                         (cid, child["name"], top["id"]))
+def load_topics(conn, subjects_file):
+    """Write the subjects and their topic trees from data/subjects.yaml."""
+    for position, subj in enumerate(subjects.read_file(subjects_file)):
+        conn.execute("INSERT INTO subject (id, name, description, aliases, position) VALUES (?, ?, ?, ?, ?) "
+                     "ON CONFLICT(id) DO UPDATE SET name = excluded.name, description = excluded.description, "
+                     "aliases = excluded.aliases, position = excluded.position",
+                     (subj["id"], subj["name"], subj["description"], json.dumps(subj["aliases"]), position))
+        for top in subj["topics"]:
+            conn.execute("INSERT INTO topic (id, name, parent_id, exams, subject_id) VALUES (?, ?, NULL, '[]', ?) "
+                         "ON CONFLICT(id) DO UPDATE SET name = excluded.name, parent_id = NULL, "
+                         "subject_id = excluded.subject_id",
+                         (top["id"], top["name"], subj["id"]))
+            for child in top.get("children", []):
+                cid = f"{top['id']}/{child['id']}"
+                conn.execute("INSERT INTO topic (id, name, parent_id, exams, subject_id) VALUES (?, ?, ?, '[]', ?) "
+                             "ON CONFLICT(id) DO UPDATE SET name = excluded.name, parent_id = excluded.parent_id, "
+                             "subject_id = excluded.subject_id",
+                             (cid, child["name"], top["id"], subj["id"]))
 
 
-def _listed_topic_ids(topics_file):
-    tree = yaml.safe_load(Path(topics_file).read_text(encoding="utf-8")) if Path(topics_file).exists() else []
-    return {i for top in tree or [] for i in [top["id"]] + [f"{top['id']}/{c['id']}" for c in top.get("children", [])]}
+def _listed_topic_ids(subjects_file):
+    return {i for subj in subjects.read_file(subjects_file) for top in subj["topics"]
+            for i in [top["id"]] + [f"{top['id']}/{c['id']}" for c in top.get("children", [])]}
 
 
-def ensure_topics(conn, topic_ids):
-    """Create any unknown topics (and their parents). Returns the ids created."""
+def ensure_topics(conn, topic_ids, subject_id=None):
+    """Create any unknown topics (and their parents) in subject_id's tree. Returns the ids created."""
     known = {r["id"] for r in conn.execute("SELECT id FROM topic")}
     created = []
     for tid in topic_ids:
         parts = tid.split("/")
         if parts[0] not in known:
-            conn.execute("INSERT INTO topic (id, name, parent_id, exams) VALUES (?, ?, NULL, '[]')",
-                         (parts[0], _title_from_id(parts[0])))
+            conn.execute("INSERT INTO topic (id, name, parent_id, exams, subject_id) VALUES (?, ?, NULL, '[]', ?)",
+                         (parts[0], _title_from_id(parts[0]), subject_id))
             known.add(parts[0])
             created.append(parts[0])
         if len(parts) > 1 and tid not in known:
-            conn.execute("INSERT INTO topic (id, name, parent_id, exams) VALUES (?, ?, ?, '[]')",
-                         (tid, _title_from_id(parts[-1]), parts[0]))
+            parent = conn.execute("SELECT subject_id FROM topic WHERE id = ?", (parts[0],)).fetchone()
+            conn.execute("INSERT INTO topic (id, name, parent_id, exams, subject_id) VALUES (?, ?, ?, '[]', ?)",
+                         (tid, _title_from_id(parts[-1]), parts[0], parent["subject_id"] if parent else subject_id))
             known.add(tid)
             created.append(tid)
     return created
@@ -86,13 +96,18 @@ def hide_problem(conn, problem, reason):
 def import_paper(conn, paper, problems, file_name):
     """Write one parsed paper. Returns per-file counts and warnings."""
     stats = {"inserted": 0, "refreshed": 0, "kept_edits": 0, "hidden": 0, "warnings": []}
+    subject_id, new_subject = subjects.resolve(conn, paper.get("subject"))
+    if new_subject:
+        stats["warnings"].append(f"New subject created: {paper['subject']!r} (add it to data/subjects.yaml, "
+                                 "or use the name or an alias of a listed subject)")
     used = sorted({t for p in problems for t in p["topic_ids"]})
-    created = ensure_topics(conn, used)
+    created = ensure_topics(conn, used, subject_id)
     if created:
-        stats["warnings"].append("New topics created (add names in data/topics.yaml if you like): "
+        stats["warnings"].append("New topics created (add names in data/subjects.yaml if you like): "
                                  + ", ".join(created))
 
-    db.insert(conn, "paper", {**paper, "source_file": file_name, "active": 1}, replace=True)
+    db.insert(conn, "paper", {**paper, "subject_id": subject_id, "source_file": file_name, "active": 1},
+              replace=True)
     in_file = set()
     for p in problems:
         in_file.add(p["id"])
@@ -112,10 +127,10 @@ def import_paper(conn, paper, problems, file_name):
     return stats
 
 
-def sync_all(conn, papers_dir, topics_file):
+def sync_all(conn, papers_dir, subjects_file):
     """Re-import every paper file. Returns a report for the Review screen."""
     papers_dir = Path(papers_dir)
-    load_topics(conn, topics_file)
+    load_topics(conn, subjects_file)
     conn.commit()
 
     files, ok_ids, any_errors = [], {}, False
@@ -149,7 +164,7 @@ def sync_all(conn, papers_dir, topics_file):
     # Auto-created topics that no question uses any more (e.g. after retagging a paper) are dropped;
     # the ones listed in topics.yaml always stay.
     used = {tid for p in db.query(conn, "problem") for t in p["topic_ids"] for tid in (t, t.split("/")[0])}
-    listed = _listed_topic_ids(topics_file)
+    listed = _listed_topic_ids(subjects_file)
     for row in conn.execute("SELECT id FROM topic ORDER BY parent_id IS NULL").fetchall():   # children before parents
         if row["id"] not in used and row["id"] not in listed:
             conn.execute("DELETE FROM user_topic_stats WHERE topic_id = ?", (row["id"],))
@@ -217,12 +232,15 @@ def export_web(src_path, out_path):
                 used.add(tid)
                 if exam:
                     exams.setdefault(tid, set()).add(exam)
-    names = {r["id"]: (r["name"], r["parent_id"]) for r in out.execute("SELECT id, name, parent_id FROM src.topic")}
+    names = {r["id"]: (r["name"], r["parent_id"], r["subject_id"])
+             for r in out.execute("SELECT id, name, parent_id, subject_id FROM src.topic")}
     for tid in sorted(used, key=lambda t: t.count("/")):
         if tid in names:
-            name, parent = names[tid]
-            out.execute("INSERT INTO topic (id, name, parent_id, exams) VALUES (?, ?, ?, ?)",
-                        (tid, name, parent, json.dumps(sorted(exams.get(tid, [])))))
+            name, parent, subject_id = names[tid]
+            out.execute("INSERT INTO topic (id, name, parent_id, exams, subject_id) VALUES (?, ?, ?, ?, ?)",
+                        (tid, name, parent, json.dumps(sorted(exams.get(tid, []))), subject_id))
+    cols, values = shared("subject", {})
+    out.execute(f"INSERT INTO subject ({cols}) SELECT {values} FROM src.subject")
     counts = {
         "problems": out.execute("SELECT COUNT(*) FROM problem").fetchone()[0],
         "papers": out.execute("SELECT COUNT(*) FROM paper").fetchone()[0],
@@ -239,9 +257,9 @@ def export_web(src_path, out_path):
 class PaperSync:
     """Re-imports data/papers when the set of files or their contents change."""
 
-    def __init__(self, papers_dir, topics_file, interval=1.0):
+    def __init__(self, papers_dir, subjects_file, interval=1.0):
         self.papers_dir = Path(papers_dir)
-        self.topics_file = Path(topics_file)
+        self.subjects_file = Path(subjects_file)
         self.interval = interval
         self.lock = threading.Lock()
         self.signature = None
@@ -249,7 +267,7 @@ class PaperSync:
         self.report = {"files": [], "synced_at": None}
 
     def _signature(self):
-        paths = sorted(self.papers_dir.glob("*.md")) + [self.topics_file]
+        paths = sorted(self.papers_dir.glob("*.md")) + [self.subjects_file]
         sig = []
         for p in paths:
             try:
@@ -275,6 +293,6 @@ class PaperSync:
             sig = self._signature()
             if not force and sig == self.signature:
                 return False
-            self.report = sync_all(conn, self.papers_dir, self.topics_file)
+            self.report = sync_all(conn, self.papers_dir, self.subjects_file)
             self.signature = sig
         return True

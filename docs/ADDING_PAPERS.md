@@ -56,7 +56,7 @@ If you trust the source and have checked the answers, set `default_status: publi
 | `data/papers-pending/`                    | Papers you're holding back (the site ignores this folder)     | Move files in and out as you like        |
 | `data/paper-template.md`                  | Annotated example of the format                               | Copy it                                  |
 | `data/paper-template.csv`, `.meta.yaml` | The same, as a spreadsheet                                    | Copy them for bulk entry                 |
-| `data/topics.yaml`                        | Topic tree and display names                                  | When you want nicer names or a new topic |
+| `data/subjects.yaml`                      | Subjects, and each subject's topic tree and display names     | For a new subject, nicer names or a new topic |
 | `data/blueprints/*.yaml`                  | Recipes for generated mocks                                   | For a new kind of generated mock         |
 | `data/papers.db`                          | Papers, topics, questions and their review state (approvals)  | Never by hand                            |
 | `data/app.db`                             | Students: accounts, attempts, notebooks, bookmarks, threads   | Never by hand                            |
@@ -175,18 +175,29 @@ Maths: write LaTeX with single backslashes (`\frac`, `\mathbb{R}`). Plain text i
 
 ---
 
-## 6. Topics
+## 6. Subjects and topics
 
-`data/topics.yaml` holds a two-level tree:
+`data/subjects.yaml` lists the subjects (Mathematics, Physics, Chemistry, Biology, Computer Science, Learning, Information and Data Sciences, Science Education, following the TIFR GS papers), each with a two-level topic tree:
 
 ```yaml
-- id: algebra
-  name: Algebra
-  children:
-    - {id: groups, name: Groups}
+- id: physics
+  name: Physics
+  description: One line for the Subjects page.
+  aliases: [Physics (PhD)]
+  topics:
+    - id: classical-mechanics
+      name: Classical Mechanics
+      children:
+        - {id: oscillations, name: Small oscillations and waves}
 ```
 
-Questions refer to `algebra/groups`, or `algebra` for the whole branch. A topic id that isn't in the file is created automatically, named from its id (`linear-algebra/jordan-form` becomes "Jordan form" under a new or existing "Linear algebra"). Review lists these as warnings. Add them to `topics.yaml` when you want a better name.
+**Which subject a paper belongs to** comes from its `subject:` line, matched against each subject's `id`, `name` and `aliases`, ignoring capitals. So `subject: Mathematics (PhD at CAM)` is filed under Mathematics. A subject that matches nothing is created, named as written, and Review lists it as a warning: add it to `subjects.yaml` (or fix the spelling) when you see one. A paper with no `subject:` line goes under the first subject in the file.
+
+Students pick a subject (the pill in the header, or the Subjects page), and Browse, Mock exams, Profile, Bookmarks and the Notebook then only show papers in that subject. Opening a link to a question from another subject switches to that subject. Review always shows every subject.
+
+**Topics**: questions refer to `classical-mechanics/oscillations`, or `classical-mechanics` for the whole branch. Top-level topic ids must be unique across all subjects. A topic id that isn't in the file is created automatically under the paper's subject, named from its id (`linear-algebra/jordan-form` becomes "Jordan form" under a new or existing "Linear algebra"). Review lists these as warnings. Add them to `subjects.yaml` when you want a better name.
+
+**Generated mocks**: a blueprint in `data/blueprints/` with `subject: physics` is offered only in Physics. One with no `subject:` line is offered in every subject and draws from whichever subject it's started in.
 
 ---
 
@@ -221,11 +232,11 @@ On the Review screen:
 
 ## 9. What the automatic sync does
 
-Before handling a request, `app/papers.py` checks (at most once per second) whether any file in `data/papers/` or `data/topics.yaml` has been added, changed or removed. If so it re-imports, in this order:
+Before handling a request, `app/papers.py` checks (at most once per second) whether any file in `data/papers/` or `data/subjects.yaml` has been added, changed or removed. If so it re-imports, in this order:
 
-1. Loads `topics.yaml` into the topic table.
+1. Loads `subjects.yaml` into the subject and topic tables.
 2. Parses each `.md` file. A file that fails is recorded with its error and **skipped**. Its questions keep their last good version.
-3. For each good file: creates unknown topics, writes the paper, then for each question inserts it if new, refreshes it if unedited, or leaves it alone if you edited it on Review.
+3. For each good file: finds its subject (creating it if unknown), creates unknown topics, writes the paper, then for each question inserts it if new, refreshes it if unedited, or leaves it alone if you edited it on Review.
 4. Questions that were in the database for that paper but are no longer in the file are set to `draft` with a note ("No longer in …").
 5. Papers whose file has disappeared are marked inactive and their questions set to `draft`. This step is skipped while any file is broken, so a half-edited file can't hide a paper.
 

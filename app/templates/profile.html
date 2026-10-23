@@ -1,19 +1,21 @@
 {% extends "base.html" %}
 {% from "_progress.html" import progress_card %}
-{% block title %}Profile · Math Practice{% endblock %}
+{% block title %}Profile · GS Practice{% endblock %}
 {% block content %}
 <div class="results">
   <div class="page-head">
     <h1>{{ current_user.name or current_user.email }}</h1>
+    {% if current_subject %}<p class="muted">{{ current_subject.name }}</p>{% endif %}
   </div>
 
   {% if not insights %}
-    <p class="empty">No practice yet while logged in. Solve some problems or take a mock to see your analysis here.</p>
+    <p class="empty">No {{ current_subject.name ~ ' ' if current_subject }}practice yet while logged in. Solve some problems or take a mock to see your analysis here.
+      {% if all_subjects|length > 1 %}Practising another subject? <a href="{{ url_for('subjects.index', next=request.path) }}">Switch subject</a> to see its analysis.{% endif %}</p>
   {% else %}
     {% if overall %}
       <section class="progress-overall">
         <h2>Overall</h2>
-        {{ progress_card(overall, 'All subjects', none) }}
+        {{ progress_card(overall, 'All of ' ~ current_subject.name if current_subject else 'Everything', none) }}
       </section>
     {% endif %}
     {% if not overall.timed %}
@@ -25,7 +27,7 @@
 
     {% if subjects %}
       <section>
-        <h2>By subject</h2>
+        <h2>By area</h2>
         <div class="subject-grid">
           {% for s in subjects %}
             {{ progress_card(s, s.name, url_for('main.browse', part='aptitude') if s.id == 'aptitude' else url_for('main.browse', topic=s.id)) }}

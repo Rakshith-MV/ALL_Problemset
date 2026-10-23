@@ -1,0 +1,385 @@
+# Subjects and their topic trees.
+#
+# The subjects follow the TIFR Graduate School admission test (GS), which has one paper
+# per subject. A visitor picks a subject (header, or the Subjects page) and Browse,
+# Mock exams, Profile, Bookmarks and the Notebook then show that subject only.
+#
+# Each subject:
+#   id           used in URLs and settings; never change it once students have chosen it
+#   name         shown on the site
+#   description  one line for the Subjects page
+#   aliases      other spellings a paper's `subject:` line may use (case doesn't matter);
+#                a paper is filed under the subject whose id, name or alias matches
+#   topics       a two-level tree, as before: questions refer to "<top>/<sub>" or "<top>".
+#                Top-level ids must be unique across ALL subjects (a question's topic says
+#                nothing about its subject, so "probability" can only live in one place).
+#
+# The topic lists come from the TIFR GS syllabus headings for each subject.
+# Topics a paper uses that aren't listed are created under that paper's subject.
+
+- id: mathematics
+  name: Mathematics
+  description: TIFR GS Mathematics and PhD at CAM, plus GATE MA and the NBHM scholarship test.
+  aliases: [Maths, Math, "Mathematics (PhD at CAM)", PhD at CAM, Mathematics (CAM)]
+  topics:
+      - id: real-analysis
+        name: Real Analysis
+        children:
+          - {id: sequences-series, name: Sequences and series}
+          - {id: continuity, name: Continuity}
+          - {id: differentiation, name: Differentiation}
+          - {id: integration, name: Integration}
+          - {id: function-sequences, name: Sequences of functions}
+          - {id: multivariable, name: Multivariable calculus}
+          - {id: inequalities, name: Inequalities}
+      - id: linear-algebra
+        name: Linear Algebra
+        children:
+          - {id: vector-spaces, name: Vector spaces}
+          - {id: linear-maps, name: Linear maps}
+          - {id: matrices, name: Matrices and determinants}
+          - {id: eigenvalues, name: Eigenvalues}
+          - {id: invariant-subspaces, name: Invariant subspaces}
+          - {id: canonical-forms, name: Diagonalisation and canonical forms}
+          - {id: inner-products, name: Inner product spaces}
+      - id: algebra
+        name: Algebra
+        children:
+          - {id: groups, name: Groups}
+          - {id: rings-fields, name: Rings and fields}
+          - {id: polynomials, name: Polynomials}
+          - {id: galois-theory, name: Galois theory}
+      - id: topology
+        name: Topology and Metric Spaces
+        children:
+          - {id: point-set, name: Point-set topology}
+          - {id: metric-spaces, name: Metric spaces}
+          - {id: connectedness, name: Connectedness}
+          - {id: compactness, name: Compactness}
+          - {id: algebraic-topology, name: Fundamental group and covering spaces}
+      - id: complex-analysis
+        name: Complex Analysis
+        children:
+          - {id: holomorphic, name: Holomorphic functions}
+          - {id: singularities, name: Singularities}
+          - {id: conformal, name: Conformal maps}
+          - {id: residues, name: Residues and contour integrals}
+      - id: functional-analysis
+        name: Functional Analysis
+        children:
+          - {id: banach-hilbert, name: Banach and Hilbert spaces}
+          - {id: operators, name: Operators}
+          - {id: lp-spaces, name: Lp spaces}
+      - id: measure-theory
+        name: Measure Theory
+        children:
+          - {id: lebesgue, name: Lebesgue measure and integration}
+      - id: ode
+        name: Differential Equations
+        children:
+          - {id: odes, name: Ordinary differential equations}
+          - {id: pde, name: Partial differential equations}
+      - id: number-theory
+        name: Number Theory
+        children:
+          - {id: elementary, name: Elementary number theory}
+      - id: probability
+        name: Probability and Combinatorics
+        children:
+          - {id: probability, name: Probability}
+          - {id: counting, name: Counting and combinatorics}
+      - id: geometry
+        name: Geometry
+        children:
+          - {id: euclidean, name: Euclidean geometry}
+
+- id: physics
+  name: Physics
+  description: Mechanics, electromagnetism, quantum and statistical physics, electronics and experiments.
+  aliases: [Physics (PhD)]
+  topics:
+    - id: mathematical-physics
+      name: Mathematical Methods of Physics
+      children:
+        - {id: vector-calculus, name: Vector calculus}
+        - {id: linear-algebra, name: Matrices and linear algebra}
+        - {id: complex-variables, name: Complex variables}
+        - {id: differential-equations, name: Differential equations}
+        - {id: special-functions, name: Special functions}
+        - {id: fourier-laplace, name: Fourier and Laplace transforms}
+        - {id: probability-statistics, name: Probability and statistics}
+    - id: classical-mechanics
+      name: Classical Mechanics
+      children:
+        - {id: newtonian, name: Newtonian mechanics}
+        - {id: lagrangian-hamiltonian, name: Lagrangian and Hamiltonian mechanics}
+        - {id: central-forces, name: Central forces and gravitation}
+        - {id: rigid-bodies, name: Rigid bodies}
+        - {id: oscillations, name: Small oscillations and waves}
+        - {id: special-relativity, name: Special relativity}
+        - {id: fluids, name: Fluids and continuum mechanics}
+    - id: electromagnetism
+      name: Electricity and Magnetism
+      children:
+        - {id: electrostatics, name: Electrostatics}
+        - {id: magnetostatics, name: Magnetostatics}
+        - {id: maxwell, name: Maxwell's equations and induction}
+        - {id: em-waves, name: Electromagnetic waves}
+        - {id: radiation, name: Radiation}
+        - {id: circuits, name: Circuits}
+    - id: quantum-mechanics
+      name: Quantum Mechanics
+      children:
+        - {id: foundations, name: Postulates and formalism}
+        - {id: one-dimensional, name: One-dimensional problems}
+        - {id: angular-momentum, name: Angular momentum and spin}
+        - {id: hydrogen-atom, name: Hydrogen atom}
+        - {id: perturbation, name: Perturbation and variational methods}
+        - {id: scattering, name: Scattering}
+        - {id: identical-particles, name: Identical particles}
+    - id: thermal-statistical
+      name: Thermodynamics and Statistical Physics
+      children:
+        - {id: thermodynamics, name: Laws of thermodynamics}
+        - {id: kinetic-theory, name: Kinetic theory}
+        - {id: ensembles, name: Ensembles and partition functions}
+        - {id: quantum-statistics, name: Quantum statistics}
+        - {id: phase-transitions, name: Phase transitions}
+    - id: optics
+      name: Optics
+      children:
+        - {id: geometrical, name: Geometrical optics}
+        - {id: interference-diffraction, name: Interference and diffraction}
+        - {id: polarisation, name: Polarisation}
+        - {id: lasers, name: Lasers}
+    - id: modern-physics
+      name: Modern Physics
+      children:
+        - {id: atomic-molecular, name: Atomic and molecular physics}
+        - {id: condensed-matter, name: Condensed matter}
+        - {id: nuclear, name: Nuclear physics}
+        - {id: particle, name: Particle physics}
+        - {id: astrophysics, name: Astrophysics and cosmology}
+    - id: electronics
+      name: Electronics
+      children:
+        - {id: semiconductor-devices, name: Semiconductor devices}
+        - {id: analog, name: Analog circuits and op-amps}
+        - {id: digital, name: Digital electronics}
+    - id: experimental-physics
+      name: Experimental and General Physics
+      children:
+        - {id: error-analysis, name: Errors and data analysis}
+        - {id: measurements, name: Measurement techniques}
+        - {id: estimation, name: Estimation and dimensional analysis}
+
+- id: chemistry
+  name: Chemistry
+  description: Physical, organic and inorganic chemistry at the B.Sc./M.Sc. level.
+  topics:
+    - id: physical-chemistry
+      name: Physical Chemistry
+      children:
+        - {id: thermodynamics, name: Chemical thermodynamics}
+        - {id: equilibrium, name: Chemical equilibrium}
+        - {id: kinetics, name: Chemical kinetics}
+        - {id: electrochemistry, name: Electrochemistry}
+        - {id: quantum-chemistry, name: Quantum chemistry}
+        - {id: spectroscopy, name: Spectroscopy}
+        - {id: statistical-thermodynamics, name: Statistical thermodynamics}
+        - {id: surfaces, name: Surfaces, colloids and catalysis}
+        - {id: solid-state, name: Solid state}
+    - id: organic-chemistry
+      name: Organic Chemistry
+      children:
+        - {id: structure-bonding, name: Structure, bonding and aromaticity}
+        - {id: stereochemistry, name: Stereochemistry}
+        - {id: reaction-mechanisms, name: Reaction mechanisms}
+        - {id: named-reactions, name: Named reactions and reagents}
+        - {id: pericyclic, name: Pericyclic reactions}
+        - {id: photochemistry, name: Photochemistry}
+        - {id: heterocycles, name: Heterocycles}
+        - {id: structure-determination, name: Structure determination (NMR, IR, MS)}
+        - {id: synthesis, name: Synthesis}
+        - {id: biomolecules, name: Natural products and biomolecules}
+    - id: inorganic-chemistry
+      name: Inorganic Chemistry
+      children:
+        - {id: periodic-properties, name: Periodic properties}
+        - {id: main-group, name: Main group elements}
+        - {id: coordination, name: Coordination chemistry}
+        - {id: transition-metals, name: Transition metals}
+        - {id: lanthanides-actinides, name: Lanthanides and actinides}
+        - {id: organometallics, name: Organometallics}
+        - {id: bioinorganic, name: Bioinorganic chemistry}
+        - {id: inorganic-solids, name: Inorganic solids}
+        - {id: symmetry, name: Symmetry and group theory}
+    - id: analytical-chemistry
+      name: Analytical Chemistry
+      children:
+        - {id: titrimetry, name: Titrimetry and gravimetry}
+        - {id: chromatography, name: Chromatography}
+        - {id: instrumental, name: Instrumental methods}
+    - id: chemistry-reasoning
+      name: Mathematics and Reasoning for Chemists
+      children:
+        - {id: calculations, name: Calculations and estimation}
+        - {id: data-interpretation, name: Data interpretation}
+
+- id: biology
+  name: Biology
+  description: Basic mathematics, physics, chemistry and biology, as asked in the TIFR biology test.
+  aliases: [Biological Sciences, Life Sciences]
+  topics:
+    - id: cell-biology
+      name: Cell Biology
+      children:
+        - {id: cell-structure, name: Cell structure and organelles}
+        - {id: membranes, name: Membranes and transport}
+        - {id: cell-cycle, name: Cell cycle and division}
+        - {id: signalling, name: Cell signalling}
+    - id: molecular-biology
+      name: Molecular Biology
+      children:
+        - {id: replication, name: DNA replication and repair}
+        - {id: transcription, name: Transcription}
+        - {id: translation, name: Translation}
+        - {id: gene-regulation, name: Gene regulation}
+        - {id: techniques, name: Molecular techniques}
+    - id: biochemistry
+      name: Biochemistry
+      children:
+        - {id: biomolecules, name: Biomolecules}
+        - {id: enzymes, name: Enzymes}
+        - {id: metabolism, name: Metabolism and bioenergetics}
+    - id: genetics
+      name: Genetics
+      children:
+        - {id: mendelian, name: Mendelian genetics}
+        - {id: molecular-genetics, name: Molecular genetics}
+        - {id: population-genetics, name: Population genetics}
+    - id: evolution-ecology
+      name: Evolution and Ecology
+      children:
+        - {id: evolution, name: Evolution}
+        - {id: ecology, name: Ecology}
+        - {id: behaviour, name: Animal behaviour}
+    - id: physiology
+      name: Physiology and Development
+      children:
+        - {id: animal-physiology, name: Animal physiology}
+        - {id: plant-biology, name: Plant biology}
+        - {id: development, name: Developmental biology}
+        - {id: neuroscience, name: Neuroscience}
+        - {id: immunology, name: Immunology}
+        - {id: microbiology, name: Microbiology}
+    - id: quantitative-biology
+      name: Basic Sciences for Biologists
+      children:
+        - {id: mathematics, name: Mathematics}
+        - {id: statistics, name: Statistics}
+        - {id: physics, name: Physics}
+        - {id: chemistry, name: Chemistry}
+        - {id: reasoning, name: Logical reasoning and data interpretation}
+
+- id: computer-science
+  name: Computer Science
+  description: Discrete mathematics, algorithms, theory of computation and computer systems.
+  aliases: [Computer and Systems Sciences, Computer Sciences, CS]
+  topics:
+    - id: discrete-mathematics
+      name: Discrete Mathematics
+      children:
+        - {id: sets-relations, name: Sets, relations and functions}
+        - {id: combinatorics, name: Combinatorics}
+        - {id: elementary-probability, name: Elementary probability}
+        - {id: graph-theory, name: Graph theory}
+        - {id: logic, name: Propositional and predicate logic}
+    - id: algorithms
+      name: Data Structures and Algorithms
+      children:
+        - {id: data-structures, name: Arrays, lists and trees}
+        - {id: sorting-searching, name: Sorting and searching}
+        - {id: graph-algorithms, name: Graph algorithms}
+        - {id: design-techniques, name: Greedy, divide and conquer, dynamic programming}
+        - {id: analysis, name: Analysis of algorithms}
+    - id: theory-of-computation
+      name: Theory of Computation
+      children:
+        - {id: automata, name: Finite automata and regular languages}
+        - {id: context-free, name: Context-free languages}
+        - {id: computability, name: Turing machines and computability}
+        - {id: complexity, name: Complexity and NP-completeness}
+    - id: computer-systems
+      name: Computer Systems
+      children:
+        - {id: programming-languages, name: Programming languages and compilers}
+        - {id: operating-systems, name: Operating systems}
+        - {id: architecture, name: Computer architecture}
+        - {id: switching-theory, name: Switching theory and logic design}
+        - {id: databases, name: Databases}
+        - {id: networks, name: Networks}
+
+- id: data-sciences
+  name: Learning, Information and Data Sciences
+  description: The former Systems Sciences paper - engineering mathematics, signals and information.
+  aliases: [LIDS, Systems Science, Systems Sciences, "Learning, Information & Data Sciences"]
+  topics:
+    - id: engineering-mathematics
+      name: Engineering Mathematics
+      children:
+        - {id: probability, name: Probability and random variables}
+        - {id: random-processes, name: Random processes}
+        - {id: linear-algebra, name: Linear algebra}
+        - {id: calculus, name: Calculus and analysis}
+        - {id: optimization, name: Optimization}
+    - id: signals-systems
+      name: Signals and Systems
+      children:
+        - {id: lti-systems, name: LTI systems}
+        - {id: transforms, name: Fourier, Laplace and z-transforms}
+        - {id: sampling, name: Sampling}
+        - {id: dsp, name: Digital signal processing}
+        - {id: control, name: Control systems}
+    - id: information-communication
+      name: Information and Communication
+      children:
+        - {id: information-theory, name: Information theory}
+        - {id: coding, name: Coding theory}
+        - {id: communication, name: Communication systems}
+    - id: machine-learning
+      name: Learning and Data Science
+      children:
+        - {id: statistics, name: Statistics and inference}
+        - {id: learning-theory, name: Machine learning}
+        - {id: networks-algorithms, name: Networks and algorithms}
+
+- id: science-education
+  name: Science Education
+  description: Quantitative reasoning, scientific literacy, cognitive science and critical reasoning.
+  topics:
+    - id: quantitative-reasoning
+      name: Quantitative Reasoning
+      children:
+        - {id: arithmetic, name: Arithmetic and estimation}
+        - {id: data-interpretation, name: Data interpretation}
+        - {id: puzzles, name: Puzzles}
+    - id: scientific-literacy
+      name: Scientific Literacy
+      children:
+        - {id: physics, name: Physics}
+        - {id: chemistry, name: Chemistry}
+        - {id: biology, name: Biology}
+        - {id: mathematics, name: Mathematics}
+        - {id: earth-space, name: Earth and space science}
+        - {id: nature-of-science, name: Nature and history of science}
+    - id: cognitive-science
+      name: Cognitive Sciences
+      children:
+        - {id: learning, name: Learning and development}
+        - {id: language, name: Language and cognition}
+    - id: critical-reasoning
+      name: Critical Reasoning
+      children:
+        - {id: comprehension, name: Reading comprehension}
+        - {id: argument, name: Arguments and inference}

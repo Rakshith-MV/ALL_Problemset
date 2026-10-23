@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import meta_chips, multi_filter, check_item, topic_filter %}
-{% block title %}Problem bank · Math Practice{% endblock %}
+{% block title %}Problem bank · GS Practice{% endblock %}
 {% block content %}
 <div class="browse">
   <div class="page-head">
-    <h1>Problem bank</h1>
+    <h1>{{ current_subject.name ~ ' · ' if current_subject }}Problem bank</h1>
     <p class="muted">{{ items|length }} problem{{ '' if items|length == 1 else 's' }}</p>
   </div>
 
@@ -12,7 +12,7 @@
   {% set aptitude = f.part == 'aptitude' %}
   {% if fv.has_aptitude %}
     <nav class="part-tabs" aria-label="Question group">
-      <a href="{{ url_for('main.browse') }}" class="{{ 'active' if not aptitude }}" {{ 'aria-current=page' if not aptitude }}>Mathematics</a>
+      <a href="{{ url_for('main.browse') }}" class="{{ 'active' if not aptitude }}" {{ 'aria-current=page' if not aptitude }}>{{ current_subject.name if current_subject else 'Subject' }}</a>
       <a href="{{ url_for('main.browse', part='aptitude') }}" class="{{ 'active' if aptitude }}" {{ 'aria-current=page' if aptitude }}>General aptitude</a>
     </nav>
   {% endif %}
@@ -62,7 +62,15 @@
     {% endif %}
   </form>
 
-  {% if not items %}<p class="empty">No problems match these filters.</p>{% endif %}
+  {% if not items %}
+    {% if fv.exams %}<p class="empty">No problems match these filters.</p>
+    {% else %}
+      <p class="empty">No {{ current_subject.name ~ ' ' if current_subject }}questions are published yet.
+        Papers are added from the Review screen (or <code>data/papers/</code>) with
+        <code>subject: {{ current_subject.name if current_subject else 'Physics' }}</code> in their front matter.
+        {% if all_subjects|selectattr('questions')|list %}Meanwhile, <a href="{{ url_for('subjects.index', next=request.path) }}">pick another subject</a>.{% endif %}</p>
+    {% endif %}
+  {% endif %}
 
   <ol class="problem-list">
     {% for p in items %}

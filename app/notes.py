@@ -23,7 +23,7 @@ from flask import Blueprint, abort, current_app, jsonify, render_template, reque
 from flask_login import current_user, login_required
 from markupsafe import Markup
 
-from . import db, queries, settings
+from . import db, queries, settings, subjects
 from .db import get_db
 
 bp = Blueprint("notes", __name__, url_prefix="/notes")
@@ -351,9 +351,10 @@ def matches(problem, f):
             and (not f["topic"] or any(queries.matches_topic(problem, t) for t in f["topic"])))
 
 
-def filter_options(conn):
-    fv = queries.filter_values(conn)
-    fv["papers"] = db.query(conn, "paper", "WHERE active = 1 ORDER BY exam, year, title")
+def filter_options(conn, subject=None):
+    fv = queries.filter_values(conn, subject=subject)
+    fv["papers"] = [p for p in db.query(conn, "paper", "WHERE active = 1 ORDER BY exam, year, title")
+                    if subject is None or p["subject_id"] == subject]
     return fv
 
 
@@ -392,8 +393,13 @@ def _pages_by_problem(conn, user_id):
     return out
 
 
-def _problems(conn, ids):
-    return {pid: p for pid in ids if (p := db.get(conn, "problem", pid))}
+def _problems(conn, ids, subject=None):
+    """{id: problem} for the ids that exist; only those in subject's papers when given."""
+    out = {pid: p for pid in ids if (p := db.get(conn, "problem", pid))}
+    if subject is not None:
+        filed = subjects.subject_of_paper(conn)
+        out = {pid: p for pid, p in out.items() if filed.get(p["paper_id"]) == subject}
+    return out
 
 
 @bp.get("")
@@ -404,7 +410,8 @@ def index():
     f = current_filters()
     pages_by = _pages_by_problem(conn, uid)
     history = attempt_history(conn, uid)
-    problems = _problems(conn, set(pages_by) | set(history))
+    subject = subjects.current_id()
+    problems = _problems(conn, set(pages_by) | set(history), subject)
     images = {r["problem_id"]: (r["n"], r["bytes"]) for r in conn.execute(
         "SELECT p.problem_id, COUNT(*) AS n, SUM(i.bytes) AS bytes FROM note_image i "
         "JOIN note_page p ON p.id = i.page_id WHERE i.user_id = ? GROUP BY p.problem_id", (uid,))}
@@ -432,7 +439,7 @@ def index():
     text_bytes = conn.execute("SELECT COALESCE(SUM(LENGTH(CAST(body AS BLOB)) + LENGTH(CAST(sketch AS BLOB))), 0) "
                               "FROM note_page WHERE user_id = ?", (uid,)).fetchone()[0]
     return render_template(
-        "notebook.html", papers=papers, f=f, fv=filter_options(conn),
+        "notebook.html", papers=papers, f=f, fv=filter_options(conn, subject),
         qs=urlencode({k: v for k, v in f.items() if v}, doseq=True), filtered=any(f.values()),
         groups=sorted(groups.items(), key=lambda kv: (papers.get(kv[0]) or {}).get("title") or kv[0] or ""),
         recent=recent if show_all else recent[:RECENT_SHOWN], recent_total=len(recent), show_all=show_all,
@@ -462,7 +469,7 @@ def print_view():
                     if pid in mine or queries.get_published_problem(conn, pid)]
     else:
         pool = {"notes": set(pages_by), "attempted": set(history)}.get(source, set(pages_by) | set(history))
-        problems = [p for p in _problems(conn, pool).values() if matches(p, f)]
+        problems = [p for p in _problems(conn, pool, subjects.current_id()).values() if matches(p, f)]
     if show == "notes":
         problems = [p for p in problems if p["id"] in pages_by]
     problems.sort(key=queries.sort_key)
@@ -482,6 +489,6 @@ def print_view():
     return render_template(
         "notebook_print.html", items=items, heading=heading, names=names,
         chosen={pid: h["response"] for pid, h in history.items()},
-        f=f, fv=filter_options(conn), source=source, show=show, ids=ids,
+        f=f, fv=filter_options(conn, subjects.current_id()), source=source, show=show, ids=ids,
         sources=SOURCES, shows=SHOW, autoprint=request.args.get("autoprint") == "1",
         clear_ids_url=url_for("notes.print_view", source=source, show=show))

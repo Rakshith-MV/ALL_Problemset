@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Mock exams · Math Practice{% endblock %}
+{% block title %}Mock exams · GS Practice{% endblock %}
 {% block content %}
 <div class="mock-home">
   <div class="page-head"><h1>Mock exams</h1></div>
@@ -48,6 +48,8 @@
             </button>
           </form>
         </div>
+      {% else %}
+        <p class="empty">No {{ current_subject.name ~ ' ' if current_subject }}papers yet.</p>
       {% endfor %}
     </div>
   </section>

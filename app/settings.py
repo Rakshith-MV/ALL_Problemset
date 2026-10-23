@@ -10,6 +10,7 @@ from flask_login import current_user
 
 from . import db
 from .db import get_db
+from .subjects import SUBJECT_ID_RE
 
 bp = Blueprint("settings", __name__)
 
@@ -34,9 +35,10 @@ CHOICES = {
         "on": "On",
     },
 }
-# time_limit is a number of minutes (0 = no limit), not one of a fixed list of choices.
+# time_limit is a number of minutes (0 = no limit), not one of a fixed list of choices; subject
+# is the id of the subject being practised (None until chosen; see app/subjects.py).
 DEFAULTS = {"theme": "system", "notebook_mode": "write", "notebook_open": "remember",
-            "timer": "off", "time_limit": 0}
+            "timer": "off", "time_limit": 0, "subject": None}
 MAX_TIME_LIMIT = 180
 TIMER_KEYS = ("timer", "time_limit")        # only for logged-in users
 
@@ -53,6 +55,8 @@ def clean(raw):
     raw = raw if isinstance(raw, dict) else {}
     out = {k: raw[k] if raw.get(k) in CHOICES[k] else DEFAULTS[k] for k in CHOICES}
     out["time_limit"] = _minutes(raw.get("time_limit"))
+    subject = raw.get("subject")
+    out["subject"] = subject if isinstance(subject, str) and SUBJECT_ID_RE.match(subject) else None
     return out
 
 
@@ -99,6 +103,7 @@ def adopt_session(conn, user_row):
 def page():
     if request.method == "POST":
         form = {k: request.form.get(k) for k in DEFAULTS}
+        form["subject"] = current()["subject"]          # chosen on the Subjects page, not here
         if current_user.is_authenticated and not request.form.get("timer"):
             form.update({k: current()[k] for k in TIMER_KEYS})      # a form without the timer section
         save(form)

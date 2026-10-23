@@ -1476,7 +1476,7 @@ def test_subject_progress_rings_and_first_vs_latest(app):
         assert overall["answers"] == 8
 
     page = html(c.get("/auth/profile"))
-    assert "By subject" in page and "Linear Algebra" in page and "+100 pts" in page and "3:20 faster" in page
+    assert "By area" in page and "Linear Algebra" in page and "+100 pts" in page and "3:20 faster" in page
 
 
 def test_gate_questions_keep_their_topics_but_the_drop_down_hides_them_and_orphans_are_dropped(client, app):
@@ -1491,7 +1491,7 @@ def test_gate_questions_keep_their_topics_but_the_drop_down_hides_them_and_orpha
     with conn_for(app) as conn:
         papers.ensure_topics(conn, ["ghost/ephemeral"])
         conn.commit()
-        papers.sync_all(conn, app.config["PAPERS_DIR"], app.config["TOPICS_FILE"])
+        papers.sync_all(conn, app.config["PAPERS_DIR"], app.config["SUBJECTS_FILE"])
         ids = {r["id"] for r in conn.execute("SELECT id FROM topic")}
     assert "ghost" not in ids and "ghost/ephemeral" not in ids and "algebra/groups" in ids
 

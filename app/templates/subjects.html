@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Subjects · GS Practice{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Choose a subject</h1>
+  <p class="muted">Browse, mock exams, your profile, bookmarks and notebook all follow the subject you pick. Switch any time from the header.</p>
+</div>
+
+{% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" action="{{ url_for('subjects.index') }}">
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <ul class="subject-cards">
+    {% for s in all_subjects %}
+      {% set here = current_subject and current_subject.chosen and s.id == current_subject.id %}
+      <li class="subject-card{{ ' current' if here }}">
+        <button type="submit" name="subject" value="{{ s.id }}" {{ 'aria-current=true' if here }}>
+          <h2>{{ s.name }}</h2>
+          {% if s.description %}<p class="small">{{ s.description }}</p>{% endif %}
+          {% if s.areas %}<p class="areas">{{ s.areas|join(' · ') }}</p>{% endif %}
+          {% if s.questions %}
+            <p class="count">{{ s.questions }} question{{ '' if s.questions == 1 else 's' }} in {{ s.papers }} paper{{ '' if s.papers == 1 else 's' }}{{ ' · ' ~ s.exams|join(', ') if s.exams }}</p>
+          {% else %}
+            <p class="count none">No papers yet</p>
+          {% endif %}
+        </button>
+      </li>
+    {% endfor %}
+  </ul>
+</form>
+{% endblock %}

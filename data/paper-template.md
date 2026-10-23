@@ -8,7 +8,7 @@
 id: example-paper-2026          # must be unique across data/papers/*.md
 exam: Example Exam              # shown in filters and on the Mock screen
 year: 2026
-subject: Mathematics
+subject: Mathematics             # its subject: an id, name or alias from data/subjects.yaml (Physics, Chemistry, ...)
 title: Example Exam 2026
 duration_min: 120                # used as the mock timer when this paper is replayed
 

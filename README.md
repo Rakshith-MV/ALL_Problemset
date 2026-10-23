@@ -1,6 +1,8 @@
-# Math Practice
+# GS Practice
 
-Practice site for exam problems (TIFR GS so far): a filterable problem bank, practice mode with instant verdicts and hints, timed mock exams with per-topic results, and a Review screen for checking and publishing questions.
+Practice site for graduate-entrance exam problems across subjects. Students pick a subject (Mathematics, Physics, Chemistry, Biology, Computer Science, Learning, Information and Data Sciences or Science Education, as in the TIFR GS test) and get a filterable problem bank, practice mode with instant verdicts and hints, timed mock exams with per-topic results, and a Review screen for checking and publishing questions.
+
+This is the multi-subject version of the maths-only Problemset app. So far only Mathematics has papers. Adding a paper with `subject: Physics` (or any other subject) fills that subject in.
 
 It's one Flask app. Pages are rendered on the server with Jinja; a little plain JavaScript handles the exam timer, autosave, the Review preview, and typesetting maths with KaTeX (bundled, so it works offline).
 
@@ -9,7 +11,7 @@ It's one Flask app. Pages are rendered on the server with Jinja; a little plain 
 ```sh
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # macOS/Linux: .venv/bin/python
-.venv/Scripts/python run.py                               # open http://127.0.0.1:8000
+.venv/Scripts/python flask_app.py                               # open http://127.0.0.1:8000
 ```
 
 The database (`data/app.db`) is created and filled from `data/papers/` on the first page load.
@@ -24,12 +26,18 @@ Put a `.md` file in `data/papers/` (copy `data/paper-template.md` to start), or 
 - A file with a mistake is listed on the Review screen ("Paper files") with the error; the other papers keep working.
 - Edits made on the Review screen are never overwritten by the file. Use "Reset to file version" on a question to take the file's version again.
 - Deleting a file, or a question from a file, hides it rather than deleting it, so students' past results stay intact.
-- Topics not in `data/topics.yaml` are created automatically and named from their id.
+- The paper's `subject:` line picks its subject (see "Subjects" below). Topics not in `data/subjects.yaml` are created automatically under that subject and named from their id.
 
 Prefer a spreadsheet? Fill in `data/paper-template.csv` and `data/paper-template.meta.yaml`, then
 `.venv/Scripts/python ingest/csv_to_paper.py my.csv my.meta.yaml -o data/papers/my-paper.md`.
 
 The full format and how the code works are in [docs/ADDING_PAPERS.md](docs/ADDING_PAPERS.md).
+
+## Subjects
+
+`data/subjects.yaml` lists the subjects and each one's topic tree. The topics follow the TIFR GS syllabus headings. Pick a subject with the pill in the header (or on the **Subjects** page, `/subjects`). Browse, Mock exams, Profile, Bookmarks and the Notebook then show only that subject's papers. Visitors who haven't chosen see the first subject with questions, and a banner asks them to choose. The choice is saved with the other settings: on the account when logged in, otherwise in the browser. Opening a question from another subject (a shared link, say) switches to that subject. Review always shows everything, with papers grouped by subject.
+
+A paper is filed under the subject whose id, name or one of its `aliases` matches its `subject:` line. `Mathematics (PhD at CAM)` is an alias of Mathematics. An unknown subject is created and flagged on Review. Generated-mock blueprints can name a `subject:`; those without one are offered in every subject. Code: `app/subjects.py`. Details in [docs/ADDING_PAPERS.md](docs/ADDING_PAPERS.md#6-subjects-and-topics).
 
 ## Question timer
 
@@ -61,7 +69,7 @@ Under each problem on Solve there's a **Community answers** thread. It stays loc
 
 ## Profile analysis
 
-**Profile** shows an overall card and one card per subject (the top-level topics, with General aptitude kept separate). Each card has three rings:
+**Profile** shows an overall card for the current subject and one card per area (its top-level topics, with General aptitude kept separate). Each card has three rings:
 
 - **Solved**: distinct problems answered correctly, out of the published problems in the subject.
 - **Accuracy**: correct answers out of all graded answers (practice and mocks).
@@ -75,6 +83,7 @@ Under the rings each card compares the **first** answers with the **latest** (up
 app/          Flask app
   __init__.py   app factory, config, template filters (incl. the LaTeX splitter)
   views.py      all pages: Browse, Solve, Mock, Results, Review
+  subjects.py   the subjects: filing papers, the current subject, the Subjects page
   notes.py      the per-problem notebook: JSON API, Notebook screen, print view
   bookmarks.py  bookmarks with an optional note: JSON API, Bookmarks screen
   community.py  the answer thread under each problem: answers, votes, comments
@@ -88,10 +97,10 @@ app/          Flask app
   static/       styles.css, js/ (common, mock, review, notebook, community), katex/
 ingest/       parse_latex_md.py (the paper format), csv_to_paper.py,
               parse_paper.py + symbol_map.py (repairing damaged PDF extractions)
-data/         papers/*.md (live), papers-pending/ (held back), templates, topics.yaml, blueprints/,
+data/         papers/*.md (live), papers-pending/ (held back), templates, subjects.yaml, blueprints/,
               notes/ (students' notebook images, not committed)
 tests/        .venv/Scripts/python -m pytest -q tests
-run.py        starts the site
+flask_app.py  starts the site
 ```
 
 `.venv/Scripts/flask --app app sync` imports the papers immediately and prints a report; add `--reset` to rebuild the database from scratch (this also deletes student attempts and mock results).

@@ -798,6 +798,61 @@ div.option { border: 1px solid var(--border); border-radius: var(--radius); colo
 .user-menu-panel form { margin: 0; }
 .user-menu-panel hr { border: none; border-top: 1px solid var(--border); margin: 0.3rem 0; }
 
+/* ---------------------------------------------------------------- subject menu (header) */
+
+.subject-menu { position: relative; min-width: 0; }
+.subject-menu summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.35rem;
+  padding: 0.3rem 0.7rem; border-radius: 999px; font-size: 0.9rem;
+  color: var(--accent); background: var(--accent-soft); border: 1px solid transparent;
+}
+.subject-menu summary::-webkit-details-marker { display: none; }
+.subject-menu summary::after { content: "▾"; font-size: 0.75em; }
+.subject-menu summary:hover, .subject-menu[open] summary { border-color: var(--accent); }
+.subject-label { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subject-menu-panel {
+  position: absolute; left: 0; top: calc(100% + 0.5rem); z-index: 20; min-width: 17rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18); padding: 0.35rem; display: flex; flex-direction: column;
+}
+.subject-menu-panel form { margin: 0; display: flex; flex-direction: column; }
+.site-header .subject-menu-panel a, .site-header .subject-menu-panel button {
+  display: flex; justify-content: space-between; gap: 1rem; width: 100%; text-align: left; border: none;
+  background: none; font: inherit; font-size: 0.95rem; color: var(--text); text-decoration: none;
+  padding: 0.45rem 0.7rem; border-radius: 6px; cursor: pointer;
+}
+.site-header .subject-menu-panel a:hover, .site-header .subject-menu-panel button:hover { background: var(--surface-2); }
+.subject-menu-panel button.active { background: var(--accent-soft); }
+.subject-menu-panel hr { border: none; border-top: 1px solid var(--border); margin: 0.3rem 0; }
+@media (max-width: 640px) {
+  /* No room beside the nav: the subject gets its own row under it. */
+  .site-header-inner { flex-wrap: wrap; row-gap: 0.4rem; }
+  .subject-menu { order: 10; flex-basis: 100%; }
+  .subject-menu summary { display: inline-flex; max-width: 100%; padding: 0.25rem 0.65rem; font-size: 0.85rem; }
+  .subject-label { max-width: none; }
+  .subject-menu-panel { right: 0; min-width: 0; }
+}
+
+/* ---------------------------------------------------------------- Subjects page */
+
+.subject-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem;
+  margin: 0; padding: 0; list-style: none;
+}
+.subject-card { margin: 0; }
+.subject-card button {
+  width: 100%; height: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+  display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.1rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.subject-card button:hover { border-color: var(--accent); }
+.subject-card.current button { border-color: var(--accent); background: var(--accent-soft); }
+.subject-card h2 { margin: 0; font-size: 1.1rem; }
+.subject-card p { margin: 0; }
+.subject-card .areas { font-size: 0.85rem; color: var(--muted); }
+.subject-card .count { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+.subject-card .count.none { color: var(--muted); font-weight: 400; }
+
 /* ---------------------------------------------------------------- question timer */
 
 .q-timer {

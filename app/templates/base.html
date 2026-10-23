@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Math Practice{% endblock %}</title>
+  <title>{% block title %}GS Practice{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='katex/katex.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
@@ -12,11 +12,30 @@
   {% set ep = request.endpoint or '' %}
   <header class="site-header">
     <div class="site-header-inner">
-      <a href="{{ url_for('main.browse') }}" class="brand">Math Practice</a>
+      <a href="{{ url_for('main.browse') }}" class="brand">GS Practice</a>
       <nav>
         <a href="{{ url_for('main.browse') }}" class="{{ 'active' if ep in ('main.browse', 'main.solve') }}">Browse</a>
         <a href="{{ url_for('main.mock_home') }}" class="{{ 'active' if ep.startswith('main.mock') }}">Mock<span class="wide-only"> exams</span></a>
       </nav>
+      {% if current_subject %}
+        {# The subject everything is filtered to. A native <details>, like the account menu. #}
+        {% set back = request.path if ep in ('main.browse', 'main.mock_home', 'auth.profile', 'bookmarks.index', 'notes.index') else none %}
+        <details class="subject-menu">
+          <summary title="Change subject"><span class="subject-label">{{ current_subject.name }}</span></summary>
+          <div class="subject-menu-panel">
+            <form method="post" action="{{ url_for('subjects.index') }}">
+              {% if back %}<input type="hidden" name="next" value="{{ back }}">{% endif %}
+              {% for s in all_subjects %}
+                <button type="submit" name="subject" value="{{ s.id }}" class="{{ 'active' if s.id == current_subject.id }}">
+                  {{ s.name }} <span class="muted small">{{ s.questions }}</span>
+                </button>
+              {% endfor %}
+            </form>
+            <hr>
+            <a href="{{ url_for('subjects.index') }}">All subjects…</a>
+          </div>
+        </details>
+      {% endif %}
       <span class="spacer"></span>
       {% if not current_user.is_authenticated %}
         <a href="{{ url_for('auth.login') }}" class="wide-only">Log in</a>
@@ -61,6 +80,13 @@
   </header>
 {% endblock %}
 <main class="{% block main_class %}page{% endblock %}">
+  {% if current_subject and not current_subject.chosen and request.endpoint not in ('subjects.index', none) %}
+    <div class="banner ok subject-prompt" role="status">
+      Showing <strong>{{ current_subject.name }}</strong>.
+      <a href="{{ url_for('subjects.index', next=request.path if request.endpoint in ('main.browse', 'main.mock_home') else none) }}">Choose your subject</a>
+      — Physics, Chemistry, Biology, Computer Science and more.
+    </div>
+  {% endif %}
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
       <div class="banner {{ category if category in ('ok', 'warn', 'error') else 'ok' }}" role="status">{{ message }}</div>

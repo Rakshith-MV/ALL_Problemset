@@ -1,4 +1,4 @@
-"""Math Practice: Flask app for the problem bank, practice, mocks and review.
+"""GS Practice: Flask app for the problem bank, practice, mocks and review, across subjects.
 
 Run:   .venv/Scripts/python run.py            (http://127.0.0.1:8000)
 Sync:  .venv/Scripts/flask --app app sync     (normally automatic, see papers.py)
@@ -104,7 +104,7 @@ def create_app(test_config=None):
         DATABASE=str(ROOT / "data" / "app.db"),    # accounts, attempts, notebooks, bookmarks, threads
         PAPERS_DATABASE=None,                      # papers, topics, questions; default: papers.db beside DATABASE
         PAPERS_DIR=str(ROOT / "data" / "papers"),
-        TOPICS_FILE=str(ROOT / "data" / "topics.yaml"),
+        SUBJECTS_FILE=str(ROOT / "data" / "subjects.yaml"),   # subjects and their topic trees
         BLUEPRINT_DIR=str(ROOT / "data" / "blueprints"),
         NOTES_DIR=str(ROOT / "data" / "notes"),    # notebook images, one folder per user
         SYNC_INTERVAL=1.0,
@@ -124,7 +124,7 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    sync = PaperSync(app.config["PAPERS_DIR"], app.config["TOPICS_FILE"], app.config["SYNC_INTERVAL"])
+    sync = PaperSync(app.config["PAPERS_DIR"], app.config["SUBJECTS_FILE"], app.config["SYNC_INTERVAL"])
     app.extensions["paper_sync"] = sync
 
     app.teardown_appcontext(db.close_db)
@@ -189,6 +189,10 @@ def create_app(test_config=None):
     from . import settings
     app.register_blueprint(settings.bp)
     app.context_processor(lambda: {"settings": settings.current()})
+
+    from . import subjects
+    app.register_blueprint(subjects.bp)
+    app.context_processor(subjects.template_context)
 
     @app.cli.command("sync")
     @click.option("--reset", is_flag=True, help="Delete the database first (also deletes attempts and mocks).")

@@ -7,7 +7,7 @@ from flask import (Blueprint, abort, current_app, redirect, render_template, req
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from . import analytics, db, settings
+from . import analytics, db, settings, subjects
 from .db import get_db
 from .models import User
 
@@ -121,9 +121,10 @@ def google_callback():
 @login_required
 def profile():
     conn = get_db()
-    insights = analytics.topic_insights(conn, current_user.id)
-    weak, untouched = analytics.recommendations(conn, current_user.id)
-    overall, subjects = analytics.subject_progress(conn, current_user.id)
+    subject = subjects.current_id()
+    insights = analytics.topic_insights(conn, current_user.id, subject)
+    weak, untouched = analytics.recommendations(conn, current_user.id, subject=subject)
+    overall, areas = analytics.subject_progress(conn, current_user.id, subject)
     return render_template("profile.html", insights=insights, weak=weak, untouched=untouched,
-                           overall=overall, subjects=subjects,
+                           overall=overall, subjects=areas,
                            timer_on=settings.question_timer() is not None)

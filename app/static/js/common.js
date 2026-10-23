@@ -45,14 +45,13 @@
   document.addEventListener("DOMContentLoaded", function () {
     renderMath(document);
 
-    // Account menu (base.html): close it on a click elsewhere, on Escape, or after choosing an item.
-    var menu = document.querySelector("details.user-menu");
-    if (menu) {
+    // Account and subject menus (base.html): close on a click elsewhere, or on Escape.
+    document.querySelectorAll("details.user-menu, details.subject-menu").forEach(function (menu) {
       document.addEventListener("click", function (e) { if (!menu.contains(e.target)) menu.open = false; });
       menu.addEventListener("keydown", function (e) {
         if (e.key === "Escape") { menu.open = false; menu.querySelector("summary").focus(); }
       });
-    }
+    });
 
     // Filters and selects that apply as soon as they change.
     document.querySelectorAll("[data-autosubmit]").forEach(function (el) {

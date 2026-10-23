@@ -5,7 +5,7 @@
 id: example-csv-paper-2026
 exam: Example Exam
 year: 2026
-subject: Mathematics
+subject: Mathematics             # its subject: an id, name or alias from data/subjects.yaml (Physics, Chemistry, ...)
 title: Example Exam 2026 (from spreadsheet)
 duration_min: 120
 

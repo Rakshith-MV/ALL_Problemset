@@ -18,11 +18,19 @@ from flask import current_app, g
 # attempts, notebooks, bookmarks, threads). SQLite can't enforce a foreign key across two files, so
 # the user tables name a problem or topic by id only. "@" is replaced by the schema prefix.
 PAPERS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS @subject (
+    id TEXT PRIMARY KEY,         -- "mathematics", "physics", ... (see data/subjects.yaml)
+    name TEXT NOT NULL,
+    description TEXT,
+    aliases TEXT,                -- JSON list: other names a paper's `subject:` line may use
+    position INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS @paper (
     id TEXT PRIMARY KEY,
     exam TEXT NOT NULL,
     year INTEGER NOT NULL,
-    subject TEXT,
+    subject TEXT,                -- as written in the file
+    subject_id TEXT,             -- the subject it is filed under (see app/subjects.py)
     title TEXT NOT NULL,
     duration_min INTEGER,
     scoring_rules TEXT,          -- JSON
@@ -37,7 +45,8 @@ CREATE TABLE IF NOT EXISTS @topic (
     id TEXT PRIMARY KEY,         -- "linear-algebra" or "linear-algebra/eigenvalues"
     name TEXT NOT NULL,
     parent_id TEXT REFERENCES topic(id),
-    exams TEXT                   -- JSON list
+    exams TEXT,                  -- JSON list
+    subject_id TEXT              -- the subject whose tree it belongs to
 );
 CREATE TABLE IF NOT EXISTS @problem (
     id TEXT PRIMARY KEY,
@@ -169,6 +178,7 @@ CREATE TABLE IF NOT EXISTS thread_vote (
 """
 
 JSON_COLUMNS = {
+    "subject": ("aliases",),
     "paper": ("scoring_rules", "sections"),
     "topic": ("exams",),
     "problem": ("options", "answer", "topic_ids", "source", "review_notes"),
@@ -190,6 +200,8 @@ MIGRATIONS = [
     ("papers", "paper", "source_file", "TEXT"),
     ("papers", "paper", "active", "INTEGER NOT NULL DEFAULT 1"),
     ("papers", "problem", "aptitude", "INTEGER NOT NULL DEFAULT 0"),
+    ("papers", "paper", "subject_id", "TEXT"),
+    ("papers", "topic", "subject_id", "TEXT"),
     ("main", "attempt", "time_sec", "REAL"),
     ("main", "attempt", "user_id", "INTEGER"),
     ("main", "mock", "user_id", "INTEGER"),
@@ -278,6 +290,15 @@ def connect(path, papers_path=None):
         # Before this column, every time on record came from a mock, where each answer was timed.
         conn.execute("ALTER TABLE user_topic_stats ADD COLUMN timed_attempts INTEGER NOT NULL DEFAULT 0")
         conn.execute("UPDATE user_topic_stats SET timed_attempts = attempted WHERE total_time_sec > 0")
+    # A papers.db from before subjects (e.g. one exported for the website, with no paper files to
+    # re-import) has every paper and topic unfiled: put them all under Mathematics, the only
+    # subject there was.
+    if conn.execute("SELECT 1 FROM papers.paper WHERE subject_id IS NULL UNION ALL "
+                    "SELECT 1 FROM papers.topic WHERE subject_id IS NULL LIMIT 1").fetchone():
+        conn.execute("INSERT OR IGNORE INTO papers.subject (id, name, description, aliases, position) "
+                     "VALUES ('mathematics', 'Mathematics', '', '[]', 0)")
+        conn.execute("UPDATE papers.paper SET subject_id = 'mathematics' WHERE subject_id IS NULL")
+        conn.execute("UPDATE papers.topic SET subject_id = 'mathematics' WHERE subject_id IS NULL")
     # Indexed on columns added above, so it must run after the migration loop.
     conn.execute("CREATE INDEX IF NOT EXISTS attempt_user ON attempt(user_id, problem_id)")
     conn.commit()

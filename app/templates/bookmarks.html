@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% from "_macros.html" import meta_chips %}
-{% block title %}Bookmarks · Math Practice{% endblock %}
+{% block title %}Bookmarks · GS Practice{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>Bookmarks</h1>
-  <p class="muted"><span id="bm-count">{{ items|length }}</span> saved</p>
+  <p class="muted"><span id="bm-count">{{ items|length }}</span> saved{{ ' in ' ~ current_subject.name if current_subject }}</p>
 </div>
+{% if elsewhere %}
+  <p class="small muted">{{ elsewhere }} more in other subjects: <a href="{{ url_for('subjects.index', next=request.path) }}">switch subject</a> to see them.</p>
+{% endif %}
 
 <p class="empty" id="bm-empty" {{ 'hidden' if items }}>
   Nothing bookmarked yet. Use the <strong>★ Bookmark</strong> button on any problem to save it here, with a note if you like.

@@ -1,6 +1,7 @@
 id: quick-mixed-30
 title: Quick mixed set - 30 minutes
-description: Ten questions from every published paper, for a short timed session.
+description: Ten questions from every published paper in your subject, for a short timed session.
+# No `subject:` line, so it is offered in every subject and draws from the one it's started in.
 duration_min: 30
 exams: []          # empty = all exams
 sections:

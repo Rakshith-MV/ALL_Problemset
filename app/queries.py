@@ -20,10 +20,15 @@ def sort_key(p):
     return (p["paper_id"] or "", src.get("section") or "", src.get("number") or 0)
 
 
-def published(conn):
+def published(conn, subject=None):
+    """Live questions: published, in an active paper; only subject's papers when given."""
+    if subject is None:
+        return db.query(conn, "problem",
+                        "WHERE status = 'published' AND paper_id IN (SELECT id FROM paper WHERE active = 1) "
+                        "ORDER BY id")
     return db.query(conn, "problem",
-                    "WHERE status = 'published' AND paper_id IN (SELECT id FROM paper WHERE active = 1) "
-                    "ORDER BY id")
+                    "WHERE status = 'published' AND paper_id IN "
+                    "(SELECT id FROM paper WHERE active = 1 AND subject_id = ?) ORDER BY id", (subject,))
 
  
 # Branches the GATE papers tag their questions with (gate/2022/mathematics, ...). The questions keep
@@ -31,8 +36,11 @@ def published(conn):
 HIDDEN_FILTER_TOPICS = {"gate"}
 
 
-def topic_tree(conn):
+def topic_tree(conn, subject=None):
+    """Top-level topics with their children; only subject's tree when given."""
     rows = db.query(conn, "topic", "ORDER BY rowid")
+    if subject is not None:
+        rows = [t for t in rows if t["subject_id"] == subject]
     tops = [dict(t, children=[]) for t in rows if t["parent_id"] is None]
     by_id = {t["id"]: t for t in tops}
     for t in rows:
@@ -53,12 +61,14 @@ def load_blueprints(blueprint_dir):
     return out
 
 
-def papers_summary(conn):
+def papers_summary(conn, subject=None):
     pub = {}
-    for p in published(conn):
+    for p in published(conn, subject):
         pub[p["paper_id"]] = pub.get(p["paper_id"], 0) + 1
     out = []
     for paper in db.query(conn, "paper", "WHERE active = 1 ORDER BY exam, year"):
+        if subject is not None and paper["subject_id"] != subject:
+            continue
         total = conn.execute("SELECT COUNT(*) FROM problem WHERE paper_id = ? AND status != 'draft'",
                              (paper["id"],)).fetchone()[0]
         aptitude = conn.execute("SELECT COUNT(*) FROM problem WHERE paper_id = ? AND status = 'published' "
@@ -78,14 +88,19 @@ def prune_topics(tree, used):
     return out
 
 
-def filter_values(conn, aptitude=None):
+def filter_values(conn, aptitude=None, subject=None):
     """Choices for the filter drop-downs. aptitude=False/True limits them to the subject /
-    aptitude questions (so the two never share a drop-down); None means all."""
-    allp = published(conn)
+    aptitude questions (so the two never share a drop-down); None means all. subject limits
+    them to one subject's questions: its own topic tree, plus any other topic its questions use."""
+    allp = published(conn, subject)
     probs = allp if aptitude is None else [p for p in allp if bool(p["aptitude"]) == aptitude]
+    used = {t for p in probs for t in p["topic_ids"]} | {t.split("/")[0] for p in probs for t in p["topic_ids"]}
     topics = [t for t in topic_tree(conn) if t["id"] not in HIDDEN_FILTER_TOPICS]
+    if subject is not None:
+        own = [t for t in topics if t["subject_id"] == subject]
+        borrowed = prune_topics([t for t in topics if t["subject_id"] != subject], used)
+        topics = own + borrowed
     if aptitude is not None:
-        used = {t for p in probs for t in p["topic_ids"]} | {t.split("/")[0] for p in probs for t in p["topic_ids"]}
         topics = prune_topics(topics, used)
     return {
         "exams": sorted({p["source"]["exam"] for p in probs}),
@@ -135,9 +150,9 @@ def matches_topic(problem, topic):
     return any(t == topic or t.startswith(topic + "/") for t in problem["topic_ids"])
 
 
-def is_aptitude_topic(conn, topic):
+def is_aptitude_topic(conn, topic, subject=None):
     """True when every published question under `topic` is an aptitude question."""
-    flags = {bool(p["aptitude"]) for p in published(conn) if matches_topic(p, topic)}
+    flags = {bool(p["aptitude"]) for p in published(conn, subject) if matches_topic(p, topic)}
     return flags == {True}
 
 
@@ -148,9 +163,10 @@ def filter_set(value):
     return {str(v) for v in values if v not in (None, "")}
 
 
-def list_problems(conn, f, *, user_id=None, cid=None):
+def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
     """f: dict of filters (exam, year, topic, type, difficulty, paper, solved, bookmarked, part).
     exam, year, topic, type, difficulty and paper may each be a list: a problem matches any of them.
+    subject, when given, keeps to that subject's papers.
 
     part is "aptitude" for the aptitude questions; anything else lists the subject questions
     only, so aptitude never shows up among them."""
@@ -160,7 +176,7 @@ def list_problems(conn, f, *, user_id=None, cid=None):
     exams, years, papers, types, levels, topics = (
         filter_set(f.get(k)) for k in ("exam", "year", "paper", "type", "difficulty", "topic"))
     out = []
-    for p in sorted(published(conn), key=sort_key):
+    for p in sorted(published(conn, subject), key=sort_key):
         if bool(p["aptitude"]) != aptitude:
             continue
         src = p["source"] or {}
@@ -231,10 +247,18 @@ def build_replay(conn, paper_id):
             "scoring_rules": paper["scoring_rules"], "held_back": total - len(probs)}
 
 
-def build_generated(conn, blueprint, seed=None):
+def blueprints_for(blueprints, subject):
+    """The blueprints offered in a subject: those that name it, and those that name none
+    (which draw from whichever subject they're started in)."""
+    return [b for b in blueprints if b.get("subject") in (None, subject)]
+
+
+def build_generated(conn, blueprint, seed=None, subject=None):
+    """A mock drawn from the blueprint's subject (or from `subject` if it names none)."""
     rng = random.Random(seed)
+    subject = blueprint.get("subject") or subject
     # Aptitude questions only appear in a replay of a whole paper, never in a generated mock.
-    pool = [p for p in published(conn) if not p["aptitude"]
+    pool = [p for p in published(conn, subject) if not p["aptitude"]
             and (not blueprint.get("exams") or p["source"]["exam"] in blueprint["exams"])]
     used, sections, short = set(), [], 0
     for sec in blueprint["sections"]:

@@ -12,7 +12,7 @@ from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect, r
                    request, session, url_for)
 from flask_login import current_user
 
-from . import analytics, bookmarks, community, db, notes, queries, scoring, settings
+from . import analytics, bookmarks, community, db, notes, queries, scoring, settings, subjects
 from .db import get_db
 from .papers import PaperFormatError, parse_paper_md, reset_problem_to_file
 
@@ -72,11 +72,12 @@ def parse_response(problem, form):
 def browse():
     conn = get_db()
     f = current_filters()
-    if f["topic"] and not f["part"] and all(queries.is_aptitude_topic(conn, t) for t in f["topic"]):
+    subject = subjects.current_id()
+    if f["topic"] and not f["part"] and all(queries.is_aptitude_topic(conn, t, subject) for t in f["topic"]):
         f["part"] = "aptitude"          # e.g. a link from the profile to an aptitude topic
-    items = queries.list_problems(conn, f, user_id=current_user_id(), cid=g.cid)
+    items = queries.list_problems(conn, f, user_id=current_user_id(), cid=g.cid, subject=subject)
     return render_template("browse.html", items=items, f=f, qs=filter_qs(f),
-                           fv=queries.filter_values(conn, aptitude=f["part"] == "aptitude"),
+                           fv=queries.filter_values(conn, aptitude=f["part"] == "aptitude", subject=subject),
                            names=queries.topic_names(conn))
 
 
@@ -86,11 +87,13 @@ def solve(pid):
     problem = queries.get_published_problem(conn, pid)
     if problem is None:
         abort(404)
+    subjects.follow_problem(problem)
     f = current_filters()
     if problem["aptitude"]:
         f["part"] = "aptitude"          # previous/next stay within the aptitude questions
     user_id = current_user_id()
-    ids = [p["id"] for p in queries.list_problems(conn, f, user_id=user_id, cid=g.cid)]
+    ids = [p["id"] for p in queries.list_problems(conn, f, user_id=user_id, cid=g.cid,
+                                                  subject=subjects.current_id())]
     pos = ids.index(pid) if pid in ids else -1
     nav = {"pos": pos, "count": len(ids),
            "prev": ids[pos - 1] if pos > 0 else None,
@@ -145,9 +148,11 @@ def solve(pid):
 @bp.get("/mock")
 def mock_home():
     conn = get_db()
+    subject = subjects.current_id()
     history = queries.mock_history(conn, g.cid)
-    blueprints = queries.load_blueprints(current_app.config["BLUEPRINT_DIR"]).values()
-    return render_template("mock_home.html", papers=queries.papers_summary(conn),
+    blueprints = queries.blueprints_for(queries.load_blueprints(current_app.config["BLUEPRINT_DIR"]).values(),
+                                        subject)
+    return render_template("mock_home.html", papers=queries.papers_summary(conn, subject),
                            blueprints=[{**b, "questions": sum(s["count"] for s in b["sections"])}
                                        for b in blueprints],
                            active=[m for m in history if not m["submitted"]],
@@ -165,7 +170,7 @@ def mock_start():
             bp_ = queries.load_blueprints(current_app.config["BLUEPRINT_DIR"]).get(blueprint_id or "")
             if bp_ is None:
                 raise LookupError("Blueprint not found")
-            spec = queries.build_generated(conn, bp_)
+            spec = queries.build_generated(conn, bp_, subject=subjects.current_id())
     except (LookupError, ValueError) as e:
         flash(str(e), "error")
         return redirect(url_for("main.mock_home"))
@@ -294,7 +299,10 @@ def _render_review(draft=None, errors=None, status_code=200):
         "review.html", items=items, counts=counts, status=status, paper=paper, selected=selected,
         problem=problem, paper_row=paper_row, draft=draft or problem, errors=errors or [],
         papers=db.query(conn, "paper", "WHERE active = 1 ORDER BY exam, year"),
-        topics=queries.topic_tree(conn), names=queries.topic_names(conn),
+        subject_names={s["id"]: s["name"] for s in db.query(conn, "subject")},
+        # The topics offered for a question are its subject's (it can keep any it already has).
+        topics=queries.topic_tree(conn, paper_row["subject_id"] if paper_row else None),
+        names=queries.topic_names(conn),
         report=current_app.extensions["paper_sync"].report), status_code
 
 

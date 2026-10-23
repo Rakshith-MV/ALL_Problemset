@@ -112,12 +112,20 @@ def _trend(row):
     return "steady", delta
 
 
-def topic_insights(conn, user_id):
-    """[{topic_id, name, accuracy, attempted, correct, avg_time_sec, trend, trend_delta, mastery_score}, ...]"""
+def _topic_subjects(conn):
+    return {t["id"]: t["subject_id"] for t in db.query(conn, "topic")}
+
+
+def topic_insights(conn, user_id, subject=None):
+    """[{topic_id, name, accuracy, attempted, correct, avg_time_sec, trend, trend_delta, mastery_score}, ...]
+    subject, when given, keeps to the topics in that subject's tree."""
     names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
+    in_subject = _topic_subjects(conn)
     rows = conn.execute("SELECT * FROM user_topic_stats WHERE user_id = ? ORDER BY topic_id", (user_id,)).fetchall()
     out = []
     for row in rows:
+        if subject is not None and in_subject.get(row["topic_id"]) != subject:
+            continue
         trend, delta = _trend(row)
         out.append({
             "topic_id": row["topic_id"],
@@ -140,10 +148,11 @@ def practice_time(conn, user_id):
     return avg, n
 
 
-def recommendations(conn, user_id, limit=5):
+def recommendations(conn, user_id, limit=5, subject=None):
     """-> (weak_topics, untouched_topics). weak_topics ranked worst-first among topics
-    with enough signal; untouched_topics are leaf topics the user has never attempted."""
-    insights = topic_insights(conn, user_id)
+    with enough signal; untouched_topics are leaf topics the user has never attempted.
+    subject, when given, keeps to the topics in that subject's tree."""
+    insights = topic_insights(conn, user_id, subject)
     seen = {t["topic_id"] for t in insights}
 
     weak = [t for t in insights if t["attempted"] >= MIN_ATTEMPTS_FOR_WEAK and t["accuracy"] is not None]
@@ -151,7 +160,8 @@ def recommendations(conn, user_id, limit=5):
 
     all_topics = db.query(conn, "topic")
     names = {t["id"]: t["name"] for t in all_topics}
-    leaf_ids = {t["id"] for t in all_topics if t["parent_id"] is not None}
+    leaf_ids = {t["id"] for t in all_topics if t["parent_id"] is not None
+                and (subject is None or t["subject_id"] == subject)}
     untouched = [{"topic_id": tid, "name": names[tid]} for tid in leaf_ids if tid not in seen]
     untouched.sort(key=lambda t: t["name"])
 
@@ -245,13 +255,18 @@ def _summarise(answers, problems, budgets, total):
     }
 
 
-def subject_progress(conn, user_id):
-    """-> (overall, [subject, ...]) for the Profile page. Each has the three ring fills
+def subject_progress(conn, user_id, subject=None):
+    """-> (overall, [area, ...]) for the Profile page. Each has the three ring fills
     (problems solved, accuracy, speed against the paper's time per question), how the
-    first answers compare with the latest, and grouped series for the progress charts."""
+    first answers compare with the latest, and grouped series for the progress charts.
+    The areas are the top-level topics. subject, when given (a subject id, see
+    app/subjects.py), keeps to the questions in that subject's papers."""
     from .queries import published    # queries imports this module
     problems = {p["id"]: p for p in db.query(conn, "problem")}
-    pub = published(conn)
+    if subject is not None:
+        papers = {r["id"] for r in conn.execute("SELECT id FROM paper WHERE subject_id = ?", (subject,))}
+        problems = {pid: p for pid, p in problems.items() if p["paper_id"] in papers}
+    pub = published(conn, subject)
     totals = {}
     for p in pub:
         for s in subjects_of(p):

@@ -2,6 +2,7 @@ id: tifr-gs-math-mixed
 title: TIFR GS Mathematics - generated mock
 description: A full-length paper drawn at random from all published TIFR GS Mathematics questions, weighted toward analysis and linear algebra.
 duration_min: 180
+subject: mathematics
 exams: [TIFR GS Mathematics]
 sections:
   - {id: A, name: Part A (multiple choice), type: MCQ, count: 20}

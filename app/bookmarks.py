@@ -10,7 +10,7 @@ import functools
 from flask import Blueprint, jsonify, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from . import db, queries
+from . import db, queries, subjects
 from .db import get_db
 from .notes import _now
 
@@ -93,10 +93,15 @@ def index():
                         (current_user.id,)).fetchall()
     # Only problems that can still be opened; a bookmark on a since-hidden problem stays
     # in the table (so it returns if the problem is republished) but isn't listed.
-    items = []
+    # Only the current subject's: the others are listed when the student switches to their subject.
+    filed, subject = subjects.subject_of_paper(conn), subjects.current_id()
+    items, elsewhere = [], 0
     for r in rows:
         problem = queries.get_published_problem(conn, r["problem_id"])
-        if problem:
+        if problem and filed.get(problem["paper_id"]) != subject:
+            elsewhere += 1
+        elif problem:
             items.append({"problem": problem, "note": r["note"], "updated_at": r["updated_at"]})
     items.sort(key=lambda i: queries.sort_key(i["problem"]))
-    return render_template("bookmarks.html", items=items, names=queries.topic_names(conn), max_note=MAX_NOTE)
+    return render_template("bookmarks.html", items=items, names=queries.topic_names(conn), max_note=MAX_NOTE,
+                           elsewhere=elsewhere)
