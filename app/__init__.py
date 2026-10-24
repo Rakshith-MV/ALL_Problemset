@@ -1,6 +1,6 @@
 """GS Practice: Flask app for the problem bank, practice, mocks and review, across subjects.
 
-Run:   .venv/Scripts/python run.py            (http://127.0.0.1:8000)
+Run:   .venv/Scripts/python flask_app.py      (http://127.0.0.1:8000)
 Sync:  .venv/Scripts/flask --app app sync     (normally automatic, see papers.py)
 """
 

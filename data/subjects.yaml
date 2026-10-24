@@ -92,6 +92,41 @@
         name: Geometry
         children:
           - {id: euclidean, name: Euclidean geometry}
+      - id: general-aptitude
+        name: General Aptitude
+        children:
+          - {id: quantitative, name: Quantitative aptitude}
+          - {id: reasoning, name: Logical reasoning}
+          - {id: data-interpretation, name: Data interpretation}
+      - id: statistics
+        name: Statistics
+        children:
+          - {id: estimation, name: Point estimation and confidence intervals}
+          - {id: hypothesis-testing, name: Tests of hypotheses}
+          - {id: regression, name: Regression and linear models}
+          - {id: stochastic-processes, name: Stochastic processes and Markov chains}
+          - {id: sampling, name: Sampling and design of experiments}
+      - id: numerical-analysis
+        name: Numerical Analysis
+        children:
+          - {id: interpolation, name: Interpolation and approximation}
+          - {id: numerical-integration, name: Numerical integration and quadrature}
+          - {id: numerical-odes, name: Numerical solution of differential equations}
+          - {id: linear-systems, name: Numerical linear algebra and iterative methods}
+      - id: optimization
+        name: Optimization
+        children:
+          - {id: linear-programming, name: Linear programming}
+          - {id: variational-methods, name: Calculus of variations and variational methods}
+      - id: foundations
+        name: Foundations
+        children:
+          - {id: set-theory, name: Set theory and cardinality}
+          - {id: logic, name: Logic and axiomatics}
+      - id: mechanics
+        name: Mechanics
+        children:
+          - {id: lagrangian-hamiltonian, name: Lagrangian and Hamiltonian mechanics}
 
 - id: physics
   name: Physics

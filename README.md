@@ -11,10 +11,12 @@ It's one Flask app. Pages are rendered on the server with Jinja; a little plain 
 ```sh
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # macOS/Linux: .venv/bin/python
-.venv/Scripts/python flask_app.py                               # open http://127.0.0.1:8000
+.venv/Scripts/python flask_app.py                         # open http://127.0.0.1:8000
 ```
 
-The database (`data/app.db`) is created and filled from `data/papers/` on the first page load.
+`PORT` changes the port and `DEBUG=1` turns on the reloader.
+
+Both databases are created on the first page load: `data/app.db` (accounts, attempts, mock results, notebooks, bookmarks, answer threads) and `data/papers.db` (papers, topics, questions), the second filled from `data/papers/`.
 
 The Review screen asks for an admin token: the `ADMIN_TOKEN` environment variable, `dev` if unset. Set a real token before anyone else can reach the server.
 
