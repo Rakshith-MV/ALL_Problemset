@@ -173,6 +173,7 @@ legend { font-size: 0.875rem; color: var(--muted); padding: 0 0.3rem; }
 .check-item input { width: auto; margin: 0; }
 .multi-group { padding: 0.4rem 0.5rem 0.1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
 .filter-hint { grid-column: 1 / -1; margin: 0; }
+.load-more { text-align: center; margin: 1rem 0 0; }
 .problem-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.75rem; }
 .problem-card {
   display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -200,6 +201,22 @@ legend { font-size: 0.875rem; color: var(--muted); padding: 0 0.3rem; }
 .notation summary { cursor: pointer; color: var(--muted); }
 
 .hint-box { margin: 0.75rem 0; }
+/* Report a problem (Solve) and the reports on Review, see app/reports.py. */
+.report-box { margin: 1.25rem 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.report-box summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.report-form { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+.report-form fieldset { border: none; padding: 0; margin: 0; display: grid; gap: 0.15rem; }
+.report-form legend { font-weight: 600; margin-bottom: 0.3rem; }
+.report-form label { display: flex; flex-direction: column; gap: 0.3rem; }
+.report-form .check-item { flex-direction: row; }
+.report-item { border-top: 1px solid var(--border); padding: 0.6rem 0 0.2rem; margin-top: 0.5rem; }
+.report-head { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0 0 0.3rem; }
+.report-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem; }
+.report-filters { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0 1rem; }
+.report-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; margin-bottom: 0.9rem; }
+.report-group header { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.report-statement { color: var(--muted); margin: 0.4rem 0; }
 .hint-box h3 { margin: 0 0 0.3rem; font-size: 0.85rem; color: var(--flag); text-transform: uppercase; letter-spacing: 0.02em; }
 .hint-box > h3 + * { background: var(--flag-soft); border-radius: var(--radius); padding: 0.6rem 0.9rem; margin: 0; }
 

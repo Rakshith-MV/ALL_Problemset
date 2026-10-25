@@ -1,5 +1,6 @@
 """Read/write helpers shared by the views: problem lists, mocks, review validation."""
 
+import copy
 import json
 import random
 import secrets
@@ -8,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analytics, db, scoring
+from . import analytics, cache, db, scoring
 
 SUBMIT_GRACE_SEC = 30          # network slack after a mock's deadline
 TYPES = ("MCQ", "MSQ", "NAT", "TF", "SA")
@@ -20,15 +21,22 @@ def sort_key(p):
     return (p["paper_id"] or "", src.get("section") or "", src.get("number") or 0)
 
 
-def published(conn, subject=None):
-    """Live questions: published, in an active paper; only subject's papers when given."""
-    if subject is None:
+def _published_rows(conn, subject=None):
+    def build():
+        if subject is None:
+            return db.query(conn, "problem",
+                            "WHERE status = 'published' AND paper_id IN (SELECT id FROM paper WHERE active = 1) "
+                            "ORDER BY id")
         return db.query(conn, "problem",
-                        "WHERE status = 'published' AND paper_id IN (SELECT id FROM paper WHERE active = 1) "
-                        "ORDER BY id")
-    return db.query(conn, "problem",
-                    "WHERE status = 'published' AND paper_id IN "
-                    "(SELECT id FROM paper WHERE active = 1 AND subject_id = ?) ORDER BY id", (subject,))
+                        "WHERE status = 'published' AND paper_id IN "
+                        "(SELECT id FROM paper WHERE active = 1 AND subject_id = ?) ORDER BY id", (subject,))
+    return cache.memo(conn, f"published:{subject}", build)
+
+
+def published(conn, subject=None):
+    """Live questions: published, in an active paper; only subject's papers when given.
+    Cached until the papers change (app/cache.py); each call gets its own dicts."""
+    return [dict(p) for p in _published_rows(conn, subject)]
 
  
 # Branches the GATE papers tag their questions with (gate/2022/mathematics, ...). The questions keep
@@ -36,8 +44,7 @@ def published(conn, subject=None):
 HIDDEN_FILTER_TOPICS = {"gate"}
 
 
-def topic_tree(conn, subject=None):
-    """Top-level topics with their children; only subject's tree when given."""
+def _topic_tree(conn, subject):
     rows = db.query(conn, "topic", "ORDER BY rowid")
     if subject is not None:
         rows = [t for t in rows if t["subject_id"] == subject]
@@ -49,8 +56,13 @@ def topic_tree(conn, subject=None):
     return tops
 
 
+def topic_tree(conn, subject=None):
+    """Top-level topics with their children; only subject's tree when given."""
+    return copy.deepcopy(cache.memo(conn, f"topic_tree:{subject}", lambda: _topic_tree(conn, subject)))
+
+
 def topic_names(conn):
-    return {t["id"]: t["name"] for t in db.query(conn, "topic")}
+    return dict(cache.memo(conn, "topic_names", lambda: {t["id"]: t["name"] for t in db.query(conn, "topic")}))
 
 
 def load_blueprints(blueprint_dir):
@@ -92,7 +104,12 @@ def filter_values(conn, aptitude=None, subject=None):
     """Choices for the filter drop-downs. aptitude=False/True limits them to the subject /
     aptitude questions (so the two never share a drop-down); None means all. subject limits
     them to one subject's questions: its own topic tree, plus any other topic its questions use."""
-    allp = published(conn, subject)
+    return dict(cache.memo(conn, f"filter_values:{aptitude}:{subject}",
+                           lambda: _filter_values(conn, aptitude, subject)))
+
+
+def _filter_values(conn, aptitude, subject):
+    allp = _published_rows(conn, subject)
     probs = allp if aptitude is None else [p for p in allp if bool(p["aptitude"]) == aptitude]
     used = {t for p in probs for t in p["topic_ids"]} | {t.split("/")[0] for p in probs for t in p["topic_ids"]}
     topics = [t for t in topic_tree(conn) if t["id"] not in HIDDEN_FILTER_TOPICS]
@@ -176,7 +193,9 @@ def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
     exams, years, papers, types, levels, topics = (
         filter_set(f.get(k)) for k in ("exam", "year", "paper", "type", "difficulty", "topic"))
     out = []
-    for p in sorted(published(conn, subject), key=sort_key):
+    rows = cache.memo(conn, f"published_sorted:{subject}",
+                      lambda: sorted(_published_rows(conn, subject), key=sort_key))
+    for p in rows:
         if bool(p["aptitude"]) != aptitude:
             continue
         src = p["source"] or {}

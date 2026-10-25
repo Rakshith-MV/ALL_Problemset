@@ -5,7 +5,7 @@ year: 2022
 subject: Mathematical Sciences
 title: CSIR-UGC NET Mathematical Sciences June 2022
 duration_min: 180
-default_status: published
+default_status: needs_review
 default_note: Transcribed from the NTA question-paper display PDF, whose questions are images rather than text; answers come from the official final answer key. Check notation, figures and option order against the source PDF before publishing.
 source_note: CSIR-UGC NET June 2022 (exam held 16-17 September 2022), Mathematical Sciences - NTA bilingual question paper plus the NTA answer key for subject 704.
 answer_source: NTA final answer key for this paper (subject 704, Mathematical Sciences).
@@ -21,19 +21,19 @@ sections:
     type: MSQ
 scoring_rules:
   verified: false
-  note: Part A and Part B carry 2 marks each with -0.5 for a wrong answer; Part C questions are multi-select and carry 4 marks. This question PDF does not print the marks or the negative marking, so they follow the standard CSIR-UGC NET pattern and should be confirmed against the information bulletin; the 'attempt any 15/35/25' rule is not modelled.
+  note: 'Marks follow the NTA pattern confirmed by the sibling papers (e.g. the November 2020 paper prints 2.0/-0.50 for Part A, 3.0/-0.75 for Part B and 4.75/0 for Part C): Part A 20 questions (any 15) at 2 marks, Part B 40 questions (any 25) at 3 marks with -0.75, Part C 60 multi-select questions (any 20) at 4.75 marks with no negative marking. This particular PDF does not print the marks, so confirm against the information bulletin; the ''attempt any'' rule is not modelled.'
   by_section:
     A:
       correct: 2
       wrong: -0.5
       blank: 0
     B:
-      correct: 2
-      wrong: -0.5
+      correct: 3
+      wrong: -0.75
       blank: 0
     C:
-      correct: 4
-      wrong: -1
+      correct: 4.75
+      wrong: 0
       blank: 0
 notation: 'Standard notation: $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb{R}$, $\mathbb{C}$ denote the usual number systems; $\mathbb{P}$ denotes probability; options 1-4 of the source are shown as (a)-(d).'
 ---
@@ -76,7 +76,7 @@ ahead of B in merit order, her rank in the entire class would be
 answer: c
 type: MCQ
 topics: general-aptitude/data-interpretation
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2, negative 0.5.
 
 Given figure represents pH, partial pressure of $\mathrm{CO_2}$ (p$\mathrm{CO_2}$), and
@@ -94,7 +94,7 @@ following statements can definitely be made based on this experiment?
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=A; marks=2, negative 0.5.
 
 A 360 ml aqueous solution contains 40% alcohol. How much will be the approximate percentage
@@ -109,7 +109,7 @@ of alcohol if 3600 ml of water is added to the solution?
 answer: b
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=A; marks=2, negative 0.5.
 
 A set of 27 similar looking coins has 26 identical coins and one dummy coin having less
@@ -125,7 +125,7 @@ coin using a two-pan balance?
 answer: c
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2, negative 0.5.
 
 If 90 people are to be seated randomly in 15 rows of 6 seats each, what is the probability
@@ -140,7 +140,7 @@ that a person gets a seat at either end of a row?
 answer: c
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2, negative 0.5.
 
 An appropriate diagram showing the relationship between the categories FOOD, VEGETABLES,
@@ -159,7 +159,7 @@ Select the CORRECT option
 answer: d
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=A; marks=2, negative 0.5.
 
 Consider the following four statements.
@@ -234,7 +234,7 @@ Select the CORRECT option
 answer: a
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=A; marks=2, negative 0.5.
 
 Of all the English magazines published in a country, magazine M is read by the highest number
@@ -264,7 +264,7 @@ is
 answer: a
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=A; marks=2, negative 0.5.
 
 Consider a right angled triangle BAC with medians CM and BL having the same length. The ratio
@@ -281,7 +281,7 @@ of the length of BC to that of ML is
 answer: d
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=A; marks=2, negative 0.5.
 
 A battalion consists of elephants, horses and soldiers totaling to 3500. There are twice as
@@ -379,8 +379,8 @@ contains 98% water by weight. What is the weight (in kg) of watermelon now?
 answer: d
 type: MCQ
 topics: real-analysis/sequences-series
-difficulty: 2
-note: Official key=4 (option d); section=B; marks=2.
+difficulty: 3
+note: Official key=4 (option d); section=B; marks=3.
 
 Let $a_n = n + n^{-1}$. Which of the following is true for the series
 
@@ -395,8 +395,8 @@ $$\sum_{n=1}^{\infty} (-1)^{n+1} \frac{a_{n+1}}{n!} ?$$
 answer: c
 type: MCQ
 topics: real-analysis/sequences-series
-difficulty: 2
-note: Official key=3 (option c); section=B; marks=2.
+difficulty: 3
+note: Official key=3 (option c); section=B; marks=3.
 
 Consider the series
 
@@ -414,7 +414,7 @@ answer: c
 type: MCQ
 topics: real-analysis/sequences-series
 difficulty: 2
-note: Official key=3 (option c); section=B; marks=2.
+note: Official key=3 (option c); section=B; marks=3.
 
 Suppose $(a_n)_{n \ge 1}$ and $(b_n)_{n \ge 1}$ are two bounded sequences of real numbers.
 
@@ -429,8 +429,8 @@ Which of the following is true?
 answer: d
 type: MCQ
 topics: foundations/set-theory
-difficulty: 2
-note: Official key=4 (option d); section=B; marks=2.
+difficulty: 1
+note: Official key=4 (option d); section=B; marks=3.
 
 Let $X, Y$ be defined by
 
@@ -451,8 +451,8 @@ Which of the following is true?
 answer: c
 type: MCQ
 topics: topology/metric-spaces
-difficulty: 2
-note: Official key=3 (option c); section=B; marks=2.
+difficulty: 3
+note: Official key=3 (option c); section=B; marks=3.
 
 Let $D$ denote a proper dense subset of a metric space $X$. Suppose that $f : D \to \mathbb{R}$ is a
 uniformly continuous function. For $p \in X$, let $B_n(p)$ denote the set
@@ -472,8 +472,8 @@ Which of the following statements is true?
 answer: b
 type: MCQ
 topics: real-analysis/function-sequences
-difficulty: 2
-note: Official key=2 (option b); section=B; marks=2.
+difficulty: 3
+note: Official key=2 (option b); section=B; marks=3.
 
 Let $f_n : [0,1] \to \mathbb{R}$ be given by
 
@@ -490,8 +490,8 @@ Which of the following is true?
 answer: b
 type: MCQ
 topics: linear-algebra/vector-spaces
-difficulty: 2
-note: Official key=2 (option b); section=B; marks=2.
+difficulty: 1
+note: Official key=2 (option b); section=B; marks=3.
 
 Let us define a sequence $(a_n)_{n \in \mathbb{N}}$ of real numbers to be a Fibonacci-like sequence if
 $a_n = a_{n-1} + a_{n-2}$ for $n \ge 3$. What is the dimension of the $\mathbb{R}$-vector space of
@@ -507,7 +507,7 @@ answer: a
 type: MCQ
 topics: linear-algebra/matrices
 difficulty: 2
-note: Official key=1 (option a); section=B; marks=2.
+note: Official key=1 (option a); section=B; marks=3.
 
 Let $A$ be an invertible $5 \times 5$ matrix over a field $F$. Suppose that characteristic
 polynomials of $A$ and $A^{-1}$ are the same.
@@ -523,8 +523,8 @@ Which of the following is necessarily true?
 answer: NA
 type: SA
 topics: linear-algebra/canonical-forms
-difficulty: 2
-note: Official key=null (dropped); section=B; marks=2.
+difficulty: 1
+note: Official key=null (dropped); section=B; marks=3.
 
 Suppose $A$ and $B$ are similar real matrices, that is, there exists an invertible matrix $S$ such
 that $A = SBA^{-1}$. Which of the following need not be true?
@@ -535,8 +535,8 @@ that $A = SBA^{-1}$. Which of the following need not be true?
 answer: d
 type: MCQ
 topics: linear-algebra/linear-maps
-difficulty: 2
-note: Official key=4 (option d); section=B; marks=2.
+difficulty: 1
+note: Official key=4 (option d); section=B; marks=3.
 
 Suppose $A$ is a real $n \times n$ matrix of rank $r$. Let $V$ be the vector space of all real
 $n \times n$ matrices $X$ such that $AX = 0$. What is the dimension of $V$?
@@ -550,8 +550,8 @@ $n \times n$ matrices $X$ such that $AX = 0$. What is the dimension of $V$?
 answer: c
 type: MCQ
 topics: linear-algebra/inner-products
-difficulty: 2
-note: Official key=3 (option c); section=B; marks=2.
+difficulty: 3
+note: Official key=3 (option c); section=B; marks=3.
 
 Let $\mathbb{R}$ be the field of real numbers. Let $V$ be the vector space of real polynomials of
 degree at most 1. Consider the bilinear form
@@ -573,8 +573,8 @@ Which of the following is true?
 answer: b
 type: MCQ
 topics: linear-algebra/inner-products
-difficulty: 2
-note: Official key=2 (option b); section=B; marks=2.
+difficulty: 1
+note: Official key=2 (option b); section=B; marks=3.
 
 Let $A = (a_{i,j})$ be a real symmetric $3 \times 3$ matrix. Consider the quadratic form
 $Q(x_1, x_2, x_3) = \mathbf{x}^t A\mathbf{x}$ where $\mathbf{x} = (x_1, x_2, x_3)^t$. Which of the
@@ -590,7 +590,7 @@ answer: d
 type: MCQ
 topics: complex-analysis/holomorphic
 difficulty: 2
-note: Official key=4 (option d); section=B; marks=2.
+note: Official key=4 (option d); section=B; marks=3.
 
 For a positive integer $n$, let $f^{(n)}$ denote the $n^{\text{th}}$ derivative of $f$. Suppose an
 entire function $f$ satisfies $f^{(2)} + f = 0$.
@@ -607,7 +607,7 @@ answer: b
 type: MCQ
 topics: complex-analysis/holomorphic
 difficulty: 2
-note: Official key=2 (option b); section=B; marks=2.
+note: Official key=2 (option b); section=B; marks=3.
 
 If $|e^{e^z}| = 1$ for a complex number $z = x + iy$, $x, y \in \mathbb{R}$, then which of the
 following is true?
@@ -621,8 +621,8 @@ following is true?
 answer: d
 type: MCQ
 topics: complex-analysis/holomorphic
-difficulty: 2
-note: Official key=4 (option d); section=B; marks=2.
+difficulty: 3
+note: Official key=4 (option d); section=B; marks=3.
 
 Let
 
@@ -639,8 +639,8 @@ Which of the following is FALSE?
 answer: d
 type: MCQ
 topics: complex-analysis/holomorphic
-difficulty: 2
-note: Official key=4 (option d); section=B; marks=2.
+difficulty: 3
+note: Official key=4 (option d); section=B; marks=3.
 
 Let $f$ be a non-constant entire function such that
 
@@ -658,7 +658,7 @@ answer: c
 type: MCQ
 topics: algebra/groups
 difficulty: 2
-note: Official key=3 (option c); section=B; marks=2.
+note: Official key=3 (option c); section=B; marks=3.
 
 Let $G$ be a simple group of order 168. How many elements of order 7 does it have?
 
@@ -672,7 +672,7 @@ answer: d
 type: MCQ
 topics: algebra/rings-fields
 difficulty: 2
-note: Official key=4 (option d); section=B; marks=2.
+note: Official key=4 (option d); section=B; marks=3.
 
 Let $R$ be a ring and $N$ the set of nilpotent elements, i.e.
 
@@ -689,8 +689,8 @@ Which of the following is true?
 answer: b
 type: MCQ
 topics: algebra/rings-fields
-difficulty: 2
-note: Official key=2 (option b); section=B; marks=2.
+difficulty: 1
+note: Official key=2 (option b); section=B; marks=3.
 
 Let $R$ be a commutative ring with identity. Let $S$ be a multiplicatively closed set such that
 $0 \notin S$. Let $I$ be an ideal which is maximal with respect to the condition that
@@ -709,7 +709,7 @@ answer: c
 type: MCQ
 topics: topology/connectedness
 difficulty: 2
-note: Official key=3 (option c); section=B; marks=2.
+note: Official key=3 (option c); section=B; marks=3.
 
 Let $X$ be a connected metric space with at least two points. Which of the following is necessarily
 true?
@@ -723,8 +723,8 @@ true?
 answer: a
 type: MCQ
 topics: ode/odes
-difficulty: 2
-note: Official key=1 (option a); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=1 (option a); section=B; marks=3, negative 0.5.
 
 Let $f : \mathbb{R}^2 \to \mathbb{R}$ be continuous and
 
@@ -747,8 +747,8 @@ Which of the following is true?
 answer: a
 type: MCQ
 topics: real-analysis/integration
-difficulty: 2
-note: Official key=1 (option a); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=1 (option a); section=B; marks=3, negative 0.5.
 
 Let $G : [0,1] \times [0,1] \to \mathbb{R}$ be defined as
 
@@ -770,7 +770,7 @@ answer: c
 type: MCQ
 topics: ode/pde
 difficulty: 2
-note: Official key=3 (option c); section=B; marks=2, negative 0.5.
+note: Official key=3 (option c); section=B; marks=3, negative 0.5.
 
 Let $u(x,t)$ be a smooth solution to the wave equation
 
@@ -787,8 +787,8 @@ Which of the following is FALSE?
 answer: c
 type: MCQ
 topics: ode/pde
-difficulty: 2
-note: Official key=3 (option c); section=B; marks=2, negative 0.5.
+difficulty: 1
+note: Official key=3 (option c); section=B; marks=3, negative 0.5.
 
 Consider the second order PDE
 
@@ -806,8 +806,8 @@ Which of the following is true?
 answer: c
 type: MCQ
 topics: numerical-analysis/linear-systems
-difficulty: 2
-note: Official key=3 (option c); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=3 (option c); section=B; marks=3, negative 0.5.
 
 Let $A$ be the following invertible matrix with real positive entries:
 
@@ -825,7 +825,7 @@ answer: c
 type: MCQ
 topics: optimization/variational-methods
 difficulty: 2
-note: Official key=3 (option c); section=B; marks=2, negative 0.5.
+note: Official key=3 (option c); section=B; marks=3, negative 0.5.
 
 What is the extremal of the functional
 
@@ -843,7 +843,7 @@ answer: a
 type: MCQ
 topics: real-analysis/integration
 difficulty: 2
-note: Official key=1 (option a); section=B; marks=2, negative 0.5.
+note: Official key=1 (option a); section=B; marks=3, negative 0.5.
 
 For any two continuous functions $f, g : \mathbb{R} \to \mathbb{R}$, define
 
@@ -860,8 +860,8 @@ Which of the following is the value of $f * g(t)$ when $f(t) = \exp(-t)$ and $g(
 answer: a
 type: MCQ
 topics: mechanics/lagrangian-hamiltonian
-difficulty: 2
-note: Official key=1 (option a); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=1 (option a); section=B; marks=3, negative 0.5.
 
 Assume that a particle of mass $m$ is constrained to move on the hyperbola $xy = b$ under gravity $g$, with $b$ being a non-zero constant; here $x$ is the horizontal direction and $y$ is the vertical direction.
 Which of the following is Lagrange's equation of motion?
@@ -875,8 +875,8 @@ Which of the following is Lagrange's equation of motion?
 answer: a
 type: MCQ
 topics: probability/probability
-difficulty: 2
-note: Official key=1 (option a); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=1 (option a); section=B; marks=3, negative 0.5.
 
 In a random experiment a fair coin is tossed once. Then, an unbiased six faced die is rolled $N$ times, where
 
@@ -894,7 +894,7 @@ answer: b
 type: MCQ
 topics: probability/probability
 difficulty: 2
-note: Official key=2 (option b); section=B; marks=2, negative 0.5.
+note: Official key=2 (option b); section=B; marks=3, negative 0.5.
 
 Suppose that $X$ is a random variable such that $P(X \in \{0,1,2\}) = 1$. if for some constant $c$, $P(X = i) = cP(X = i - 1)$, $i = 1,2$, then $E[X]$ is
 
@@ -907,8 +907,8 @@ Suppose that $X$ is a random variable such that $P(X \in \{0,1,2\}) = 1$. if for
 answer: b
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
-note: Official key=2 (option b); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=2 (option b); section=B; marks=3, negative 0.5.
 
 Let $X_1, X_2, ..., X_n$ be independent and identically distributed random variables with probability density function
 
@@ -925,8 +925,8 @@ If $\left(X_{(1)} - \frac{1}{n}\log_e 10, X_{(1)}\right)$ is a $100\beta\%$ conf
 answer: b
 type: MCQ
 topics: probability/probability
-difficulty: 2
-note: Official key=2 (option b); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=2 (option b); section=B; marks=3, negative 0.5.
 
 Suppose $X \sim \text{Binomial}(10, \frac{1}{2})$, $Y \sim \text{Binomial}(11, \frac{1}{2})$, where $X$ and $Y$ are independent. Then, $P(X < Y)$ is
 
@@ -939,8 +939,8 @@ Suppose $X \sim \text{Binomial}(10, \frac{1}{2})$, $Y \sim \text{Binomial}(11, \
 answer: NA
 type: SA
 topics: statistics/estimation
-difficulty: 2
-note: Official key=null (dropped); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=null (dropped); section=B; marks=3, negative 0.5.
 
 Let $X$ and $Y$ be independent random variables with
 
@@ -954,8 +954,8 @@ Then the maximum likelihood estimator of $\theta$ based on $(X,Y)$ is
 answer: b
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
-note: Official key=2 (option b); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=2 (option b); section=B; marks=3, negative 0.5.
 
 Let $X_1, ..., X_n$ be a random sample from $N(\theta, \theta)$ distribution, where $N(\theta, \theta)$ denotes a normal distribution with mean $\theta$ and variance $\theta$; where $\theta$ satisfies $0 < \theta < \infty$ and is unknown. Then, the maximum likelihood estimate of $\theta$ is
 
@@ -969,7 +969,7 @@ answer: c
 type: MCQ
 topics: statistics/estimation
 difficulty: 2
-note: Official key=3 (option c); section=B; marks=2, negative 0.5.
+note: Official key=3 (option c); section=B; marks=3, negative 0.5.
 
 Let $X_1, ..., X_n$ be a random sample from a discrete distribution with probability mass function
 
@@ -986,8 +986,8 @@ where $\theta \in (0,1)$ is unknown. Let $\bar{X} = \frac{\sum_{i=1}^{n} X_i}{n}
 answer: d
 type: MCQ
 topics: statistics/hypothesis-testing
-difficulty: 2
-note: Official key=4 (option d); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=4 (option d); section=B; marks=3, negative 0.5.
 
 Let $X$ be a random variable with probability density function $f(\cdot)$. Then based on a single observation $X$, the most powerful test of size $0.2$ for testing
 
@@ -1005,7 +1005,7 @@ answer: d
 type: MCQ
 topics: statistics/regression
 difficulty: 2
-note: Official key=4 (option d); section=B; marks=2, negative 0.5.
+note: Official key=4 (option d); section=B; marks=3, negative 0.5.
 
 For a given bivariate data $(y_i, x_i)$, $i = 1, ..., n$, Analyst A fits $Y$ on $X$, i.e., $\hat{Y}_i = \hat{\alpha}_0 + \hat{\alpha}_1 x_i$, while Analyst B fits $X$ on $Y$, i.e., $\hat{X}_i = \hat{\beta}_0 + \hat{\beta}_1 y_i$, using the ordinary least squares estimation method. Which of the following pairs is a possible value for $(\hat{\alpha}_1, \hat{\beta}_1)$?
 
@@ -1018,8 +1018,8 @@ For a given bivariate data $(y_i, x_i)$, $i = 1, ..., n$, Analyst A fits $Y$ on 
 answer: c
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
-note: Official key=3 (option c); section=B; marks=2, negative 0.5.
+difficulty: 3
+note: Official key=3 (option c); section=B; marks=3, negative 0.5.
 
 Let $Y_1, Y_2, ..., Y_{10}$ be independent and identically distributed bivariate normal $N_2(0, \Sigma)$ where $\Sigma = \begin{pmatrix} 3 & 0 \\ 0 & 3 \end{pmatrix}$. Let $a = (2 \ 1)^{\mathrm{T}}$ and $A = \sum_{i=1}^{10} Y_i Y_i^{\mathrm{T}}$, then the distribution of $\frac{5}{3}(a^{\mathrm{T}} A^{-1} a)^{-1}$ is
 
@@ -1032,8 +1032,8 @@ Let $Y_1, Y_2, ..., Y_{10}$ be independent and identically distributed bivariate
 answer: d
 type: MCQ
 topics: statistics/sampling
-difficulty: 2
-note: Official key=4 (option d); section=B; marks=2, negative 0.5.
+difficulty: 1
+note: Official key=4 (option d); section=B; marks=3, negative 0.5.
 
 If the incidence matrix of a design is $N = aJ_{tb}$, where $a$ is a positive constant and $J_{tb}$ is a $t \times b$ matrix with every element equal to 1, then the design is:
 
@@ -1046,8 +1046,8 @@ If the incidence matrix of a design is $N = aJ_{tb}$, where $a$ is a positive co
 answer: a
 type: MCQ
 topics: optimization/linear-programming
-difficulty: 2
-note: Official key=1 (option a); section=B; marks=2, negative 0.5.
+difficulty: 1
+note: Official key=1 (option a); section=B; marks=3, negative 0.5.
 
 Consider the following maximization problem:
 
@@ -1070,7 +1070,7 @@ answer: a, b, d
 type: MSQ
 topics: real-analysis/sequences-series
 difficulty: 2
-note: Official key=1,2,4 (options a, b, d); section=C; marks=4.
+note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Which of the given sequences $(a_n)$ satisfy the following identity?
 
@@ -1085,8 +1085,8 @@ $$\limsup_{n \to \infty} a_n = -\liminf_{n \to \infty} a_n$$
 answer: c
 type: MSQ
 topics: real-analysis/continuity
-difficulty: 2
-note: Official key=3 (option c); section=C; marks=4.
+difficulty: 3
+note: Official key=3 (option c); section=C; marks=4.75.
 
 What is the largest positive real number $\delta$ such that whenever $|x - y| < \delta$, we have $|\cos x - \cos y| < \sqrt{2}$?
 
@@ -1099,8 +1099,8 @@ What is the largest positive real number $\delta$ such that whenever $|x - y| < 
 answer: a, d
 type: MSQ
 topics: real-analysis/differentiation
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $\Omega = \cup_{i=1}^{5} (i, i+1) \subset \mathbb{R}$ and $f : \Omega \to \mathbb{R}$ be a differentiable function such that $f'(x) = 0$ for all $x \in \Omega$ and let $g : \mathbb{R} \to \mathbb{R}$ be any function. Which of the following statements are true?
 
@@ -1113,8 +1113,8 @@ Let $\Omega = \cup_{i=1}^{5} (i, i+1) \subset \mathbb{R}$ and $f : \Omega \to \m
 answer: d
 type: MSQ
 topics: real-analysis/differentiation
-difficulty: 2
-note: Official key=4 (option d); section=C; marks=4.
+difficulty: 3
+note: Official key=4 (option d); section=C; marks=4.75.
 
 Consider the following assertions:
 
@@ -1135,8 +1135,8 @@ Which of the above assertions are correct?
 answer: a, c, d
 type: MSQ
 topics: real-analysis/continuity
-difficulty: 2
-note: Official key=1,3,4 (options a, c, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $a, b \in \mathbb{R}$ such that $a < b$, and let $f : (a, b) \to \mathbb{R}$ be a continuous function. Which of the following statements are true?
 
@@ -1150,7 +1150,7 @@ answer: c
 type: MSQ
 topics: real-analysis/sequences-series
 difficulty: 2
-note: Official key=3 (option c); section=C; marks=4.
+note: Official key=3 (option c); section=C; marks=4.75.
 
 For $\alpha \ge 0$, define
 
@@ -1167,8 +1167,8 @@ What is the value of $\lim_{n \to \infty} a_n$?
 answer: a
 type: MSQ
 topics: measure-theory/lebesgue
-difficulty: 2
-note: Official key=1 (option a); section=C; marks=4.
+difficulty: 3
+note: Official key=1 (option a); section=C; marks=4.75.
 
 Let $[x]$ denote the integer part of $x$ for any real number $x$. Which of the following sets have non-zero Lebesgue measure?
 
@@ -1181,8 +1181,8 @@ Let $[x]$ denote the integer part of $x$ for any real number $x$. Which of the f
 answer: b, c, d
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
-note: Official key=2,3,4 (options b, c, d); section=C; marks=4.
+difficulty: 3
+note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Consider the function $f : \mathbb{R}^2 \to \mathbb{R}$ defined by
 
@@ -1199,8 +1199,8 @@ Which of the following statements are true?
 answer: a, d
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Consider the function $f : \mathbb{R}^2 \to \mathbb{R}$ defined by
 
@@ -1217,8 +1217,8 @@ Which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: topology/metric-spaces
-difficulty: 2
-note: Official key=2,3 (options b, c); section=C; marks=4.
+difficulty: 1
+note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $(X, d)$ be a finite non-singleton metric space. Which of the following statements are true?
 
@@ -1231,8 +1231,8 @@ Let $(X, d)$ be a finite non-singleton metric space. Which of the following stat
 answer: a, b
 type: MSQ
 topics: linear-algebra/linear-maps
-difficulty: 2
-note: Official key=1,2 (options a, b); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $A$ be an $n \times n$ matrix with entries in $\mathbb{R}$ such that $A$ and $A^2$ are of the same rank. Consider the linear transformation $T : \mathbb{R}^n \to \mathbb{R}^n$ defined by $T(v) = Av$ for all $v \in \mathbb{R}^n$. Which of the following statements are true?
 
@@ -1245,8 +1245,8 @@ Let $A$ be an $n \times n$ matrix with entries in $\mathbb{R}$ such that $A$ and
 answer: b, d
 type: MSQ
 topics: linear-algebra/vector-spaces
-difficulty: 2
-note: Official key=2,4 (options b, d); section=C; marks=4.
+difficulty: 3
+note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 For a positive integer $n \ge 2$, let $M_n(\mathbb{R})$ denote the vector space of $n \times n$ matrices with entries in $\mathbb{R}$. Which of the following statements are true?
 
@@ -1260,7 +1260,7 @@ answer: c
 type: MSQ
 topics: linear-algebra/canonical-forms
 difficulty: 2
-note: Official key=3 (option c); section=C; marks=4.
+note: Official key=3 (option c); section=C; marks=4.75.
 
 For a positive integer $n \ge 2$, let $A$ be an $n \times n$ matrix with entries in $\mathbb{R}$ such that $A^{n^2}$ has rank zero. Let $0_n$ denote the $n \times n$ matrix with all entries equal to 0. Which of the following statements are equivalent to the statement that $A$ has $n$ linearly independent eigenvectors?
 
@@ -1273,8 +1273,8 @@ For a positive integer $n \ge 2$, let $A$ be an $n \times n$ matrix with entries
 answer: a, c, d
 type: MSQ
 topics: linear-algebra/linear-maps
-difficulty: 2
-note: Official key=1,3,4 (options a, c, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $U$ and $V$ be the subspaces of $\mathbb{R}^3$ defined by
 
@@ -1294,7 +1294,7 @@ answer: a, c
 type: MSQ
 topics: linear-algebra/linear-maps
 difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $V$ be the vector space of polynomials $f(X, Y) \in \mathbb{R}[X, Y]$ with (total) degree less than 3. Let $T : V \to V$ be the linear transformation given by $\frac{\partial}{\partial x}$. Which of the following statements are true?
 
@@ -1307,8 +1307,8 @@ Let $V$ be the vector space of polynomials $f(X, Y) \in \mathbb{R}[X, Y]$ with (
 answer: d
 type: MSQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
-note: Official key=4 (option d); section=C; marks=4.
+difficulty: 3
+note: Official key=4 (option d); section=C; marks=4.75.
 
 Let $W$ be the space of $\mathbb{C}$-linear combinations of the following functions
 
@@ -1327,7 +1327,7 @@ answer: d
 type: MSQ
 topics: linear-algebra/inner-products
 difficulty: 2
-note: Official key=4 (option d); section=C; marks=4.
+note: Official key=4 (option d); section=C; marks=4.75.
 
 Let $\mathcal{P}_n$ be the vector space of real polynomials with degree at most $n$. Let $\langle , \rangle$ be an inner product on $\mathcal{P}_n$ with respect to which $\{1, x, \frac{1}{2!}x^2, \ldots, \frac{1}{n!}x^n\}$ is an orthonormal basis of $\mathcal{P}_n$. Let $f = \sum_i \alpha_i x^i, g = \sum_i \beta_i x^i \in \mathcal{P}_n$. Which of the following statements are true?
 
@@ -1340,8 +1340,8 @@ Let $\mathcal{P}_n$ be the vector space of real polynomials with degree at most 
 answer: a, d
 type: MSQ
 topics: linear-algebra/inner-products
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 On the complex vector space $\mathbb{C}^{100}$ with standard basis $\{e_1, e_2, \ldots, e_{100}\}$, consider the bilinear form $B(x, y) = \sum_i x_i y_i$, where $x_i$ and $y_i$ are the coefficients of $e_i$ in $x$ and $y$ respectively. Which of the following statements are true?
 
@@ -1354,8 +1354,8 @@ On the complex vector space $\mathbb{C}^{100}$ with standard basis $\{e_1, e_2, 
 answer: a, c
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 For a bounded open connected subset $\Omega$ of $\mathbb{C}$, let $f : \Omega \to \mathbb{C}$ be holomorphic. Let $(z_k)$ be a sequence of distinct complex numbers in $\Omega$ converging to $z_0$. If $f(z_k) = 0$ for all $k \ge 1$ then which of the following statements are necessarily true?
 
@@ -1368,8 +1368,8 @@ For a bounded open connected subset $\Omega$ of $\mathbb{C}$, let $f : \Omega \t
 answer: a, b, c
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
-note: Official key=1,2,3 (options a, b, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 For an open subset $\Omega$ of $\mathbb{C}$ such that $0 \in \Omega$, which of the following statements are true?
 
@@ -1382,8 +1382,8 @@ For an open subset $\Omega$ of $\mathbb{C}$ such that $0 \in \Omega$, which of t
 answer: a, c
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $f$ be an entire function such that $f(z)^2 + f'(z)^2 = 1$. Consider the following sets
 
@@ -1400,8 +1400,8 @@ Which of the following statements are true?
 answer: a, b, c, d
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
-note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Let $U$ be a bounded open set of $\mathbb{C}$ containing 0. Let $f : U \to U$ be holomorphic with $f(0) = 0$. For $n \in \mathbb{N}$, let $f^n$ denote the composition of $f$ done $n$ times, that is,
 
@@ -1418,8 +1418,8 @@ while $f'$ denotes the derivative of $f$. Which of the following statements are 
 answer: a, d
 type: MSQ
 topics: number-theory/elementary
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $a, b$ be positive integers with $a > b$ and $a + b = 24$. Suppose that the following congruences have a common integer solution:
 
@@ -1436,8 +1436,8 @@ Which of the following statements are true?
 answer: a, b, d
 type: MSQ
 topics: number-theory/elementary
-difficulty: 2
-note: Official key=1,2,4 (options a, b, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Consider the function $f(n) = n^5 - 2n^3 + n$, where $n$ is a positive integer. Which of the following statements are true?
 
@@ -1450,8 +1450,8 @@ Consider the function $f(n) = n^5 - 2n^3 + n$, where $n$ is a positive integer. 
 answer: a, c
 type: MSQ
 topics: algebra/groups
-difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Which of the following are class equations for a finite group?
 
@@ -1464,8 +1464,8 @@ Which of the following are class equations for a finite group?
 answer: a, b
 type: MSQ
 topics: algebra/groups
-difficulty: 2
-note: Official key=1,2 (options a, b); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Which of the following statements are necessarily true regarding a group $G$ of order 2022?
 
@@ -1478,8 +1478,8 @@ Which of the following statements are necessarily true regarding a group $G$ of 
 answer: a, b, c
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
-note: Official key=1,2,3 (options a, b, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $A = \mathbb{Z}[X]/(X^2 + X + 1, X^3 + 2X^2 + 2X + 6)$. Which of the following statements are true?
 
@@ -1493,7 +1493,7 @@ answer: b, c
 type: MSQ
 topics: algebra/rings-fields
 difficulty: 2
-note: Official key=2,3 (options b, c); section=C; marks=4.
+note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $p$ be a prime number and let $\overline{\mathbb{F}}_p$ denote an algebraic closure of the field $\mathbb{F}_p$. We define
 
@@ -1510,8 +1510,8 @@ Which of the following statements are true?
 answer: a, d
 type: MSQ
 topics: topology/point-set
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $X \subset \mathbb{R}^5$ be given the subspace topology. Which of the following statements are correct?
 
@@ -1524,8 +1524,8 @@ Let $X \subset \mathbb{R}^5$ be given the subspace topology. Which of the follow
 answer: a, b, c
 type: MSQ
 topics: topology/point-set
-difficulty: 2
-note: Official key=1,2,3 (options a, b, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $\mathbb{R}$ denote the set of real numbers with euclidean topology. Let $\mathbb{R}_l$ denote the space of real numbers with lower limit topology. Recall that a basis of open sets for $\mathbb{R}_l$ is given by intervals of the form $[a, b)$ for all real numbers $a, b$. Which of the following statements are correct?
 
@@ -1538,8 +1538,8 @@ Let $\mathbb{R}$ denote the set of real numbers with euclidean topology. Let $\m
 answer: a, b, c
 type: MSQ
 topics: ode/odes
-difficulty: 2
-note: Official key=1,2,3 (options a, b, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $A \in M_3(\mathbb{R})$ be skew-symmetric and let $x : [0, \infty) \to \mathbb{R}^3$ be a solution of
 
@@ -1556,8 +1556,8 @@ Which of the following statements are true?
 answer: a
 type: MSQ
 topics: ode/odes
-difficulty: 2
-note: Official key=1 (option a); section=C; marks=4.
+difficulty: 3
+note: Official key=1 (option a); section=C; marks=4.75.
 
 Consider the linear system $y' = Ay + h$ where
 
@@ -1579,7 +1579,7 @@ answer: b, c
 type: MSQ
 topics: ode/odes
 difficulty: 2
-note: Official key=2,3 (options b, c); section=C; marks=4.
+note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Consider the two following initial value problems:
 
@@ -1598,8 +1598,8 @@ Which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: ode/pde
-difficulty: 2
-note: Official key=2,3 (options b, c); section=C; marks=4.
+difficulty: 3
+note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $u$ be a solution of the following PDE
 
@@ -1619,7 +1619,7 @@ answer: a, c
 type: MSQ
 topics: ode/pde
 difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $u : \mathbb{R}^3 \to \mathbb{R}$ satisfy $\Delta u = 0$. Define $v(x) = u(Mx)$, where $M$ is the $3 \times 3$ matrix
 
@@ -1636,8 +1636,8 @@ Which of the following statements are necessarily true?
 answer: a, d
 type: MSQ
 topics: numerical-analysis/interpolation
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Consider $\alpha = \frac{1+\sqrt{5}}{2}$ and $\beta = \frac{1-\sqrt{5}}{2}$. Define a sequence of numbers $F_n$ as follows:
 
@@ -1659,7 +1659,7 @@ answer: a, c
 type: MSQ
 topics: numerical-analysis/numerical-odes
 difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Consider the ODE $\dot{x} = f(t,x)$ in $\mathbb{R}$, for a smooth function $f$.
 
@@ -1678,8 +1678,8 @@ Which of the following choices of $(w_1, w_2, \alpha, \beta)$ are correct?
 answer: a, c
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X = \{u \in C^1[0,1] : u(0) = u(1) = 0\}$. Let $I : X \to \mathbb{R}$ be defined as
 
@@ -1698,8 +1698,8 @@ Which of the following statements are true?
 answer: d
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
-note: Official key=4 (option d); section=C; marks=4.
+difficulty: 3
+note: Official key=4 (option d); section=C; marks=4.75.
 
 If $y(t)$ is a stationary function of
 
@@ -1720,8 +1720,8 @@ Which of the following statements are true?
 answer: a, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Consider the following system of integral equations
 
@@ -1741,7 +1741,7 @@ answer: NA
 type: SA
 topics: ode/odes
 difficulty: 2
-note: Official key=NA (dropped); section=C; marks=4.
+note: Official key=NA (dropped); section=C; marks=4.75.
 
 Let $g$ be the solution of the Volterra type integral equation
 
@@ -1756,7 +1756,7 @@ answer: a, d
 type: MSQ
 topics: optimization/variational-methods
 difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $P_1 = (x_1, y_1)$ and $P_2 = (x_2, y_2)$ be two points on the $xy$-plane with $x_1$ different from $x_2$ and $y_1 > y_2$.
 
@@ -1774,7 +1774,7 @@ answer: a, c
 type: MSQ
 topics: statistics/stochastic-processes
 difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let
 
@@ -1792,7 +1792,7 @@ answer: b, d
 type: MSQ
 topics: statistics/stochastic-processes
 difficulty: 2
-note: Official key=2,4 (options b, d); section=C; marks=4.
+note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Let
 
@@ -1809,8 +1809,8 @@ be the one step transition probability matrix of a homogeneous Markov Chain. Whi
 answer: a, b, c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
-note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Let $X_1$ and $X_2$ be independent and identically distributed standard normal variables. Then which of the following statements are correct?
 
@@ -1824,7 +1824,7 @@ answer: a, d
 type: MSQ
 topics: probability/probability
 difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $X$ be a random variable whose distribution is symmetric about $-2$. Which of the following are true?
 
@@ -1837,8 +1837,8 @@ Let $X$ be a random variable whose distribution is symmetric about $-2$. Which o
 answer: b, c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
-note: Official key=2,3,4 (options b, c, d); section=C; marks=4.
+difficulty: 3
+note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 The probability density function of a continuous random variable $X$ is given by
 
@@ -1855,8 +1855,8 @@ Let $Y = [X]$, where $[X]$ denotes the largest integer not exceeding $X$. Which 
 answer: a, c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
-note: Official key=1,3,4 (options a, c, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $X_1, X_2, \dots, X_{10}$ be a random sample from $Uniform(0,1)$ and $X_{(1)}, X_{(2)}, \dots, X_{(10)}$ denote the corresponding order statistics. Which of the following statements are true?
 
@@ -1870,7 +1870,7 @@ answer: a, c
 type: MSQ
 topics: statistics/estimation
 difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $\{X_i : i \ge 1\}$ be a sequence of independent and identically distributed Bernoulli random variables with $\mathbb{P}(X_1 = 1) = p \in (0,1)$. Which of the following sequences of estimators are consistent for $p$ as $n \to \infty$?
 
@@ -1883,8 +1883,8 @@ Let $\{X_i : i \ge 1\}$ be a sequence of independent and identically distributed
 answer: a, b, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
-note: Official key=1,2,4 (options a, b, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $\{X_n : n \ge 1\}$ be a sequence of independent and identically distributed random variables and the probability mass function of $X_1$ is the following;
 
@@ -1901,8 +1901,8 @@ If $Y_n = X_1 + \dots + X_n$, then which of the following staements are correct?
 answer: a, d
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $X_1, \dots, X_{10}$ be a random sample of size 10 from a continuous distribution with probability density function
 
@@ -1924,7 +1924,7 @@ answer: c, d
 type: MSQ
 topics: statistics/estimation
 difficulty: 2
-note: Official key=3,4 (options c, d); section=C; marks=4.
+note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $X_1, X_2, \dots, X_n$ be independent and identically distributed normal random variables with mean $\mu$ and variance $\sigma^2$. Suppose $(\hat{\mu}, \hat{\sigma}^2)$ is the maximum likelihood estimator of $(\mu, \sigma^2)$. Which of the following statements are correct?
 
@@ -1937,8 +1937,8 @@ Let $X_1, X_2, \dots, X_n$ be independent and identically distributed normal ran
 answer: a, c
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
-note: Official key=1,3 (options a, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X$ be a random variable whose probability mass functions under $H_0$ and $H_1$ are given by the following
 
@@ -1956,7 +1956,7 @@ answer: a, b, c, d
 type: MSQ
 topics: statistics/estimation
 difficulty: 2
-note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.
+note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Suppose $X_1, \dots, X_n$ are independent and identically distributed random variables from the Normal distribution with mean $\theta$ and known variance $\sigma^2$. If the prior distribution of $\theta$ is Normal with mean $\mu$ and variance $\tau^2$, then which of the following statements are correct?
 
@@ -1970,7 +1970,7 @@ answer: b, d
 type: MSQ
 topics: statistics/regression
 difficulty: 2
-note: Official key=2,4 (options b, d); section=C; marks=4.
+note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Consider the multiple linear regression model
 
@@ -1987,8 +1987,8 @@ If $\hat{y}_i$ is the least squares fit of $y_i$ and $\hat{\epsilon}_i$ is the c
 answer: a, b, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
-note: Official key=1,2,3 (options a, b, c); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $\begin{pmatrix} X \\ Y \\ Z \end{pmatrix} \sim N_3\left(\begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix}, \begin{pmatrix} 1 & \rho & 0 \\ \rho & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}\right)$, where $|\rho| < 1$. Which of the following are TRUE?
 
@@ -2002,7 +2002,7 @@ answer: a, d
 type: MSQ
 topics: statistics/stochastic-processes
 difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 If the hazard function of a lifetime random variable $X$ is given by $r(x) = \frac{2x}{1+x^2}, x \in (0, \infty)$, indicate the correct options.
 
@@ -2015,8 +2015,8 @@ If the hazard function of a lifetime random variable $X$ is given by $r(x) = \fr
 answer: a, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
-note: Official key=1,4 (options a, d); section=C; marks=4.
+difficulty: 3
+note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 The observation $X$ has normal distribution with unknown mean $-\infty < \mu < \infty$ and variance 1. Consider the problem of estimation of $\mu$ based on $X$ under the squared error loss. Which of the following statements are correct?
 
@@ -2029,8 +2029,8 @@ The observation $X$ has normal distribution with unknown mean $-\infty < \mu < \
 answer: a, b
 type: MSQ
 topics: statistics/regression
-difficulty: 2
-note: Official key=1,2 (options a, b); section=C; marks=4.
+difficulty: 3
+note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Consider the simple linear model $Y_i = \beta X_i + \epsilon_i$, for $i = 1, \cdots, n$, where $\epsilon_i$'s are i.i.d $N(0, \sigma^2)$ random variables and $X_i$'s are nonrandom, positive and distinct. Consider two estimates of $\beta$ given below
 
@@ -2050,7 +2050,7 @@ answer: a, b
 type: MSQ
 topics: statistics/estimation
 difficulty: 2
-note: Official key=1,2 (options a, b); section=C; marks=4.
+note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Consider the hierarchical single linkage agglomerative clustering algorithm for three points $X=(1,0)$, $Y=(0,2)$, $Z=(3,3)$, and the squared Euclidean distance matrix. The clustering algorithm starts with three clusters. Then which of the following statements are correct.
 

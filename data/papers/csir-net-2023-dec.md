@@ -44,7 +44,7 @@ notation: 'Standard notation: $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb
 answer: c
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2.
 
 Rounding off 4.58500001 to the second decimal place will give
@@ -58,7 +58,7 @@ Rounding off 4.58500001 to the second decimal place will give
 answer: d
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=A; marks=2.
 
 Two rectangular pieces of land both having all sides and diagonals in whole numbers in metres have areas in the ratio 4:3 and the smaller (in area) piece has diagonal 41m and one side 9m. However, the bigger piece has a smaller diagonal. The diagonal of the bigger piece is
@@ -72,7 +72,7 @@ Two rectangular pieces of land both having all sides and diagonals in whole numb
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 When an alarm goes off, policemen X and Y chase thief T, on foot and on a cycle, respectively, along the same straight road. Initially the distance between X and Y was 4 times that between T and X. If X runs twice as fast as T and Y rides twice as fast as X, then
@@ -86,7 +86,7 @@ When an alarm goes off, policemen X and Y chase thief T, on foot and on a cycle,
 answer: c
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=A; marks=2.
 
 In a grid puzzle, each row and column in the 9×9 grid, as well as each 3×3 sub-grid shown with heavy borders, must contain all the digits 1—9.
@@ -116,7 +116,7 @@ In the above partially filled grid, the square marked "?" contains
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 Consider two 24-hour clocks A and B. Clock A gets faster by 8 min and clock B gets slower by 12 min every hour. They are synchronised to the correct time at 05:00 hrs. Within the following 24 hours at a certain instant clock A shows 15:12 hrs and clock B shows 12:12 hrs. What is the true time at that instant?
@@ -130,7 +130,7 @@ Consider two 24-hour clocks A and B. Clock A gets faster by 8 min and clock B ge
 answer: a
 type: MCQ
 topics: general-aptitude/data-interpretation
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=A; marks=2.
 
 Average monthly expenses (in rupees) incurred by a family are as shown in the chart.
@@ -162,7 +162,7 @@ Train travel time between stations A and B is 39 hours. Every day a pair of trai
 answer: c
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2.
 
 In a family of four, the engineer is the son of the chemist and the brother of the teacher. The chemist is the wife of the lawyer and the mother of the teacher. Which of the following conclusions is necessarily true?
@@ -204,7 +204,7 @@ Sets $x_1, x_2, \cdots, x_{100}$ and $y_1, y_2, \cdots, y_{150}$ have means zero
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=A; marks=2.
 
 From a two-digit number, the sum of its digits is subtracted. The resulting number is
@@ -218,7 +218,7 @@ From a two-digit number, the sum of its digits is subtracted. The resulting numb
 answer: d
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=4 (option d); section=A; marks=2.
 
 Which of the integers 10, 11, 12 and 13 can be written as the sum of squares of four integers (allowing repetition)?
@@ -232,7 +232,7 @@ Which of the integers 10, 11, 12 and 13 can be written as the sum of squares of 
 answer: c
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2.
 
 Which of the following powers of 3 is the largest factor of $1 \times 2 \times 3 \times 4 \times \cdots \times 30$ ?
@@ -246,7 +246,7 @@ Which of the following powers of 3 is the largest factor of $1 \times 2 \times 3
 answer: a
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=A; marks=2.
 
 Four students Akash, Bikram, Ramesh and Dewan joined a college in 1991, 1992, 1993 and 1994 but not necessarily in that order. Each student joined one of the four departments, viz. Physics, Chemistry, Mathematics and Biology. No two students joined the same department. One of those who joined the college before 1993 joined Chemistry. No one joined the college after Ramesh. Dewan joined Physics. Akash joined one year after Dewan but didn't join Chemistry. The student who joined in 1992, joined the department of
@@ -294,7 +294,7 @@ Then $BD = ?$
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 Two cylindrical candles have unequal heights and diameters. The shorter lasts for 13 hours and the longer for 9 hours. They are lit at the same time and after 5 hours their heights are the same. What is the ratio of their original heights?
@@ -356,7 +356,7 @@ Consider the equation $3^x - 3^y = 3^4$. A solution to this equation with $x$ an
 answer: c
 type: MCQ
 topics: real-analysis/inequalities
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=B; marks=3.
 
 Consider the following subset of $\mathbb{R}$:
@@ -410,7 +410,7 @@ Which one of the following statements is true?
 answer: b
 type: MCQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Consider the sequence $(a_n)_{n \ge 1}$, where $a_n = \cos\left((-1)^n \frac{n\pi}{2} + \frac{n\pi}{3}\right)$. Which one of the following statements is true?
@@ -452,7 +452,7 @@ Let $f(x)$ be a cubic polynomial with real coefficients. Suppose that $f(x)$ has
 answer: c
 type: MCQ
 topics: linear-algebra/matrices
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 We denote by $I_n$ the $n \times n$ identity matrix. Which one of the following statements is true?
@@ -564,7 +564,7 @@ Let $f$ be a meromorphic function on an open set containing the unit circle $C$ 
 answer: c
 type: MCQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Let $f : \mathbb{C} \to \mathbb{C}$ be a real-differentiable function. Define $u, v : \mathbb{R}^2 \to \mathbb{R}$ by $u(x,y) = \operatorname{Re} f(x + iy)$ and $v(x,y) = \operatorname{Im} f(x + iy)$, $x, y \in \mathbb{R}$.
@@ -640,7 +640,7 @@ Which one of the following is equal to $1^{37} + 2^{37} + 3^{37} + \cdots + 88^{
 answer: a
 type: MCQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Consider the field $\mathbb{C}$ together with the Euclidean topology. Let $K$ be a proper subfield of $\mathbb{C}$ that is not contained in $\mathbb{R}$. Which one of the following statements is necessarily true?
@@ -654,7 +654,7 @@ Consider the field $\mathbb{C}$ together with the Euclidean topology. Let $K$ be
 answer: a
 type: MCQ
 topics: real-analysis/differentiation
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $f : \mathbb{R} \to \mathbb{R}$ be defined by
@@ -676,7 +676,7 @@ Which one of the following is true?
 answer: d
 type: MCQ
 topics: ode/odes
-difficulty: 2
+difficulty: 1
 note: Official key=4 (option d); section=B; marks=3.
 
 The smallest real number $\lambda$ for which the problem
@@ -694,7 +694,7 @@ has a non-trivial solution is
 answer: c
 type: MCQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 The following partial differential equation
@@ -712,7 +712,7 @@ is
 answer: a
 type: MCQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Consider the Cauchy problem for the wave equation
@@ -774,7 +774,7 @@ is
 answer: c
 type: MCQ
 topics: functional-analysis/operators
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 The value of $\lambda$ for which the integral equation
@@ -792,7 +792,7 @@ has a non-zero solution, is
 answer: a
 type: MCQ
 topics: mechanics/lagrangian-hamiltonian
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $g$ denote the acceleration due to gravity and $a > 0$. A particle of mass $m$ glides (without friction) on the cycloid given by $x = a(\theta - \sin\theta)$, $y = a(1 + \cos\theta)$, with $0 \le \theta \le 2\pi$. Then the equation of motion of the particle is
@@ -806,7 +806,7 @@ Let $g$ denote the acceleration due to gravity and $a > 0$. A particle of mass $
 answer: a
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $(X,Y)$ be a random vector with the joint moment generating function
@@ -824,7 +824,7 @@ Then $P(X + 2Y > 1)$ is equal to
 answer: b
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $X_1, X_2, \ldots, X_n, \ldots$ be a sequence of independent and identically distributed (i.i.d.) random variables having the common cumulative distribution function (cdf)
@@ -874,7 +874,7 @@ Suppose $X \sim \text{Poisson}\left(\frac{3}{4}\right)$. Then which of the follo
 answer: b
 type: MCQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $X_1, X_2, \ldots, X_6$ be a random sample from a gamma distribution with the probability density function
@@ -892,7 +892,7 @@ where $\lambda > 0$ is unknown. Let $T = \sum_{i=1}^{6} X_i$ and $\psi$ be the u
 answer: a
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 For $n \ge 2$, let $\varepsilon_1, \varepsilon_2, \ldots, \varepsilon_n$ be independent and identically distributed (i.i.d.) $N(0,\sigma^2)$ random variables and
@@ -910,7 +910,7 @@ where $\sigma > 0$ and $\alpha \in \mathbb{R}$ are unknown parameters. Then whic
 answer: a
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 For $n \ge 2$, let $X_1, X_2, \ldots, X_n$ be a random sample from a distribution with the probability density function
@@ -928,7 +928,7 @@ where $\theta > 0$ is an unknown parameter. Then which of the following is the u
 answer: a
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=B; marks=3.
 
 The probability of getting a head in tossing of a coin is $p$, $p \in (0,1)$. The coin is independently tossed 25 times and head appears 10 times. The Bayes estimate of $p$, with respect to the prior $Beta(5,5)$ and the squared error loss function, is
@@ -942,7 +942,7 @@ The probability of getting a head in tossing of a coin is $p$, $p \in (0,1)$. Th
 answer: a
 type: MCQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Consider a linear regression model $Y = \alpha + \beta x + \varepsilon$, where $\alpha$ and $\beta$ are unknown parameters, and $\varepsilon$ is a random error with mean $0$. Based on 10 independent observations $(x_i,y_i)$, $i = 1, \ldots, 10$, the fitted model, using OLS is
@@ -1026,7 +1026,7 @@ Let $\{A_n\}_{n\geq 1}$ be a collection of non-empty subsets of $\mathbb{Z}$ suc
 answer: a, b, d
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $x$ be a real number. Which of the following statements are true?
@@ -1040,7 +1040,7 @@ Let $x$ be a real number. Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: real-analysis/continuity
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $f : \mathbb{R} \to \mathbb{R}$ be a continuous function such that $|f(x) - f(y)| \geq \log(1 + |x - y|)$ for all $x, y \in \mathbb{R}$. Which of the following statements are true?
@@ -1054,7 +1054,7 @@ Let $f : \mathbb{R} \to \mathbb{R}$ be a continuous function such that $|f(x) - 
 answer: a, b, c
 type: MSQ
 topics: real-analysis/continuity
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $f : [0,\infty) \to \mathbb{R}$ be the periodic function of period 1 given by
@@ -1072,7 +1072,7 @@ Further, define $g : [0,\infty) \to \mathbb{R}$ by $g(x) = f(x^2)$. Which of the
 answer: a, d
 type: MSQ
 topics: real-analysis/function-sequences
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $(f_n)_{n\geq 1}$ be the sequence of functions defined on $[0,1]$ by
@@ -1108,7 +1108,7 @@ Which of the following statements are true?
 answer: b, c, d
 type: MSQ
 topics: real-analysis/continuity
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Which of the following statements are true?
@@ -1140,7 +1140,7 @@ Which of the following statements are true?
 answer: a, c, d
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 For a differentiable surjective function $f: (0,1) \to (0,1)$, consider the function $F : (0,1) \times (0,1) \to (0,1) \times (0,1)$ given by $F(x,y) = (f(x), f(y))$, $x, y \in (0,1)$. If $f'(x) \neq 0$ for every $x \in (0,1)$, then which of the following statements are true?
@@ -1154,7 +1154,7 @@ For a differentiable surjective function $f: (0,1) \to (0,1)$, consider the func
 answer: a, b
 type: MSQ
 topics: real-analysis/integration
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Suppose that $f: [-1,1] \to \mathbb{R}$ is continuous. Which of the following imply that $f$ is identically zero on $[-1,1]$?
@@ -1168,7 +1168,7 @@ Suppose that $f: [-1,1] \to \mathbb{R}$ is continuous. Which of the following im
 answer: a
 type: MCQ
 topics: linear-algebra/vector-spaces
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Let $\mathbb{F}$ be a finite field and $V$ be a finite dimensional non-zero $\mathbb{F}$-vector space. Which of the following can NEVER be true?
@@ -1182,7 +1182,7 @@ Let $\mathbb{F}$ be a finite field and $V$ be a finite dimensional non-zero $\ma
 answer: a, c, d
 type: MSQ
 topics: linear-algebra/linear-maps
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $T : \mathbb{R}^5 \to \mathbb{R}^5$ be a $\mathbb{R}$-linear transformation. Suppose that $(1,-1,2,4,0), (4,6,1,6,0)$ and $(5,5,3,9,0)$ span the null space of $T$. Which of the following statements are true?
@@ -1196,7 +1196,7 @@ Let $T : \mathbb{R}^5 \to \mathbb{R}^5$ be a $\mathbb{R}$-linear transformation.
 answer: a, c
 type: MSQ
 topics: linear-algebra/matrices
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X, Y$ be two $n \times n$ real matrices such that
@@ -1214,7 +1214,7 @@ Which of the following statements are necessarily true?
 answer: b, c
 type: MSQ
 topics: linear-algebra/eigenvalues
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Consider $A = \begin{bmatrix} 1 & 4 \\ 2 & 3 \end{bmatrix}$. Suppose $A^5 - 4A^4 - 7A^3 + 11A^2 - A - 10I = aA + bI$ for some $a, b \in \mathbb{Z}$. Which of the following statements are true?
@@ -1242,7 +1242,7 @@ Let $A$ be an $n \times n$ real symmetric matrix. Which of the following stateme
 answer: a, d
 type: MSQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Suppose a $7 \times 7$ block diagonal complex matrix $A$ has blocks
@@ -1260,7 +1260,7 @@ along the diagonal. Which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: linear-algebra/inner-products
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $A$ be a real diagonal matrix with characteristic polynomial $\lambda^3 - 2\lambda^2 - \lambda + 2$. Define a bilinear form $(v,w) = v^t A w$ on $\mathbb{R}^3$. Which of the following statements are true?
@@ -1274,7 +1274,7 @@ Let $A$ be a real diagonal matrix with characteristic polynomial $\lambda^3 - 2\
 answer: c, d
 type: MSQ
 topics: linear-algebra/inner-products
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Consider the quadratic form $Q(x,y,z) = x^2 + xy + y^2 + xz + yz + z^2$. Which of the following statements are true?
@@ -1288,7 +1288,7 @@ Consider the quadratic form $Q(x,y,z) = x^2 + xy + y^2 + xz + yz + z^2$. Which o
 answer: d
 type: MCQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=C; marks=4.75.
 
 Let $X$ be an uncountable subset of $\mathbb{C}$ and let $f : \mathbb{C} \to \mathbb{C}$ be an entire function. Assume that for every $z \in X$, there exists an integer $n \geq 1$ such that $f^{(n)}(z) = 0$. Which of the following statements are necessarily true?
@@ -1302,7 +1302,7 @@ Let $X$ be an uncountable subset of $\mathbb{C}$ and let $f : \mathbb{C} \to \ma
 answer: a, c
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $\Omega_1 = \{z \in \mathbb{C} : |z| < 1\}$ and $\Omega_2 = \mathbb{C}$. Which of the following statements are true?
@@ -1330,7 +1330,7 @@ For an integer $k$, consider the contour integral $I_k = \int_{|z|=1} \frac{e^z}
 answer: a, c, d
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 For every $n \geq 1$, consider the entire function $p_n(z) = \sum_{k=0}^n \frac{z^k}{k!}$. Which of the following statements are true?
@@ -1344,7 +1344,7 @@ For every $n \geq 1$, consider the entire function $p_n(z) = \sum_{k=0}^n \frac{
 answer: a, b, c, d
 type: MSQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Which of the following statements are true?
@@ -1358,7 +1358,7 @@ Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: number-theory/elementary
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $n \in \mathbb{Z}$ be such that $n$ is congruent to 1 mod 7 and $n$ is congruent to 4 mod 15. Which of the following statements are true?
@@ -1372,7 +1372,7 @@ Let $n \in \mathbb{Z}$ be such that $n$ is congruent to 1 mod 7 and $n$ is congr
 answer: a, b
 type: MSQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $G$ be the group (under matrix multiplication) of $2 \times 2$ invertible matrices with entries from $\mathbb{Z}/9\mathbb{Z}$. Let $a$ be the order of $G$. Which of the following statements are true?
@@ -1386,7 +1386,7 @@ Let $G$ be the group (under matrix multiplication) of $2 \times 2$ invertible ma
 answer: a, b, c
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $R = \mathbb{Z}[X]/(X^2 + 1)$ and $\psi : \mathbb{Z}[X] \to R$ be the natural quotient map. Which of the following statements are true?
@@ -1414,7 +1414,7 @@ Let $f(X) = X^2 + X + 1$ and $g(X) = X^2 + X - 2$ be polynomials in $\mathbb{Z}[
 answer: a, d
 type: MSQ
 topics: algebra/galois-theory
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $f(X) = X^3 - 2 \in \mathbb{Q}[X]$ and let $K \subset \mathbb{C}$ be the splitting field of $f(X)$ over $\mathbb{Q}$. Let $\omega = e^{2\pi i/3}$. Which of the following statements are true?
@@ -1442,7 +1442,7 @@ Consider $\mathbb{R}^2$ with the Euclidean topology and consider $\mathbb{Q}^2 \
 answer: a, c, d
 type: MSQ
 topics: topology/point-set
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $p : \mathbb{R}^2 \to \mathbb{R}$ be the function defined by $p(x,y) = x$. Which of the following statements are true?
@@ -1456,7 +1456,7 @@ Let $p : \mathbb{R}^2 \to \mathbb{R}$ be the function defined by $p(x,y) = x$. W
 answer: a, b
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Consider the problem
@@ -1474,7 +1474,7 @@ Let $J$ be the maximal interval of existence and $K$ be the range of the solutio
 answer: b, c
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Consider the following initial value problem
@@ -1492,7 +1492,7 @@ Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Consider the initial value problem
@@ -1510,7 +1510,7 @@ Suppose $y = \varphi(x)$ is a polynomial solution satisfying $\varphi(1)=1$. Whi
 answer: a, c, d
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Consider the Cauchy problem
@@ -1530,7 +1530,7 @@ with a given real parameter $k$. For which of the following values of $k$ does t
 answer: a, b
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $B = \{(x,y)\in\mathbb{R}^2 : x^2+y^2<1\}$ be the open unit disc in $\mathbb{R}^2$, $\partial B = \{(x,y)\in\mathbb{R}^2 : x^2+y^2=1\}$ be its boundary and $\overline{B} = B\cup\partial B$. For $\lambda\in(0,\infty)$, let $S_\lambda$ be the set of twice continuously differentiable functions in $B$, that are continuous on $\overline{B}$ and satisfy
@@ -1568,7 +1568,7 @@ is
 answer: a, b
 type: MSQ
 topics: numerical-analysis/numerical-odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Consider the initial value problem
@@ -1592,7 +1592,7 @@ Which of the following statements are correct?
 answer: b, c
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Among the curves connecting the points $(1,2)$ and $(2,8)$, let $\gamma$ be the curve on which an extremal of the functional
@@ -1610,7 +1610,7 @@ can be attained. Then which of the following points lie on the curve $\gamma$?
 answer: d
 type: MCQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=C; marks=4.75.
 
 Define
@@ -1638,7 +1638,7 @@ Then there exists $\varepsilon>0$ such that
 answer: a, c
 type: MSQ
 topics: functional-analysis/operators
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Consider the following Fredholm integral equation
@@ -1656,7 +1656,7 @@ where $f(x)$ is a continuous function defined on the interval $[0,1]$. Which of 
 answer: b, d
 type: MSQ
 topics: functional-analysis/operators
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Let $y$ be the solution to the Volterra integral equation
@@ -1674,7 +1674,7 @@ Then which of the following statements are true?
 answer: a, b
 type: MSQ
 topics: mechanics/lagrangian-hamiltonian
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $q_1, q_2$ be the generalized coordinates and $p_1, p_2$ be the conjugate momenta, respectively. Let $a$ and $b$ be such that
@@ -1694,7 +1694,7 @@ is a canonical transformation. Then which of the following statements are true?
 answer: a, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Consider two groups, say $G_1$ and $G_2$, comprising of 10 and 30 patients, respectively. Suppose that mean diastolic blood pressures of patients in groups $G_1$ and $G_2$ are $80\,mmHg$ and $100\,mmHg$, respectively, and the corresponding variances are $4\,mmHg^2$ and $2\,mmHg^2$, respectively. Let $\bar{X}, S^2, C$ and $R$, respectively, denote the mean (in $mmHg$), variance (in $mmHg^2$), coefficient of variation (in percentage) and range (in $mmHg$) of the diastolic blood pressures of the combined group (the two groups combined). Then which of the following statements are true?
@@ -1724,7 +1724,7 @@ Let $X$ be a discrete random variable with the support $S=\{-1,0,1\}$ and $P(X=0
 answer: a, b
 type: MSQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Suppose that $\{X(t): t\ge 0\}$ and $\{Y(t): t\ge 0\}$ are two independent homogenous Poisson processes having the same arrival rate $\lambda=2$. Let $W_n^X$ and $W_n^Y$ be the waiting times for the $n^{th}$ arrival for the processes $\{X(t): t\ge 0\}$ and $\{Y(t): t\ge 0\}$, respectively, $n\in\mathbb{N}$. Then which of the following statements are true?
@@ -1752,7 +1752,7 @@ Let $X$ be a discrete random variable with support $S_X=\{0,1,2,...,25\}$, and $
 answer: b, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Suppose $X$ is a continuous random variable with probability density function
@@ -1774,7 +1774,7 @@ Then which of the following statements are true?
 answer: c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Suppose $U\sim Uniform(0,1)$, and $X = \tan\left(\pi\left(U-\frac{1}{2}\right)\right)$. Then which of the following statements are true?
@@ -1788,7 +1788,7 @@ Suppose $U\sim Uniform(0,1)$, and $X = \tan\left(\pi\left(U-\frac{1}{2}\right)\r
 answer: a, c, d
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $X_1, ..., X_n$ be a random sample from $N(\mu,1)$ distribution, where $\mu\in\mathbb{R}$ is unknown. In order to test $H_0: \mu=\mu_0$ against $H_1: \mu>\mu_0$, where $\mu_0\in\mathbb{R}$ is some specified constant, consider the following two tests:
@@ -1808,7 +1808,7 @@ Then which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $X_1, X_2, ..., X_{25}$ be independent and identically distributed (i.i.d.) Bernoulli($p$) random variables, with $0<p<1$. Let $\bar{X} = \frac{1}{25}\sum_{i=1}^{25} X_i$,
@@ -1828,7 +1828,7 @@ For testing $H_0: p=0.5$ against $H_1: p>0.5$, consider two tests $\psi_1$ and $
 answer: b, c, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Let $X_1, X_2, ..., X_n$ be a random sample from an absolutely continuous distribution with the probability density function
@@ -1846,7 +1846,7 @@ where $\theta\in\mathbb{R}$ is unknown. Define $\bar{X} = \frac{1}{n}\sum_{i=1}^
 answer: a, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 For $n\ge 2$, let $X_1, X_2, ..., X_n$ be a random sample from a $N(\mu,\sigma^2)$ population, where $\mu\in(-\infty,\infty)$ and $\sigma>0$ are unknown. Define $\bar{X} = \frac{1}{n}\sum_{j=1}^n X_j$ and $S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i-\bar{X})^2$. For any $\alpha\in(0,1)$ and any positive integer $m$, let $z_\alpha$ denote the $(1-\alpha)^{th}$ quantile of the standard normal distribution and $t_{m,\alpha}$ denote the $(1-\alpha)^{th}$ quantile of t-distribution with $m$ degrees of freedom. Then which of the following represent $90\%$ confidence intervals for $\mu$?
@@ -1860,7 +1860,7 @@ For $n\ge 2$, let $X_1, X_2, ..., X_n$ be a random sample from a $N(\mu,\sigma^2
 answer: a, b, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $(X_1,Y_1), (X_2,Y_2)$ and $(X_3,Y_3)$ be independent and identically distributed (i.i.d.) random vectors following a bivariate normal distribution with mean vector $(0,0)$ and correlation matrix $\begin{pmatrix} 1 & \rho \\ \rho & 1 \end{pmatrix}$, where $|\rho|<1$. Suppose that
@@ -1882,7 +1882,7 @@ Then which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X_1, X_2, ..., X_n$ be a random sample from an unknown distribution with absolutely continuous cumulative distribution function (cdf) $F$. Let $F_0$ be a specified absolutely continuous cdf. For testing $H_0: F(x)=F_0(x)$ for all $x$ against $H_1: F(x)\ne F_0(x)$ for some $x$, consider the following two test statistics:
@@ -1920,7 +1920,7 @@ where the errors $\varepsilon_{ij}$'s are uncorrelated with mean 0 and finite va
 answer: b, c
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Consider the multiple linear regression model $Y = X\beta + \varepsilon$, where $Y = (Y_1,...,Y_n)^T$, $\varepsilon = (\varepsilon_1,...,\varepsilon_n)^T$, $\beta = (\beta_0,\beta_1,...,\beta_p)^T$, $X$ is a fixed $n\times(p+1)$ matrix $(n>p+1)$ of rank $(p+1)$, and $\varepsilon_1,...,\varepsilon_n$ are independent and identically distributed (i.i.d.) $N(0,\sigma^2)$, $(\sigma>0)$ variables. If $\hat{\beta}$ is the OLS estimator of $\beta$, then which of the following statements are true?
@@ -1934,7 +1934,7 @@ Consider the multiple linear regression model $Y = X\beta + \varepsilon$, where 
 answer: b
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Suppose $A = ((a_{ij})) \sim W_3(5,\Sigma)$, where $\Sigma = \begin{pmatrix} 2 & 1 & 1 \\ 1 & 2 & 0 \\ 1 & 0 & 2 \end{pmatrix}$. Then which of the following statements are true?
@@ -1962,7 +1962,7 @@ Consider a population of 3 units having values 2, 4 and 6. A simple random sampl
 answer: b, c
 type: MSQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $X_i$ be an absolutely continuous random variable having the probability density function

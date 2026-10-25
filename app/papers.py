@@ -22,6 +22,7 @@ Rules:
 
 import json
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -29,7 +30,7 @@ from pathlib import Path
 
 import yaml
 
-from . import db, subjects
+from . import db, mathrender, subjects
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "ingest"))
@@ -127,7 +128,7 @@ def import_paper(conn, paper, problems, file_name):
     return stats
 
 
-def sync_all(conn, papers_dir, subjects_file):
+def sync_all(conn, papers_dir, subjects_file, render_math=True):
     """Re-import every paper file. Returns a report for the Review screen."""
     papers_dir = Path(papers_dir)
     load_topics(conn, subjects_file)
@@ -179,7 +180,15 @@ def sync_all(conn, papers_dir, subjects_file):
     for tid, exams in exams_by_topic.items():
         db.update(conn, "topic", tid, {"exams": sorted(exams)})
     conn.commit()
-    return {"files": files, "synced_at": time.time()}
+
+    # Typeset the maths ahead of time (app/mathrender.py). Optional: a failure only means the
+    # browser typesets those formulas itself.
+    try:
+        math = mathrender.render_missing(conn) if render_math else "switched off"
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as e:
+        conn.rollback()
+        math = f"not pre-rendered: {e}"
+    return {"files": files, "synced_at": time.time(), "math": math}
 
 
 def reset_problem_to_file(conn, problem_id, papers_dir):
@@ -241,7 +250,11 @@ def export_web(src_path, out_path):
                         (tid, name, parent, json.dumps(sorted(exams.get(tid, []))), subject_id))
     cols, values = shared("subject", {})
     out.execute(f"INSERT INTO subject ({cols}) SELECT {values} FROM src.subject")
+    # The typeset maths (app/mathrender.py) travels with the questions, so the site needs no Node.
+    if out.execute("SELECT 1 FROM src.sqlite_master WHERE type = 'table' AND name = 'math_html'").fetchone():
+        out.execute("INSERT INTO math_html (key, html) SELECT key, html FROM src.math_html")
     counts = {
+        "math": out.execute("SELECT COUNT(*) FROM math_html").fetchone()[0],
         "problems": out.execute("SELECT COUNT(*) FROM problem").fetchone()[0],
         "papers": out.execute("SELECT COUNT(*) FROM paper").fetchone()[0],
         "topics": out.execute("SELECT COUNT(*) FROM topic").fetchone()[0],
@@ -257,8 +270,9 @@ def export_web(src_path, out_path):
 class PaperSync:
     """Re-imports data/papers when the set of files or their contents change."""
 
-    def __init__(self, papers_dir, subjects_file, interval=1.0):
+    def __init__(self, papers_dir, subjects_file, interval=1.0, render_math=True):
         self.papers_dir = Path(papers_dir)
+        self.render_math = render_math
         self.subjects_file = Path(subjects_file)
         self.interval = interval
         self.lock = threading.Lock()
@@ -293,6 +307,6 @@ class PaperSync:
             sig = self._signature()
             if not force and sig == self.signature:
                 return False
-            self.report = sync_all(conn, self.papers_dir, self.subjects_file)
+            self.report = sync_all(conn, self.papers_dir, self.subjects_file, self.render_math)
             self.signature = sig
         return True

@@ -14,10 +14,7 @@ sections:
   B: {name: Mathematics (MA), type: MCQ}
 scoring_rules:
   verified: false
-  note: Each section mixes 1-mark and 2-mark questions (GA Q1-Q5 and MA Q1-Q25 carry 1 mark; GA Q6-Q10 and MA Q26-Q55 carry 2 marks) and GATE penalises MCQ and NAT answers differently. The template scores by section only, so check the scoring rules before trusting mock scores.
-  by_section:
-    A: {correct: 1, wrong: 0, blank: 0}
-    B: {correct: 1, wrong: 0, blank: 0}
+  note: 'Marks are set per question (1 or 2) from the official paper. Wrong MCQ answers lose 1/3 of the marks (2/3 for a 2-mark question); MSQ and NAT have no negative marking. Check against the official scheme.'
 notation: |
   Standard notation: $\mathbb{C}$ is the complex plane, $\mathbb{Q}$ the field of rationals,
   $S_n$ the symmetric group on $n$ letters, $\hat{i}, \hat{j}, \hat{k}$ the unit vectors of
@@ -30,6 +27,8 @@ notation: |
 answer: d
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; key=D.
 
 "The dress ________ her so well that they all immediately ________ her on her appearance."
@@ -45,6 +44,8 @@ The words that best fill the blanks in the above sentence are
 answer: a
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; key=A.
 
 "The judge's standing in the legal community, though shaken by false allegations of wrongdoing, remained ________."
@@ -60,6 +61,8 @@ The word that best fills the blank in the above sentence is
 answer: b
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; key=B.
 
 Find the missing group of letters in the following series:
@@ -75,6 +78,8 @@ BC, FGH, LMNO, ________
 answer: a
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; key=A.
 
 The perimeters of a circle, a square and an equilateral triangle are equal. Which one of the following statements is true?
@@ -88,6 +93,8 @@ The perimeters of a circle, a square and an equilateral triangle are equal. Whic
 answer: c
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; key=C.
 
 The value of the expression
@@ -105,6 +112,8 @@ is ________.
 answer: c
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; key=C.
 
 Forty students watched films A, B and C over a week. Each student watched either only one film or all three. Thirteen students watched film A, sixteen students watched film B and nineteen students watched film C. How many students watched all three films?
@@ -118,6 +127,8 @@ Forty students watched films A, B and C over a week. Each student watched either
 answer: c
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; key=C.
 
 A wire would enclose an area of $1936\ \mathrm{m}^2$, if it is bent into a square. The wire is cut into two pieces. The longer piece is thrice as long as the shorter piece. The long and the short pieces are bent into a square and a circle, respectively. Which of the following choices is closest to the sum of the areas enclosed by the two pieces in square meters?
@@ -131,6 +142,8 @@ A wire would enclose an area of $1936\ \mathrm{m}^2$, if it is bent into a squar
 answer: NA
 type: SA
 topics: gate/2018/general-aptitude
+marks: 2
+negative: 0
 note: Official key is "Marks to All" (no single option was accepted); answer left as NA. The four options are kept as text below.
 
 A contract is to be completed in 52 days and 125 identical robots were employed, each operational for 7 hours a day. After 39 days, five-seventh of the work was completed. How many additional robots would be required to complete the work on time, if each robot is now operational for 8 hours a day?
@@ -141,6 +154,8 @@ A contract is to be completed in 52 days and 125 identical robots were employed,
 answer: d
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; key=D.
 
 A house has a number which needs to be identified. The following three statements are given that can help in identifying the house number.
@@ -160,6 +175,8 @@ What is the house number?
 answer: b
 type: MCQ
 topics: gate/2018/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; key=B.
 
 An unbiased coin is tossed six times in a row and four different such trials are conducted. One trial implies six tosses of the coin. If H stands for head and T stands for tail, the following are the observations from the four trials:
@@ -179,6 +196,8 @@ Which statement describing the last two coin tosses of the fourth trial has the 
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=A.
 
 The principal value of $(-1)^{(-2i/\pi)}$ is
@@ -192,6 +211,8 @@ The principal value of $(-1)^{(-2i/\pi)}$ is
 answer: b
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=B.
 
 Let $f : \mathbb{C} \to \mathbb{C}$ be an entire function with $f(0) = 1$, $f(1) = 2$ and $f'(0) = 0$. If there exists $M > 0$ such that $|f''(z)| \le M$ for all $z \in \mathbb{C}$, then $f(2) =$
@@ -205,6 +226,8 @@ Let $f : \mathbb{C} \to \mathbb{C}$ be an entire function with $f(0) = 1$, $f(1)
 answer: c
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=C.
 
 In the Laurent series expansion of $f(z) = \dfrac{1}{z(z-1)}$ valid for $|z-1| > 1$, the coefficient of $\dfrac{1}{z-1}$ is
@@ -218,6 +241,8 @@ In the Laurent series expansion of $f(z) = \dfrac{1}{z(z-1)}$ valid for $|z-1| >
 answer: b
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=B.
 
 Let $X$ and $Y$ be metric spaces, and let $f : X \to Y$ be a continuous map. For any subset $S$ of $X$, which one of the following statements is true?
@@ -231,6 +256,8 @@ Let $X$ and $Y$ be metric spaces, and let $f : X \to Y$ be a continuous map. For
 answer: c
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=C.
 
 The general solution of the differential equation
@@ -248,6 +275,8 @@ is given by (with an arbitrary positive constant $k$)
 answer: d
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=D.
 
 Let $p_n(x)$ be the polynomial solution of the differential equation
@@ -269,6 +298,8 @@ then $\alpha_n$ is
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=A.
 
 In the permutation group $S_6$, the number of elements of order 8 is
@@ -282,6 +313,8 @@ In the permutation group $S_6$, the number of elements of order 8 is
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=A.
 
 Let $R$ be a commutative ring with 1 (unity) which is not a field. Let $I \subset R$ be a proper ideal such that every element of $R$ not in $I$ is invertible in $R$. Then the number of maximal ideals of $R$ is
@@ -295,6 +328,8 @@ Let $R$ be a commutative ring with 1 (unity) which is not a field. Let $I \subse
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=A.
 
 Let $f : \mathbb{R} \to \mathbb{R}$ be a twice continuously differentiable function. The order of convergence of the secant method for finding root of the equation $f(x) = 0$ is
@@ -308,6 +343,8 @@ Let $f : \mathbb{R} \to \mathbb{R}$ be a twice continuously differentiable funct
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=A.
 
 The Cauchy problem $uu_x + yu_y = x$ with $u(x,1) = 2x$, when solved using its characteristic equations with an independent variable $t$, is found to admit of a solution in the form
@@ -325,6 +362,8 @@ Then $f(s,t) =$
 answer: b
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=B.
 
 An urn contains four balls, each ball having equal probability of being white or black. Three black balls are added to the urn. The probability that five balls in the urn are black is
@@ -338,6 +377,8 @@ An urn contains four balls, each ball having equal probability of being white or
 answer: d
 type: MCQ
 topics: gate/2018/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; key=D.
 
 For a linear programming problem, which one of the following statements is FALSE?
@@ -348,10 +389,12 @@ For a linear programming problem, which one of the following statements is FALSE
 - (d) Even if both primal and dual are feasible, the optimal values of the primal and the dual can differ
 
 ### 13
-answer: NA
-type: SA
+answer: 1 to 1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=1 to 1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=1 to 1.
 
 Let
 
@@ -360,10 +403,12 @@ $$A = \begin{pmatrix} a & 2f & 0 \\ 2f & b & 3f \\ 0 & 3f & c \end{pmatrix},$$
 where $a, b, c, f$ are real numbers and $f \neq 0$. The geometric multiplicity of the largest eigenvalue of $A$ equals ________.
 
 ### 14
-answer: NA
-type: SA
+answer: 3 to 3
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=3 to 3. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=3 to 3.
 
 Consider the subspaces
 
@@ -374,10 +419,12 @@ $$W_2 = \{(x_1,x_2,x_3) \in \mathbb{R}^3 : x_1 = 3x_2 + 2x_3\}$$
 of $\mathbb{R}^3$. Then the dimension of $W_1 + W_2$ equals ________.
 
 ### 15
-answer: NA
-type: SA
+answer: 5 to 5
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=5 to 5. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=5 to 5.
 
 Let $V$ be the real vector space of all polynomials of degree less than or equal to 2 with real coefficients. Let $T : V \to V$ be the linear transformation given by
 
@@ -386,26 +433,32 @@ $$T(p) = 2p + p' \quad \text{for } p \in V,$$
 where $p'$ is the derivative of $p$. Then the number of nonzero entries in the Jordan canonical form of a matrix of $T$ equals ________.
 
 ### 16
-answer: NA
-type: SA
+answer: 1 to 1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=1 to 1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=1 to 1.
 
 Let $I = [2,3)$, $J$ be the set of all rational numbers in the interval $[4,6]$, $K$ be the Cantor (ternary) set, and let $L = \{7+x : x \in K\}$. Then the Lebesgue measure of the set $I \cup J \cup L$ equals ________.
 
 ### 17
-answer: NA
-type: SA
+answer: 6 to 6
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=6 to 6. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=6 to 6.
 
 Let $u(x,y,z) = x^2 - 2y + 4z^2$ for $(x,y,z) \in \mathbb{R}^3$. Then the directional derivative of $u$ in the direction $\dfrac{3}{5}\hat{i} - \dfrac{4}{5}\hat{k}$ at the point $(5,1,0)$ is ________.
 
 ### 18
-answer: NA
-type: SA
+answer: 1 to 1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=1 to 1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=1 to 1.
 
 If the Laplace transform of $y(t)$ is given by
 
@@ -414,10 +467,12 @@ $$Y(s) = \mathcal{L}(y(t)) = \frac{5}{2(s-1)} - \frac{2}{s-2} + \frac{1}{2(s-3)}
 then $y(0) + y'(0) =$ ________.
 
 ### 19
-answer: NA
-type: SA
+answer: 2 to 2
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=2 to 2. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=2 to 2.
 
 The number of regular singular points of the differential equation
 
@@ -426,18 +481,22 @@ $$\left[(x-1)^2 \sin x\right]y'' + \left[\cos x \sin(x-1)\right]y' + (x-1)y = 0$
 in the interval $\left[0, \dfrac{\pi}{2}\right]$ is equal to ________.
 
 ### 20
-answer: NA
-type: SA
+answer: 3 to 3
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=3 to 3. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=3 to 3.
 
 Let $F$ be a field with $7^6$ elements and let $K$ be a subfield of $F$ with 49 elements. Then the dimension of $F$ as a vector space over $K$ is ________.
 
 ### 21
-answer: NA
-type: SA
+answer: 2 to 2
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=2 to 2. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=2 to 2.
 
 Let $C([0,1])$ be the real vector space of all continuous real valued functions on $[0,1]$, and let $T$ be the linear operator on $C([0,1])$ given by
 
@@ -446,10 +505,12 @@ $$(Tf)(x) = \int_0^1 \sin(x+y)f(y)\,dy, \quad x \in [0,1].$$
 Then the dimension of the range space of $T$ equals ________.
 
 ### 22
-answer: NA
-type: SA
+answer: 1 to 1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=1 to 1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=1 to 1.
 
 Let $a \in (-1,1)$ be such that the quadrature rule
 
@@ -458,10 +519,12 @@ $$\int_{-1}^{1} f(x)\,dx \simeq f(-a) + f(a)$$
 is exact for all polynomials of degree less than or equal to 3. Then $3a^2 =$ ________.
 
 ### 23
-answer: NA
-type: SA
+answer: 1 to 1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=1 to 1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=1 to 1.
 
 Let $X$ and $Y$ have joint probability density function given by
 
@@ -470,10 +533,12 @@ $$f_{X,Y}(x,y) = \begin{cases} 2, & 0 \le x \le 1-y,\ 0 \le y \le 1 \\ 0, & \tex
 If $f_Y$ denotes the marginal probability density function of $Y$, then $f_Y(1/2) =$ ________.
 
 ### 24
-answer: NA
-type: SA
+answer: 0.25 to 0.25
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=0.25 to 0.25. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=0.25 to 0.25.
 
 Let the cumulative distribution function of the random variable $X$ be given by
 
@@ -482,10 +547,12 @@ $$F_X(x) = \begin{cases} 0, & x < 0, \\ x, & 0 \le x < 1/2, \\ (1+x)/2, & 1/2 \l
 Then $\mathbb{P}(X = 1/2) =$ ________.
 
 ### 25
-answer: NA
-type: SA
+answer: 0.25 to 0.25
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=1; key=0.25 to 0.25. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 1
+negative: 0
+note: Official key type=NAT; section=MA; marks=1; key=0.25 to 0.25.
 
 Let $\{X_j\}$ be a sequence of independent Bernoulli random variables with $\mathbb{P}(X_j = 1) = 1/4$ and let $Y_n = \dfrac{1}{n}\sum_{j=1}^{n} X_j^2$. Then $Y_n$ converges, in probability, to ________.
 
@@ -493,6 +560,8 @@ Let $\{X_j\}$ be a sequence of independent Bernoulli random variables with $\mat
 answer: c
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=C.
 
 Let $\Gamma$ be the circle given by $z = 4e^{i\theta}$, where $\theta$ varies from 0 to $2\pi$. Then
@@ -508,6 +577,8 @@ $$\oint_{\Gamma} \frac{e^z}{z^2-2z}\,dz =$$
 answer: d
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=D.
 
 The image of the half plane $\operatorname{Re}(z) + \operatorname{Im}(z) > 0$ under the map $w = \dfrac{z-1}{z+i}$ is given by
@@ -521,6 +592,8 @@ The image of the half plane $\operatorname{Re}(z) + \operatorname{Im}(z) > 0$ un
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=A.
 
 Let $D \subset \mathbb{R}^2$ denote the closed disc with center at the origin and radius 2. Then
@@ -536,6 +609,8 @@ $$\iint_D e^{-(x^2+y^2)}\,dx\,dy =$$
 answer: b
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=B.
 
 Consider the polynomial $p(X) = X^4+4$ in the ring $\mathbb{Q}[X]$ of polynomials in the variable $X$ with coefficients in the field $\mathbb{Q}$ of rational numbers. Then
@@ -549,6 +624,8 @@ Consider the polynomial $p(X) = X^4+4$ in the ring $\mathbb{Q}[X]$ of polynomial
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=A.
 
 Which one of the following statements is true?
@@ -562,6 +639,8 @@ Which one of the following statements is true?
 answer: d
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=D.
 
 For an odd prime $p$, consider the ring $\mathbb{Z}[\sqrt{-p}] = \{a + b\sqrt{-p} : a, b \in \mathbb{Z}\} \subseteq \mathbb{C}$. Then the element 2 in $\mathbb{Z}[\sqrt{-p}]$ is
@@ -575,6 +654,8 @@ For an odd prime $p$, consider the ring $\mathbb{Z}[\sqrt{-p}] = \{a + b\sqrt{-p
 answer: b
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=B.
 
 Consider the following two statements:
@@ -594,6 +675,8 @@ Then which one of the following options is correct?
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=A.
 
 If the characteristic curves of the partial differential equation $xu_{xx} + 2x^2u_{xy} = u_x - 1$ are $\mu(x,y) = c_1$ and $\nu(x,y) = c_2$, where $c_1$ and $c_2$ are constants, then
@@ -607,6 +690,8 @@ If the characteristic curves of the partial differential equation $xu_{xx} + 2x^
 answer: c
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=C.
 
 Let $f : X \to Y$ be a continuous map from a Hausdorff topological space $X$ to a metric space $Y$. Consider the following two statements:
@@ -626,6 +711,8 @@ Which one of the following is true?
 answer: c
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=C.
 
 Let $X$ denote $\mathbb{R}^2$ endowed with the usual topology. Let $Y$ denote $\mathbb{R}$ endowed with the co-finite topology. If $Z$ is the product topological space $Y \times Y$, then
@@ -639,6 +726,8 @@ Let $X$ denote $\mathbb{R}^2$ endowed with the usual topology. Let $Y$ denote $\
 answer: a
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=A.
 
 Consider $\mathbb{R}^n$ with the usual topology for $n = 1, 2, 3$. Each of the following options gives topological spaces $X$ and $Y$ with respective induced topologies. In which option is $X$ homeomorphic to $Y$?
@@ -652,6 +741,8 @@ Consider $\mathbb{R}^n$ with the usual topology for $n = 1, 2, 3$. Each of the f
 answer: c
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=C.
 
 Let $\{X_i\}$ be a sequence of independent Poisson($\lambda$) variables and let $W_n = \dfrac{1}{n}\sum_{i=1}^{n} X_i$. Then the limiting distribution of $\sqrt{n}(W_n-\lambda)$ is the normal distribution with zero mean and variance given by
@@ -665,6 +756,8 @@ Let $\{X_i\}$ be a sequence of independent Poisson($\lambda$) variables and let 
 answer: c
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=C.
 
 Let $X_1, X_2, \dots, X_n$ be independent and identically distributed random variables with probability density function given by
@@ -682,6 +775,8 @@ Also, let $\bar{X} = \dfrac{1}{n}\sum_{i=1}^{n} X_i$. Then the maximum likelihoo
 answer: d
 type: MCQ
 topics: gate/2018/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; key=D.
 
 Consider the Linear Programming Problem (LPP):
@@ -700,44 +795,54 @@ where $\alpha$ is a constant. If $(3,0)$ is the only optimal solution, then
 - (d) $\alpha > 2$
 
 ### 40
-answer: NA
-type: SA
+answer: 10 to 10
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=10 to 10. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=10 to 10.
 
 Let $M_2(\mathbb{R})$ be the vector space of all $2 \times 2$ real matrices over the field $\mathbb{R}$. Define the linear transformation $S : M_2(\mathbb{R}) \to M_2(\mathbb{R})$ by $S(X) = 2X + X^T$, where $X^T$ denotes the transpose of the matrix $X$. Then the trace of $S$ equals ________.
 
 ### 41
-answer: NA
-type: SA
+answer: 1 to 1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=1 to 1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=1 to 1.
 
 Consider $\mathbb{R}^3$ with the usual inner product. If $d$ is the distance from $(1,1,1)$ to the subspace $\operatorname{span}\{(1,1,0), (0,1,1)\}$ of $\mathbb{R}^3$, then $3d^2 =$ ________.
 
 ### 42
-answer: NA
-type: SA
+answer: 2 to 2
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=2 to 2. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=2 to 2.
 
 Consider the matrix $A = I_9 - 2u^Tu$ with $u = \dfrac{1}{3}[1,1,1,1,1,1,1,1,1]$, where $I_9$ is the $9 \times 9$ identity matrix and $u^T$ is the transpose of $u$. If $\lambda$ and $\mu$ are two distinct eigenvalues of $A$, then $|\lambda - \mu| =$ ________.
 
 ### 43
-answer: NA
-type: SA
+answer: 6 to 6
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=6 to 6. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=6 to 6.
 
 Let $f(z) = z^3e^{z^2}$ for $z \in \mathbb{C}$ and let $\Gamma$ be the circle $z = e^{i\theta}$, where $\theta$ varies from 0 to $4\pi$. Then
 
 $$\frac{1}{2\pi i}\oint_{\Gamma} \frac{f'(z)}{f(z)}\,dz =$$ ________.
 
 ### 44
-answer: NA
-type: SA
+answer: 18 to 18
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=18 to 18. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=18 to 18.
 
 Let $S$ be the surface of the solid
 
@@ -750,10 +855,12 @@ $$\vec{F}(x,y,z) = x\hat{i} + y\hat{j} + z\hat{k}, \quad (x,y,z) \in V.$$
 Then the surface integral $\displaystyle\iint_S \vec{F}\cdot\hat{n}\,dS$ equals ________.
 
 ### 45
-answer: NA
-type: SA
+answer: 2 to 2
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=2 to 2. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=2 to 2.
 
 Let $A$ be a $3 \times 3$ matrix with real entries. If three solutions of the linear system of differential equations $\dot{x}(t) = Ax(t)$ are given by
 
@@ -762,10 +869,12 @@ $$\begin{pmatrix} e^{t} - e^{2t} \\ -e^{t} + e^{2t} \\ e^{t} + e^{2t} \end{pmatr
 then the sum of the diagonal entries of $A$ is equal to ________.
 
 ### 46
-answer: NA
-type: SA
+answer: 4 to 4
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=4 to 4. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=4 to 4.
 
 If $y_1(x) = e^{-x^2}$ is a solution of the differential equation
 
@@ -774,10 +883,12 @@ $$xy'' + \alpha y' + \beta x^3 y = 0$$
 for some real numbers $\alpha$ and $\beta$, then $\alpha\beta =$ ________.
 
 ### 47
-answer: NA
-type: SA
+answer: 3 to 3
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=3 to 3. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=3 to 3.
 
 Let $L^2([0,1])$ be the Hilbert space of all real valued square integrable functions on $[0,1]$ with the usual inner product. Let $\phi$ be the linear functional on $L^2([0,1])$ defined by
 
@@ -786,10 +897,12 @@ $$\phi(f) = \int_{1/4}^{3/4} 3\sqrt{2}\,f\,d\mu,$$
 where $\mu$ denotes the Lebesgue measure on $[0,1]$. Then $\|\phi\| =$ ________.
 
 ### 48
-answer: NA
-type: SA
+answer: 64 to 64
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=64 to 64. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=64 to 64.
 
 Let $U$ be an orthonormal set in a Hilbert space $H$ and let $x \in H$ be such that $\|x\| = 2$. Consider the set
 
@@ -798,10 +911,12 @@ $$E = \left\{ u \in U : |\langle x, u\rangle| \ge \frac{1}{4} \right\}.$$
 Then the maximum possible number of elements in $E$ is ________.
 
 ### 49
-answer: NA
-type: SA
+answer: 3 to 3
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=3 to 3. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=3 to 3.
 
 If $p(x) = 2 - (x+1) + x(x+1) - \beta x(x+1)(x-\alpha)$ interpolates the points $(x,y)$ in the table
 
@@ -810,50 +925,62 @@ $$\begin{array}{c|cccc} x & -1 & 0 & 1 & 2 \\ \hline y & 2 & 1 & 2 & -7 \end{arr
 then $\alpha + \beta =$ ________.
 
 ### 50
-answer: NA
-type: SA
+answer: 2 to 2
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=2 to 2. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=2 to 2.
 
 If $\sin(\pi x) = a_0 + \sum_{n=1}^{\infty} a_n \cos(n\pi x)$ for $0 < x < 1$, then $(a_0+a_1)\pi =$ ________.
 
 ### 51
-answer: NA
-type: SA
+answer: 1 to 1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=1 to 1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=1 to 1.
 
 For $n = 1, 2, \dots$, let $f_n(x) = \dfrac{2nx^{n-1}}{1+x}$, $x \in [0,1]$. Then $\displaystyle\lim_{n \to \infty}\int_0^1 f_n(x)\,dx =$ ________.
 
 ### 52
-answer: NA
-type: SA
+answer: 0.1 to 0.1
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=0.1 to 0.1. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=0.1 to 0.1.
 
 Let $X_1, X_2, X_3, X_4$ be independent exponential random variables with mean $1, 1/2, 1/3, 1/4$, respectively. Then $Y = \min(X_1,X_2,X_3,X_4)$ has exponential distribution with mean equal to ________.
 
 ### 53
-answer: NA
-type: SA
+answer: 0.272 to 0.274
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=0.272 to 0.274. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=0.272 to 0.274.
 
 Let $X$ be the number of heads in 4 tosses of a fair coin by Person 1 and let $Y$ be the number of heads in 4 tosses of a fair coin by Person 2. Assume that all the tosses are independent. Then the value of $\mathbb{P}(X = Y)$ correct up to three decimal places is ________.
 
 ### 54
-answer: NA
-type: SA
+answer: 0.332 to 0.334
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=0.332 to 0.334. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=0.332 to 0.334.
 
 Let $X_1$ and $X_2$ be independent geometric random variables with the same probability mass function given by $\mathbb{P}(X = k) = p(1-p)^{k-1}$, $k = 1, 2, \dots$. Then the value of $\mathbb{P}(X_1 = 2 \mid X_1 + X_2 = 4)$ correct up to three decimal places is ________.
 
 ### 55
-answer: NA
-type: SA
+answer: 57 to 57
+type: NAT
 topics: gate/2018/mathematics
-note: Official key type=NAT; section=MA; marks=2; key=57 to 57. Numeric answer left as NA - enter the value on Review and switch the type back to NAT before publishing.
+marks: 2
+negative: 0
+note: Official key type=NAT; section=MA; marks=2; key=57 to 57.
 
 A certain commodity is produced by the manufacturing plants $P_1$ and $P_2$ whose capacities are 6 and 5 units, respectively. The commodity is shipped to markets $M_1, M_2, M_3$ and $M_4$ whose requirements are 1, 2, 3 and 5 units, respectively. The transportation cost per unit from plant $P_i$ to market $M_j$ is as follows:
 

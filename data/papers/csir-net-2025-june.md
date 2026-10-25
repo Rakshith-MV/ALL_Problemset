@@ -44,7 +44,7 @@ notation: 'Standard notation: $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb
 answer: c
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2, negative 0.5.
 
 Consider the following statements:
@@ -169,7 +169,7 @@ Rahul and his father started jogging on a circular track of radius 'r' (r >2). R
 answer: d
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=A; marks=2, negative 0.5.
 
 Kavita starts from her house and walks 200 m northward, then turns 45° right and walks 70 m. After that, she turns 90° right and walks 70 m. Which of the following is the closest value of the shortest distance between Kavita's current location and her house?
@@ -184,7 +184,7 @@ Kavita starts from her house and walks 200 m northward, then turns 45° right an
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2, negative 0.5.
 
 The initial monthly salaries of employees John, Riya, and Sunil were in the proportion 4:3:5. After an increase of Rs 10000 monthly to all, the new proportion becomes 6:5:7. What was the initial salary of Sunil?
@@ -229,7 +229,7 @@ What will be the digit at the unit's place of $1^3 + 2^3 + 3^3 + 4^3 + 5^3 + 6^3
 answer: c
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2, negative 0.5.
 
 Suresh asked Ramesh to identify the person in a photo that the latter is holding. Ramesh responds, "I have no brothers or sisters. However, that man's father is my father's son." Who is the person in the photo?
@@ -276,7 +276,7 @@ A number is mistakenly divided by 2 instead of being multiplied by 2. What is th
 answer: d
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=4 (option d); section=A; marks=2, negative 0.5.
 
 The following diagram represents the relationship between four categories.
@@ -310,7 +310,7 @@ In a code, the word DELTOID is written as 3152893. Then LOTION could be written 
 answer: a
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=A; marks=2, negative 0.5.
 
 Sum of the digits of a two-digit number 'ab' is subtracted from the number and the result is divided by 9. Then the result of this will be
@@ -359,7 +359,7 @@ A stock market trader has lost two thirds of her investment on a day. Next day s
 answer: b
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2, negative 0.5.
 
 Three friends, Mr. Rahman, Mr. George and Mr. Vedant, met after a long time. They were wearing red, green and violet colour shirts. Mr. Rahman and the person wearing violet shirt noticed that none of the three is wearing a colour that starts with same letter as his name. Which one of the following is the correct match of the persons with the colour of their shirts?
@@ -434,7 +434,7 @@ be subsets of $(0,1)$. Which of the following statements is true?
 answer: c
 type: MCQ
 topics: foundations/set-theory
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Let $A, B$ be non-empty subsets of $\mathbb{N}$ with cardinality $|A| \ge 2$. Let
@@ -455,7 +455,7 @@ Which of the following statements is true?
 answer: b
 type: MCQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $f : \mathbb{R} \setminus \mathbb{Q} \to \mathbb{R} \setminus \mathbb{Q}$ be the function defined as
@@ -548,7 +548,7 @@ Let $\mathbb{F}_5$ denote the field with 5 elements. How many $2 \times 2$ matri
 answer: a
 type: MCQ
 topics: linear-algebra/linear-maps
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $X$ be the $\mathbb{R}$-vector space of all twice differentiable real valued functions on $[0,1]$. Consider the linear map $\phi : X \to \mathbb{R}^3$ defined by $\phi(f) = (f(1), f'(1), f''(1))$. Which of the following statements is true?
@@ -578,7 +578,7 @@ Consider the real matrix $A = \begin{pmatrix} 29 & 0 & 55 & 17 \\ 1 & 28 & 46 & 
 answer: b
 type: MCQ
 topics: linear-algebra/inner-products
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $C[0, \pi]$ be the real vector space of real-valued continuous functions on the closed interval $[0, \pi]$. For positive integers $n$, define $f_n \in C[0, \pi]$ by
@@ -626,7 +626,7 @@ where $f'$ denotes the derivative of $f$. Which of the following statements is *
 answer: d
 type: MCQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $f : \mathbb{C} \to \mathbb{C}$ be a polynomial map. For $R > 0$, let $\gamma_R : [0,1] \to \mathbb{C}$ be the map $t \mapsto R e^{2\pi i t}$. Suppose that there exists $c \in \mathbb{R}$ such that
@@ -692,7 +692,7 @@ Let $f$ be an entire function such that $f(\mathbb{C}) \subset \{ x + iy \mid y 
 answer: b
 type: MCQ
 topics: number-theory/elementary
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Which of the following statements is true?
@@ -707,7 +707,7 @@ Which of the following statements is true?
 answer: c
 type: MCQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Let $A$ be a subring of the field of rationals $\mathbb{Q}$ such that for any nonzero rational $r \in \mathbb{Q}$, $r \in A$ or $1/r \in A$. Which of the following statements is **FALSE**?
@@ -722,7 +722,7 @@ Let $A$ be a subring of the field of rationals $\mathbb{Q}$ such that for any no
 answer: c
 type: MCQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Which of the following statements is true?
@@ -752,7 +752,7 @@ Let $S = \{1, 2, 3, 4, 5\}$ be equipped with the topology $\tau = \{\emptyset, \
 answer: d
 type: MCQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 If $\varphi(x) = x$ is a solution of the ordinary differential equation (ODE)
@@ -773,7 +773,7 @@ then the general solution of the ODE is given by
 answer: b
 type: MCQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $(\lambda_n)_{n \in \mathbb{N}}$ be the sequence of eigenvalues of the Sturm-Liouville problem
@@ -798,7 +798,7 @@ Then $\sum_{n=1}^{\infty} \frac{1}{\lambda_n}$ is equal to
 answer: a
 type: MCQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $u = u(x,y)$ be the solution to the Cauchy problem
@@ -852,7 +852,7 @@ Then the value of $u(1,1)$ is
 answer: b
 type: MCQ
 topics: numerical-analysis/interpolation
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 If the function $s : [0,4] \to \mathbb{R}$ defined by
@@ -970,7 +970,7 @@ an odd number will show up is
 answer: b
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $Z_1, Z_2, \ldots$ be a sequence of independent and identically distributed random variables
@@ -988,7 +988,7 @@ statements is true?
 answer: c
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 A mobile manufacturing company uses two brands of batteries for its mobiles. The life
@@ -1042,7 +1042,7 @@ the maximum likelihood estimate of $\theta$ is
 answer: b
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $X$ be a random sample of size $1$ from the probability density function
@@ -1065,7 +1065,7 @@ true?
 answer: b
 type: MCQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Let $X_1, X_2, \ldots, X_n$ be a random sample from a continuous distribution with the common
@@ -1089,7 +1089,7 @@ will reject $H_0$ if
 answer: a
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=B; marks=3.
 
 Suppose the distribution of $X$ given $\theta$ is normal with mean $\theta$ and variance $15$. Further, let
@@ -1125,7 +1125,7 @@ the possible values of $R^2$ and Adjusted $R^2$ are respectively
 answer: d
 type: MCQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Suppose $\begin{pmatrix} X_1 \\ X_2 \\ X_3 \end{pmatrix} \sim N_3\left(\begin{pmatrix} 0 \\ 0 \\ 0 \end{pmatrix}, \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{pmatrix}\right)$ and $\begin{pmatrix} X \\ Y \\ Z \end{pmatrix} = \begin{pmatrix} 3 & 0 & 0 \\ 2 & 2 & 0 \\ 4 & 0 & 4 \end{pmatrix}\begin{pmatrix} X_1 \\ X_2 \\ X_3 \end{pmatrix}$. Then
@@ -1141,7 +1141,7 @@ the partial correlation coefficient $\rho_{YZ.X}$ is
 answer: b
 type: MCQ
 topics: statistics/sampling
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Suppose we want to estimate the population mean $\bar{Y}$ of a variable for a finite population
@@ -1209,7 +1209,7 @@ Then the optimal value of the objective function is
 answer: a, b
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Consider the sequences $(s_n)_{n \ge 1}$ and $(t_n)_{n \ge 1}$ defined by
@@ -1249,7 +1249,7 @@ $$
 answer: a
 type: MSQ
 topics: real-analysis/function-sequences
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Let $(f_n)_{n \ge 1}$ be a sequence of real-valued functions on $\mathbb{R}$. Which of the following statements are true?
@@ -1264,7 +1264,7 @@ Let $(f_n)_{n \ge 1}$ be a sequence of real-valued functions on $\mathbb{R}$. Wh
 answer: a, b, d
 type: MSQ
 topics: real-analysis/differentiation
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $f$ be a bounded, twice continuously differentiable real-valued function on $(0, \infty)$ such that $f''(x) \ge 0$ for all $x \in (0, \infty)$. Which of the following statements are true?
@@ -1279,7 +1279,7 @@ Let $f$ be a bounded, twice continuously differentiable real-valued function on 
 answer: b
 type: MSQ
 topics: real-analysis/function-sequences
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 For each $n \ge 1$, let $f_n : \mathbb{R} \to \mathbb{R}$ be a function defined by
@@ -1300,7 +1300,7 @@ Which of the following statements are true?
 answer: c, d
 type: MSQ
 topics: real-analysis/integration
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $f$ and $g$ be real-valued Riemann integrable functions on $[a, b]$ such that $g([a, b]) \subseteq [a, b]$. Which of the following statements are necessarily true?
@@ -1315,7 +1315,7 @@ Let $f$ and $g$ be real-valued Riemann integrable functions on $[a, b]$ such tha
 answer: a, c
 type: MSQ
 topics: measure-theory/lebesgue
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $\mu$ denote the Lebesgue measure on $\mathbb{R}$. Suppose that $f$ is a non-negative Lebesgue measurable function on $\mathbb{R}$. Let $0 = a_0 < a_1 < a_2 < \cdots$ be an unbounded sequence such that
@@ -1342,7 +1342,7 @@ for each $k \ge 0$. Which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $f : \mathbb{R}^2 \to \mathbb{R}$ be a twice continuously differentiable non-zero function such that
@@ -1363,7 +1363,7 @@ for all $t > 0$ and $(x_1, x_2) \in \mathbb{R}^2$. Which of the following statem
 answer: a, c
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $M_2(\mathbb{R})$ denote the space of real $2 \times 2$ matrices. Let $S$ be the vector subspace of $M_2(\mathbb{R})$ comprising of all symmetric matrices. Let $F : M_2(\mathbb{R}) \to S$ be the map defined by $F(X) = XX^T$. Let $DF_A : M_2(\mathbb{R}) \to S$ be the derivative of $F$ at $A \in M_2(\mathbb{R})$. Which of the following statements are true?
@@ -1378,7 +1378,7 @@ Let $M_2(\mathbb{R})$ denote the space of real $2 \times 2$ matrices. Let $S$ be
 answer: b, c
 type: MSQ
 topics: functional-analysis/operators
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $C[0, 1]$ be the $\mathbb{R}$-vector space of real valued continuous functions equipped with the norm
@@ -1420,7 +1420,7 @@ Let $V$ be the $\mathbb{R}$-vector space of all polynomials with real coefficien
 answer: a, b, c, d
 type: MSQ
 topics: linear-algebra/vector-spaces, linear-algebra/linear-maps
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Consider the field $\mathbb{F}_3$ consisting of $3$ elements. Let $V$ be an $\mathbb{F}_3$-vector space of dimension $3$ and $W$ an $\mathbb{F}_3$-vector space of dimension $2$. Which of the following statements are true?
@@ -1435,7 +1435,7 @@ Consider the field $\mathbb{F}_3$ consisting of $3$ elements. Let $V$ be an $\ma
 answer: a, b
 type: MSQ
 topics: linear-algebra/eigenvalues
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $A, B$ be distinct $2 \times 2$ real matrices. Which of the following statements are true?
@@ -1450,7 +1450,7 @@ Let $A, B$ be distinct $2 \times 2$ real matrices. Which of the following statem
 answer: a, b, d
 type: MSQ
 topics: linear-algebra/eigenvalues
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $S, T : \mathbb{C}^2 \to \mathbb{C}^2$ be $\mathbb{C}$-linear transformations and $I$ denote the identity transformation on $\mathbb{C}^2$. Which of the following statements are necessarily true?
@@ -1465,7 +1465,7 @@ Let $S, T : \mathbb{C}^2 \to \mathbb{C}^2$ be $\mathbb{C}$-linear transformation
 answer: a, c
 type: MSQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $T : \mathbb{C}^7 \to \mathbb{C}^7$ be a $\mathbb{C}$-linear operator with eigenvalues $2, 3$ and $5$. Consider the subspace
@@ -1486,7 +1486,7 @@ of $\mathbb{C}^7$. Suppose that $(T - 2I)^2 (T - 3I)^2 (T - 5I)^2 = 0$. Which of
 answer: a, c
 type: MSQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Which of the following matrices are similar over $\mathbb{R}$ to the matrix
@@ -1505,7 +1505,7 @@ $$
 answer: a, b, c, d
 type: MSQ
 topics: linear-algebra/inner-products
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Let $V$ be a finite dimensional complex inner product space. For a linear map $T : V \to V$, let $T^*$ denote its adjoint. Which of the following statements are true?
@@ -1520,7 +1520,7 @@ Let $V$ be a finite dimensional complex inner product space. For a linear map $T
 answer: b, d
 type: MSQ
 topics: linear-algebra/inner-products
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Let $B(v, w)$ be a nondegenerate symmetric bilinear form on $\mathbb{R}^2$ and let $q(v) = B(v, v)$ be the corresponding quadratic form. Suppose there exist vectors $v, w \in \mathbb{R}^2$ such that $B(v, v) = 0$ and $B(v, w) \ne 0$. Which of the following statements are necessarily true?
@@ -1535,7 +1535,7 @@ Let $B(v, w)$ be a nondegenerate symmetric bilinear form on $\mathbb{R}^2$ and l
 answer: a, c, d
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $f$ be an entire function which is not a polynomial. Let
@@ -1556,7 +1556,7 @@ Which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: complex-analysis/singularities
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $f$ be an entire function. Which of the following statements are true?
@@ -1571,7 +1571,7 @@ Let $f$ be an entire function. Which of the following statements are true?
 answer: d
 type: MSQ
 topics: complex-analysis/residues
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=C; marks=4.75.
 
 Let $\gamma : [0, 1] \to \mathbb{C}$ be the function $t \mapsto e^{2\pi i t}$ and
@@ -1592,7 +1592,7 @@ Which of the following statements are true?
 answer: b, c, d
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Let $\mathbb{D}^{\times} = \{z \in \mathbb{C} : 0 < |z| < 1\}$ be the punctured unit disk and $f$ be a bijective holomorphic map of $\mathbb{D}^{\times}$ onto itself. Which of the following statements are true?
@@ -1607,7 +1607,7 @@ Let $\mathbb{D}^{\times} = \{z \in \mathbb{C} : 0 < |z| < 1\}$ be the punctured 
 answer: a, b
 type: MSQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $G$ be a group, $H$ a subgroup of $G$, and $T = \{gH \mid g \in G\}$, the set of all left cosets of $H$ in $G$. Let $S_T$ be the set of all permutations of $T$ and $\pi : G \to S_T$ be the map defined by $\pi(g)(g_1 H) = g g_1 H$. For a prime number $p$, let $\mathbb{F}_p$ denote the field with $p$ elements. In which of the following cases is $\ker \pi$ trivial?
@@ -1622,7 +1622,7 @@ Let $G$ be a group, $H$ a subgroup of $G$, and $T = \{gH \mid g \in G\}$, the se
 answer: d
 type: MSQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=C; marks=4.75.
 
 For a group $G$, let $\mathrm{Aut}(G)$ denote the group (under composition) of all bijective group homomorphisms from $G$ onto itself. Which of the following statements are true?
@@ -1637,7 +1637,7 @@ For a group $G$, let $\mathrm{Aut}(G)$ denote the group (under composition) of a
 answer: a, b
 type: MSQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $G_1$ and $G_2$ be subgroups of a group $G$. Which of the following statements are true?
@@ -1652,7 +1652,7 @@ Let $G_1$ and $G_2$ be subgroups of a group $G$. Which of the following statemen
 answer: a, b, c
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $f : \mathbb{Q}[X] \to \mathbb{Q}[X]$ be a ring homomorphism with $f(1) = 1$. For $n \ge 1$, let $f^n = f \circ \cdots \circ f$ ($n$ times). Which of the following statements are true?
@@ -1667,7 +1667,7 @@ Let $f : \mathbb{Q}[X] \to \mathbb{Q}[X]$ be a ring homomorphism with $f(1) = 1$
 answer: b
 type: MSQ
 topics: algebra/polynomials
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Let $f(X) = X^5 + X + 1 \in \mathbb{Q}[X]$ and $g(X) = X^5 - X + 1 \in \mathbb{Q}[X]$. Which of the following statements are true?
@@ -1682,7 +1682,7 @@ Let $f(X) = X^5 + X + 1 \in \mathbb{Q}[X]$ and $g(X) = X^5 - X + 1 \in \mathbb{Q
 answer: b, c, d
 type: MSQ
 topics: algebra/galois-theory
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Let $p > 2$ be a prime number. Let $\mathbb{F}_p$ denote the field with $p$ elements and $\overline{\mathbb{F}}_p$ an algebraic closure of $\mathbb{F}_p$. Which of the following statements are true?
@@ -1727,7 +1727,7 @@ Consider $\mathbb{R}$ with the usual topology and $S = \{a + b\sqrt{2} \mid a, b
 answer: b, c
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $D = \{(x,y) \in \mathbb{R}^2 : -1 \le x \le 1,\ -1 \le y \le 1\}$, and $f : D \to \mathbb{R}$ be the function defined by
@@ -1754,7 +1754,7 @@ Then which of the following statements are true?
 answer: a, b, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Consider the ordinary differential equation (ODE)
@@ -1781,7 +1781,7 @@ Then which of the following statements are true?
 answer: a, c, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 For a continuous function $q$ defined on $\mathbb{R}$, consider the ordinary differential equation (ODE)
@@ -1802,7 +1802,7 @@ Then which of the following statements are FALSE?
 answer: a
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Consider the Cauchy problem (CP)
@@ -1827,7 +1827,7 @@ Then which of the following statements are true?
 answer: a, d
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Suppose $u = u(x,y)$ is the solution of the boundary value problem
@@ -1875,7 +1875,7 @@ Then which of the following statements are true?
 answer: a
 type: MSQ
 topics: numerical-analysis/numerical-integration
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 If $\alpha, \beta \in \mathbb{R}$ are such that the equation
@@ -1896,7 +1896,7 @@ holds for all polynomials $f(x)$ of degree less than or equal to $2$, then which
 answer: a, b, c
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 For $\alpha \ge 0$, consider the functional
@@ -1923,7 +1923,7 @@ Then which of the following statements are true?
 answer: a, b, c, d
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 For $a, b, c \in \mathbb{R}$, consider the variational problem:
@@ -1950,7 +1950,7 @@ Then which of the following statements are true?
 answer: a, b, c
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $u(x)$ be the solution to the Volterra integral equation
@@ -1971,7 +1971,7 @@ Then which of the following statements are true?
 answer: a, b, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $f$ and $K$ be such that the solution of the initial value problem
@@ -2015,7 +2015,7 @@ Then which of the following statements are true?
 answer: b, c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Let $X$ and $Y$ be independent Poisson random variables with means $4$ and $2$, respectively. Then, which of the following statements are true?
@@ -2030,7 +2030,7 @@ Let $X$ and $Y$ be independent Poisson random variables with means $4$ and $2$, 
 answer: a, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X$ be a random variable with the cumulative distribution function
@@ -2051,7 +2051,7 @@ Then, which of the following statements are true?
 answer: a, b, c, d
 type: MSQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Consider a Markov chain $\{X_n : n \ge 1\}$ on state space $\{1, 2, 3, 4, 5\}$ with the transition probability matrix
@@ -2072,7 +2072,7 @@ Then, which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X_1, X_2, \ldots$ be a sequence of independent and identically distributed random variables with $E(X_1) = 0$, $E(X_1^2) = 1$, $E(X_1^3) = 0$, $E(X_1^4) = 3$. Let $S_n = \sum_{i=1}^{n} X_i$, $T_n = \sum_{i=1}^{n} X_i^2$, $U_n = \sum_{i=1}^{n} X_i^3$ and $V_n = \sum_{i=1}^{n} X_i^4$. Then, which of the following statements are true?
@@ -2087,7 +2087,7 @@ Let $X_1, X_2, \ldots$ be a sequence of independent and identically distributed 
 answer: a, b
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $X$ and $Y$ be independent and identically distributed $N(0,1)$ random variables. Let $S = X^2 + Y^2$ and $T = e^{-(X^2+Y^2)/2}$. Then, which of the following statements are true?
@@ -2102,7 +2102,7 @@ Let $X$ and $Y$ be independent and identically distributed $N(0,1)$ random varia
 answer: a, b, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $(X_1, Y_1), (X_2, Y_2), \ldots, (X_{10}, Y_{10})$ be a random sample from a bivariate normal distribution $\text{BVN}(\mu_1, \mu_2, \sigma_1^2, \sigma_2^2, \rho)$ with $\mu_1 = 5$, $\mu_2 = 6$, $\sigma_1^2 = 4$, $\sigma_2^2 = 9$ and $\rho = \frac{1}{2}$. Then, which of the following statements are true?
@@ -2117,7 +2117,7 @@ Let $(X_1, Y_1), (X_2, Y_2), \ldots, (X_{10}, Y_{10})$ be a random sample from a
 answer: c, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $X_1, X_2, \ldots, X_n$ be independent and identically distributed random variables with the probability density function
@@ -2138,7 +2138,7 @@ where $\theta \in \mathbb{R}$ is the unknown parameter. Further, let $Y = \min(X
 answer: a, c, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $X_1, X_2, \ldots, X_n$ $(n \ge 3)$ be a random sample from the uniform distribution on the interval $(\theta_1 - \theta_2, \theta_1 + \theta_2)$, where $\theta_1 \in \mathbb{R}$ and $\theta_2 > 0$ are unknown parameters. Let $X_{(j)}$ be the $j^{\text{th}}$ order statistic, $j = 1, 2, \ldots, n$, and let $\bar{X} = \frac{1}{n}\sum_{i=1}^{n} X_i$. Here, $(X_{(1)}, X_{(n)})$ is a complete and sufficient statistic for $(\theta_1, \theta_2)$. Then, which of the following statements are true?
@@ -2153,7 +2153,7 @@ Let $X_1, X_2, \ldots, X_n$ $(n \ge 3)$ be a random sample from the uniform dist
 answer: a, c
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X_1, X_2, \ldots, X_n$ $(n \ge 2)$ be a random sample from a continuous distribution with the probability density function
@@ -2174,7 +2174,7 @@ where $\theta (> 0)$ is an unknown parameter. Let $U_n = \frac{1}{n}\sum_{i=1}^{
 answer: a, b, c
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $X$ be a random sample of size one from the probability density function
@@ -2195,7 +2195,7 @@ where $\theta (> 0)$ is the unknown parameter. Suppose we want to test the null 
 answer: d
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=C; marks=4.75.
 
 Let $(X_1, X_2, \ldots, X_7)$ and $(Y_1, Y_2, \ldots, Y_9)$ be two independent random samples from the continuous distribution functions $F(x - \mu)$ and $F(x - \theta)$, respectively, where $F$, $\mu$ and $\theta$ are all unknown. Further, let $\mu$ be the unique median of $F(x - \mu)$ and $\theta$ be the unique median of $F(x - \theta)$. Let $R_i$ be the rank of $Y_i$ in the combined sample, $i = 1, 2, \ldots, 9$. For testing $H_0 : \mu = \theta$ against $H_1 : \mu > \theta$, the test statistic $T = \sum_{i=1}^{9} R_i$ is proposed. Then, which of the following statements are true?
@@ -2210,7 +2210,7 @@ Let $(X_1, X_2, \ldots, X_7)$ and $(Y_1, Y_2, \ldots, Y_9)$ be two independent r
 answer: a, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $X_1, X_2, \ldots, X_n$ be a random sample from $N(\theta, 1)$, $\theta \in \mathbb{R}$. If $\hat{\theta}$ is the Bayes estimator of $\theta$ with respect to some prior $\pi(\theta)$ and loss function $L(\theta, d)$. Then, which of the following statements are true?
@@ -2225,7 +2225,7 @@ Let $X_1, X_2, \ldots, X_n$ be a random sample from $N(\theta, 1)$, $\theta \in 
 answer: a, d
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Consider a paired data $(x_i, y_i);\ i = 1, 2, 3, 4, 5$, where $(x_1, x_2, x_3, x_4, x_5) = (-2, -1, 0, 1, 2)$ and $y_i = x_i^2$ for all $i = 1, 2, 3, 4, 5$. On this data, a simple linear regression model with an intercept term and a simple linear regression model without an intercept term are fitted using the method of least squares. Which of the following statements are true?
@@ -2240,7 +2240,7 @@ Consider a paired data $(x_i, y_i);\ i = 1, 2, 3, 4, 5$, where $(x_1, x_2, x_3, 
 answer: a, c
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 An analyst fits a multiple linear regression model $Y_i = \beta_0 + \beta_1X_{1i} + \cdots + \beta_4X_{4i} + \epsilon_i$, $i = 1, 2, \ldots, n$, using the method of least squares. However, his coordinator insists that the intercept and two regressors $Z_1 = X_1 + X_3$ and $Z_2 = X_2 - X_4$ are enough to represent the model. Suppose the coordinator's claim can be tested in the form of a general linear hypothesis, viz., $H_0 : L^T\beta = 0$ against $H_A : H_0$ is not true, where $\beta^T = (\beta_0, \beta_1, \ldots, \beta_4)$. Suppose we have $n$ observations on the response $Y$ and each regressor. Further, assume that the errors with or without restrictions are independent $N(0, \sigma^2)$ variables. Then, which of the following statements are true?
@@ -2255,7 +2255,7 @@ An analyst fits a multiple linear regression model $Y_i = \beta_0 + \beta_1X_{1i
 answer: a
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Let the random vector $\begin{pmatrix} X_1 \\ X_2 \\ X_3 \end{pmatrix}$ have the positive definite dispersion matrix $\begin{pmatrix} 1 & \rho & \rho \\ \rho & 1 & \rho \\ \rho & \rho & 1 \end{pmatrix}$. Then, which of the following statements are true?
@@ -2291,7 +2291,7 @@ then which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 A system has two components $C_1$ and $C_2$ put in parallel. The components $C_1$ and $C_2$ have independent lifetimes $X_1$ and $X_2$, respectively. The probability distribution of $X_j$ is exponential with mean $\frac{1}{j}$, $j = 1, 2$. Suppose that $R(t)$ and $h(t)$ are the reliability and the hazard rate functions of the system, respectively. Then, which of the following statements are true?

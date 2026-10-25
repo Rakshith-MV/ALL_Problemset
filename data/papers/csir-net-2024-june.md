@@ -88,7 +88,7 @@ The length of bristlemouth fish is uniformly distributed between 2 and 4 inches.
 answer: d
 type: MCQ
 topics: general-aptitude/data-interpretation
-difficulty: 2
+difficulty: 1
 note: Official key=4 (option d); section=A; marks=2.
 
 The graph shows the growth curves for three independent populations (A, B, and C). The growth model for each of these populations is
@@ -138,7 +138,7 @@ An athlete running on a track falls short of the finish line by 10 m when she ru
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 What would be the minimum number of notes for Rs 4849 if notes are available only in denominations of Rs 2, 5, 20, 50, 500?
@@ -168,7 +168,7 @@ A cylindrical container has a tiny hole at the bottom. The container is initiall
 answer: b
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 In a district, every second teacher who teaches chemistry also teaches physics and every third teacher who teaches physics also teaches chemistry. The ratio of teachers who only teach chemistry to those who only teach physics is
@@ -214,7 +214,7 @@ On a one-way road, to demarcate 4 lanes, line segments of 3.5 m length are paint
 answer: b
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=A; marks=2.
 
 Choose the best alternative:
@@ -230,7 +230,7 @@ CURRY is to SPICE as ________ is to COLOUR.
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=A; marks=2.
 
 Out of a class of 100 students who can speak at least one of English or Hindi, 41 students can speak English. 21 students can speak both English and Hindi. How many students can speak Hindi?
@@ -258,7 +258,7 @@ By selling two items at the same price, a person gains 20% on one item and loses
 answer: c
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=A; marks=2.
 
 A group of 540 persons is to be seated row wise such that the number of persons in each row is 4 less than in the previous row. Which of the following number of rows is not possible?
@@ -272,7 +272,7 @@ A group of 540 persons is to be seated row wise such that the number of persons 
 answer: d
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=A; marks=2.
 
 In a class of 30 students, those with roll numbers 1 to 20 secure an average of 72% marks, while those with roll numbers 11 to 30 secure an average of 75% marks. If the average marks of the entire class are 70%, what is the average marks of roll numbers 11 to 20 (in percent)?
@@ -300,7 +300,7 @@ The son was born when his mother was 28 years old. The father is older to the mo
 answer: b
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 In a class, among the boys **B** is taller than 10 boys, but shorter than 13 others. Among girls, **G** is taller than 6 girls, but shorter than 8 others. Two boys and three girls are shorter than **B**, but taller than **G**. If no two persons have the same height, then in the entire class, **B** is
@@ -358,7 +358,7 @@ Consider the set $A = \{ x \in \mathbb{Q} : 0 < (\sqrt{2} - 1)x < \sqrt{2} + 1 \
 answer: c
 type: MCQ
 topics: foundations/set-theory
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Let $S = \left\{ x \in \mathbb{R} : x > 1 \text{ and } \frac{1 - x^4}{1 - x^3} > 22 \right\}$. Which of the following is true about $S$?
@@ -372,7 +372,7 @@ Let $S = \left\{ x \in \mathbb{R} : x > 1 \text{ and } \frac{1 - x^4}{1 - x^3} >
 answer: d
 type: MCQ
 topics: foundations/set-theory
-difficulty: 2
+difficulty: 1
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $C$ be the collection of all sets $S$ such that the power set of $S$ is countably infinite. Which of the following statements is true?
@@ -432,7 +432,7 @@ where $\sqrt{\cdot}$ denotes the non-negative square root. Wherever $\lim_{n \to
 answer: c
 type: MCQ
 topics: linear-algebra/linear-maps
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=B; marks=3.
 
 Let $A : \mathbb{R}^m \to \mathbb{R}^n$ be a non-zero linear transformation. Which of the following statements is true?
@@ -516,7 +516,7 @@ For a quadratic form $f(x, y, z) \in \mathbb{R}[x, y, z]$, we say that $(a, b, c
 answer: d
 type: MCQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $f$ be an entire function. Which of the following statements is FALSE?
@@ -530,7 +530,7 @@ Let $f$ be an entire function. Which of the following statements is FALSE?
 answer: c
 type: MCQ
 topics: complex-analysis/residues
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Consider the contour $\gamma$ given by
@@ -562,7 +562,7 @@ Let $a, b$ be two real numbers such that $a < 0 < b$. For a positive real number
 answer: b
 type: MCQ
 topics: complex-analysis/conformal
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=B; marks=3.
 
 For a complex number $a$ such that $0 < |a| < 1$, which of the following statements is true?
@@ -590,7 +590,7 @@ How many arrangements of the digits of the number 1234567 are there, such that e
 answer: a
 type: MCQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=B; marks=3.
 
 The number of group homomorphisms from $\mathbb{Z}/150\mathbb{Z}$ to $\mathbb{Z}/90\mathbb{Z}$ is
@@ -642,7 +642,7 @@ Let $S$ be a dense subset of $\mathbb{R}$ and $f : \mathbb{R} \to \mathbb{R}$ a 
 answer: d
 type: MCQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Consider the initial value problem (IVP)
@@ -666,7 +666,7 @@ Then
 answer: a
 type: MCQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $\varphi$ denote the solution to the boundary value problem (BVP)
@@ -684,7 +684,7 @@ Then the value of $\varphi(e)$ is
 answer: a
 type: MCQ
 topics: ode/pde, measure-theory/lebesgue
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $u = u(x,t)$ be the solution of the following initial value problem
@@ -708,7 +708,7 @@ Then
 answer: a
 type: MCQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 If $u = u(x,t)$ is the solution of the initial value problem
@@ -762,7 +762,7 @@ subject to $u \in C^1(\overline{B(0,1)})$ is
 answer: a
 type: MCQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $u$ be the solution of the Volterra integral equation
@@ -780,7 +780,7 @@ Then the value of $u(1)$ is
 answer: a
 type: MCQ
 topics: mechanics/lagrangian-hamiltonian
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Consider a solid circular cylinder of radius 2 meters and height 3 meters of uniform density. If the density of the cylinder is $\rho$ kg/meter$^3$, then the moment of inertia (in kg meter$^2$) of the cylinder about a diameter of base is
@@ -826,7 +826,7 @@ Then the value of $P\left(\frac{1}{3} < X < \frac{3}{4}\right) + P(X = 0)$ is eq
 answer: d
 type: MCQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $\{X_n \mid n \ge 0\}$ be a homogeneous Markov chain with state space $S = \{0, 1, 2, 3, 4\}$ and transition probability matrix
@@ -890,7 +890,7 @@ Let $X_1, X_2$ be a random sample from $N(0,\sigma^2)$ distribution, where $\sig
 answer: c
 type: MCQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Let $X_1, X_2$ be a random sample from a population having probability density function $f \in \{f_0, f_1\}$ where
@@ -908,7 +908,7 @@ For testing the null hypothesis $H_0 : f = f_0$ against the alternate hypothesis
 answer: a
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $X_1, \dots, X_{10}$ be a random sample from a distribution with the probability density function
@@ -930,7 +930,7 @@ The Bayes estimator of $\theta$ under squared error loss is
 answer: c
 type: MCQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 An analyst considers standardized values of observations on three variables, consumption ($C$), saving ($S$) and total income ($TI$) so that they have zero means and unit variances. She further considers disposable income ($DI$) where $DI = C + S$. In the simple linear regressions of $DI$ on $TI$, $DI$ on $C$ and $S$ on $TI$, the regression coefficients are 0.8, 0.5 and 0.4, respectively. There are 21 sample observations. Sample covariances and variances are calculated with divisor 20. Then, the value of sum of squared residuals in the regression of $DI$ on $S$ is
@@ -972,7 +972,7 @@ The expected number of distinct units in a simple random sample of 3 units drawn
 answer: c
 type: MCQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Consider a petrol pump which has a single petrol dispensing unit. Customers arrive there in accordance with a Poisson process having rate $\lambda = 1$ minutes. An arriving customer enters the petrol pump only if there are two or less customers in the petrol pump, otherwise he/she leaves the petrol pump without taking the petrol (at any point of time a maximum of three customers are present in the petrol pump). Successive service times of the petrol dispensing unit are independent exponential random variables having mean $\frac{1}{2}$ minute. Let $X$ denote the average number of customers in the petrol pump in the long run. Then $E(X)$ is equal to
@@ -988,7 +988,7 @@ Consider a petrol pump which has a single petrol dispensing unit. Customers arri
 answer: c, d
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $(a_n)_{n\geq 1}$ be a sequence of positive real numbers. Let
@@ -1006,7 +1006,7 @@ Which of the following statements are necessarily true?
 answer: a, b, d
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $\sum_{n=1}^\infty a_n$ be a convergent series of real numbers. For $n \geq 1$ define
@@ -1058,7 +1058,7 @@ Which of the following statements are necessarily true?
 answer: a, b, d
 type: MSQ
 topics: real-analysis/function-sequences
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $f : [0,1) \to [1,\infty)$ be defined by $f(x) = \frac{1}{1-x}$. For $n \geq 1$, let $p_n(x) = 1 + x + \cdots + x^n$. Then which of following statements are true?
@@ -1072,7 +1072,7 @@ Let $f : [0,1) \to [1,\infty)$ be defined by $f(x) = \frac{1}{1-x}$. For $n \geq
 answer: a, c
 type: MSQ
 topics: real-analysis/integration
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Consider the improper integrals
@@ -1092,7 +1092,7 @@ $$I_a = \int_a^\infty \frac{1}{x\sqrt{1+x^2}} dx$$
 answer: c
 type: MCQ
 topics: real-analysis/continuity
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=C; marks=4.75.
 
 Let $f : \mathbb{R} \to \mathbb{R}$ be a continuous and one-to-one function. Which of the following statements are necessarily true?
@@ -1106,7 +1106,7 @@ Let $f : \mathbb{R} \to \mathbb{R}$ be a continuous and one-to-one function. Whi
 answer: a, b, c, d
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Define $f : \mathbb{R}^2 \to \mathbb{R}$ by
@@ -1124,7 +1124,7 @@ Which of the following statements are true?
 answer: a, d
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $f : \mathbb{R}^2 \to \mathbb{R}^3$ be a differentiable function such that $(Df)(0,0)$ has rank 2. Write $f = (f_1, f_2, f_3)$. Which of the following statements are necessarily true?
@@ -1138,7 +1138,7 @@ Let $f : \mathbb{R}^2 \to \mathbb{R}^3$ be a differentiable function such that $
 answer: a, b, c
 type: MSQ
 topics: real-analysis/continuity
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $K \subseteq \mathbb{R}$ be non-empty and $f : K \to K$ be continuous such that
@@ -1174,7 +1174,7 @@ in the real vector space $\mathbb{R}^5$. Which of the following vectors are in $
 answer: b
 type: MCQ
 topics: linear-algebra/vector-spaces, linear-algebra/linear-maps
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Consider $\mathbb{R}$ and $\mathbb{Q}[x]$ as vector spaces over $\mathbb{Q}$. Which of the following statements are true?
@@ -1188,7 +1188,7 @@ Consider $\mathbb{R}$ and $\mathbb{Q}[x]$ as vector spaces over $\mathbb{Q}$. Wh
 answer: a, d
 type: MSQ
 topics: linear-algebra/eigenvalues
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $T : \mathbb{R}^4 \to \mathbb{R}^4$ be a linear map with four distinct eigenvalues and satisfying $T^4 - 15T^2 + 10T + 24I = 0$. Which of the following statements are necessarily true?
@@ -1202,7 +1202,7 @@ Let $T : \mathbb{R}^4 \to \mathbb{R}^4$ be a linear map with four distinct eigen
 answer: b, d
 type: MSQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Let $A$ be a $4 \times 4$ real matrix whose minimal polynomial is $x^2 + x + 1$ and let $B = A + I_4$. Which of the following statements are necessarily true?
@@ -1216,7 +1216,7 @@ Let $A$ be a $4 \times 4$ real matrix whose minimal polynomial is $x^2 + x + 1$ 
 answer: a, b, c
 type: MSQ
 topics: linear-algebra/linear-maps
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $V\,(\neq \{0\})$ be a finite dimensional vector space over $\mathbb{R}$ and $T : V \to V$ be a linear operator. Suppose that the kernel of $T$ equals the image of $T$. Which of the following statements are necessarily true?
@@ -1230,7 +1230,7 @@ Let $V\,(\neq \{0\})$ be a finite dimensional vector space over $\mathbb{R}$ and
 answer: a
 type: MCQ
 topics: linear-algebra/vector-spaces
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Let $M_5(\mathbb{C})$ be the complex vector space of $5 \times 5$ matrices with entries in $\mathbb{C}$. Let $V$ be a non-zero subspace of $M_5(\mathbb{C})$ such that every non-zero $A \in V$ is invertible. Which among the following are possible values for the dimension of $V$?
@@ -1244,7 +1244,7 @@ Let $M_5(\mathbb{C})$ be the complex vector space of $5 \times 5$ matrices with 
 answer: a, d
 type: MSQ
 topics: linear-algebra/inner-products
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Consider the real vector space $V = \mathbb{R}[x]$ equipped with an inner product. Let $W$ be the subspace of $V$ consisting of polynomials of degree at most 2. Let $W^\perp$ denote the orthogonal complement of $W$ in $V$. Which of the following statements are true?
@@ -1258,7 +1258,7 @@ Consider the real vector space $V = \mathbb{R}[x]$ equipped with an inner produc
 answer: a, b, d
 type: MSQ
 topics: linear-algebra/inner-products
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $q_1(x_1,x_2)$ and $q_2(y_1,y_2)$ be real quadratic forms such that there exist $(u_1,u_2), (v_1,v_2) \in \mathbb{R}^2$ such that $q_1(u_1,u_2) = 1 = q_2(v_1,v_2)$. Define $q(x_1,x_2,y_1,y_2) = q_1(x_1,x_2) - q_2(y_1,y_2)$. Which of the following statements are necessarily true?
@@ -1286,7 +1286,7 @@ Suppose that $f$ is an entire function such that $|f(z)| \geq 2024$ for all $z \
 answer: a, b
 type: MSQ
 topics: complex-analysis/singularities
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 For $z \in \mathbb{C} \setminus \{0\}$, let $f(z) = \frac{1}{z}\sin\left(\frac{1}{z}\right)$ and $g(z) = f(z)\sin(z)$. Which of the following statements are true?
@@ -1314,7 +1314,7 @@ Which of the following conditions ensure that the power series $\sum_{n\geq 0} a
 answer: c, d
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $f$ be an entire function such that for every integer $k \geq 1$ there is an infinite set $X_k$ such that $f(z) = \frac{1}{k}$ for all $z \in X_k$. Which of the following statements are necessarily true?
@@ -1328,7 +1328,7 @@ Let $f$ be an entire function such that for every integer $k \geq 1$ there is an
 answer: c, d
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $R$ be a principal ideal domain with a unique maximal ideal. Which of the following statements are necessarily true?
@@ -1342,7 +1342,7 @@ Let $R$ be a principal ideal domain with a unique maximal ideal. Which of the fo
 answer: c, d
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $R$ and $S$ be non-zero commutative rings with multiplicative identities $1_R, 1_S$, respectively. Let $f : R \to S$ be a ring homomorphism with $f(1_R) = 1_S$. Which of the following statements are true?
@@ -1356,7 +1356,7 @@ Let $R$ and $S$ be non-zero commutative rings with multiplicative identities $1_
 answer: c, d
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 For two indeterminates $x, y$, let $R = \mathbb{F}_3[x]$ and $S = R[y]$. Which of the following statements are true?
@@ -1384,7 +1384,7 @@ Which of the following numbers are order of some element of the symmetric group 
 answer: a, b, c
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $I$ be an ideal of the ring $\mathbb{F}_2[t]/(t^2(1-t)^2)$. Which of the following are the possible values for the cardinality of $I$?
@@ -1398,7 +1398,7 @@ Let $I$ be an ideal of the ring $\mathbb{F}_2[t]/(t^2(1-t)^2)$. Which of the fol
 answer: a, b, c, d
 type: MSQ
 topics: algebra/galois-theory
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 For which of the following values of $q$, does a finite field of order $q$ have exactly 6 subfields?
@@ -1412,7 +1412,7 @@ For which of the following values of $q$, does a finite field of order $q$ have 
 answer: a, b, c
 type: MSQ
 topics: topology/compactness
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $X$ denote the topological space $\mathbb{R}$ with the cofinite topology (i.e., the finite complement topology) and $Y$ denote the topological space $\mathbb{R}$ with the Euclidean topology. Which of the following statements are true?
@@ -1426,7 +1426,7 @@ Let $X$ denote the topological space $\mathbb{R}$ with the cofinite topology (i.
 answer: a, d
 type: MSQ
 topics: topology/point-set
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $\tau$ be the smallest topology on the set $\mathbb{R}$ containing
@@ -1444,7 +1444,7 @@ Which of the following statements are true?
 answer: b, c, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Consider the initial value problem (IVP)
@@ -1463,7 +1463,7 @@ Then which of the following statements are true?
 answer: a, b, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 If $x_1 = x_1(t), x_2 = x_2(t)$ is the solution of the initial value problem
@@ -1483,7 +1483,7 @@ and $r(t) = \sqrt{x_1^2(t) + x_2^2(t)}$, then which of the following statements 
 answer: b
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Consider the boundary value problem (BVP)
@@ -1506,7 +1506,7 @@ $$G(x,\xi) = \begin{cases} (e^{3x} + Be^{2x})(Ce^{2\xi} + De^{3\xi}), & 0 \le \x
 answer: c
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=C; marks=4.75.
 
 Let $B(0,2) = \{(x,y) \in \mathbb{R}^2 : x^2 + y^2 < 4\}$, and $\partial B$ denote the boundary of $B(0,2)$. Assume $(\alpha,\beta) \ne (0,0)$, $k \in \mathbb{R}$ and $u$ is any solution to
@@ -1530,7 +1530,7 @@ Then
 answer: c
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=C; marks=4.75.
 
 Consider the initial boundary value problem (IBVP)
@@ -1548,7 +1548,7 @@ If $u$ is the solution of the IBVP, then the value of $\frac{u(2\pi,\pi)}{u(\pi,
 answer: a, b, c
 type: MSQ
 topics: numerical-analysis/linear-systems
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $S$ denote the set of all $2 \times 2$ matrices $A$ such that the iterative sequence generated by the Gauss-Seidel method applied to the system of linear equations
@@ -1566,7 +1566,7 @@ converges for every initial guess. Then which of the following statements are tr
 answer: b, c, d
 type: MSQ
 topics: numerical-analysis/interpolation
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Let $g(x)$ be the polynomial of degree at most 4 that interpolates the data
@@ -1584,7 +1584,7 @@ If $g(4) = 5$, then which of the following statements are true?
 answer: c
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=C; marks=4.75.
 
 The extremizer of the problem
@@ -1602,7 +1602,7 @@ subject to $y \in \mathcal{C}^1[-1,1]$, $\int_{-1}^1 xy(x)dx = 0$ and $y(-1) = y
 answer: a
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 The infimum of the set
@@ -1620,7 +1620,7 @@ is
 answer: a
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 For $c \in \mathbb{R}$, consider the following Fredholm integral equation
@@ -1638,7 +1638,7 @@ Then the values of $c$ for which the integral equation admits a solution are
 answer: b, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 For $\lambda \in \mathbb{R}$ such that $|\lambda| < \frac{5}{32}$, let $R(x,t,\lambda)$ and $u$ denote the resolvent kernel and the solution, respectively the Fredholm integral equation
@@ -1656,7 +1656,7 @@ Then which of the following statements are true?
 answer: b
 type: MSQ
 topics: mechanics/lagrangian-hamiltonian
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Consider a solid torus of constant density $\rho$, formed by revolving the disc $(y - b)^2 + z^2 \le a^2$, $x = 0$ about $z$-axis, where $0 < a < b$. Then the moment of inertia of the solid torus about the $z$-axis is
@@ -1670,7 +1670,7 @@ Consider a solid torus of constant density $\rho$, formed by revolving the disc 
 answer: a, b, c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Let $\{X_n\}_{n \ge 1}$ be a sequence of independent and identically distributed random variables with $E(X_1) = 0$ and $Var(X_1) = 1$. Which of the following statements are true?
@@ -1684,7 +1684,7 @@ Let $\{X_n\}_{n \ge 1}$ be a sequence of independent and identically distributed
 answer: a, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X$ and $Y$ be jointly distributed continuous random variables with joint probability density function
@@ -1702,7 +1702,7 @@ Which of the following statements are true?
 answer: a, b, c
 type: MSQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Transition probability matrix of a homogeneous Markov chain with states $0, 1, 2, 3$ is
@@ -1720,7 +1720,7 @@ Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $X_1,\dots,X_{12}$ be a random sample from the $N(2,4)$ distribution and $Y_1,\dots,Y_{15}$ be a random sample from $N(-2,5)$ distribution, where $N(\mu,\sigma^2)$ denotes a normal distribution with mean $\mu$ and variance $\sigma^2$. Assume that the two random samples are mutually independent. Let
@@ -1739,7 +1739,7 @@ Which of the following statements are true?
 answer: a, c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $X_1$, $X_2$ denote lifetimes (in years) of 2 components of an electronic system. Let $Y_1 = X_1 + X_2$, $Y_2 = \max\{X_1, X_2\}$ and $Y_3 = \min\{X_1, X_2\}$. Assume that $X_1$ and $X_2$ are independent, each following exponential distribution with probability density function
@@ -1757,7 +1757,7 @@ Which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $X$ and $Y$ be independent random variables with $X \sim N(2,4)$ and $Y \sim N(-4,9)$ where $N(\mu,\sigma^2)$ denotes normal distribution with mean $\mu$ and variance $\sigma^2$. Given $\Phi(1) = 0.8413$, $\Phi(2) = 0.9772$ and $\Phi(3) = 0.9987$ where $\Phi(\cdot)$ is the cumulative distribution function of a standard normal random variable. Which of the following statements are true?
@@ -1771,7 +1771,7 @@ Let $X$ and $Y$ be independent random variables with $X \sim N(2,4)$ and $Y \sim
 answer: b, c
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $X_1,\dots,X_n$ $(n \ge 2)$ be a random sample from a $U(-\theta, 2\theta)$ distribution, where $\theta > 0$ is an unknown parameter. Let $\bar X = \frac{1}{n}\sum_{i=1}^n X_i$, $X_{(1)} = \min\{X_1,\dots,X_n\}$ and $X_{(n)} = \max\{X_1,\dots,X_n\}$. Which of the following statements are true?
@@ -1785,7 +1785,7 @@ Let $X_1,\dots,X_n$ $(n \ge 2)$ be a random sample from a $U(-\theta, 2\theta)$ 
 answer: a, b, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $X_1,\dots,X_n$ be independent and identically distributed $U(0,\theta)$, $\theta > 0$ random variables. Define $X_{(n)} = \max\{X_1,\dots,X_n\}$ and $X_{(1)} = \min\{X_1,\dots,X_n\}$. Which of the following statements are true?
@@ -1799,7 +1799,7 @@ Let $X_1,\dots,X_n$ be independent and identically distributed $U(0,\theta)$, $\
 answer: a, b, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $X_1,\dots,X_n$ $(n \ge 3)$ be a random sample from a distribution having probability density function
@@ -1817,7 +1817,7 @@ where $\theta > 0$ is an unknown parameter. Let $T_n = \frac{1}{n}\sum_{i=1}^n X
 answer: a, d
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Consider a six faced die whose $i$-th face is marked with $i$ dots, $i = 1, 2, \dots, 6$. In a single random throw of the die, let $p_i$ denote the probability that the obtained upper face has $i$ dots, $i = 1, 2, \dots, 6$. The die is rolled 240 times independently and the following result is obtained
@@ -1835,7 +1835,7 @@ Suppose we want to test $H_0 : p_i = \frac{1}{6}$ for $i = 1, 2, \dots, 6$; agai
 answer: a, c, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $Y_1,\dots,Y_n$ $(n \ge 2)$ be independent observations; $Y_i \sim N(\beta x_i, \sigma^2)$, $i = 1,\dots,n$; where $x_1,\dots,x_n$ and $\sigma^2 (> 0)$ are known constants and $\beta \in \mathbb{R}$ is an unknown parameter. Consider $N(\beta_0, \tau^2)$ prior for the parameter $\beta$, where $\beta_0$ and $\tau^2 (> 0)$ are known constants, and $N(\mu, \lambda^2)$ denotes a normal distribution with mean $\mu$ and variance $\lambda^2$. Suppose $\bar y = \frac{1}{n}\sum_{i=1}^n y_i$ and $\bar x = \frac{1}{n}\sum_{i=1}^n x_i$ are observed sample means. Under squared error loss function, which of the following statements are true?
@@ -1849,7 +1849,7 @@ Let $Y_1,\dots,Y_n$ $(n \ge 2)$ be independent observations; $Y_i \sim N(\beta x
 answer: b, c
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Observations on the shear strength of concrete from 5 randomly selected structures are given below:
@@ -1881,7 +1881,7 @@ In a standard linear regression model, let $R^2$ and $\bar R^2$, respectively, d
 answer: a
 type: MSQ
 topics: statistics/sampling
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Consider the two-way ANOVA model
@@ -1899,7 +1899,7 @@ where $\mu$ is the overall mean effect, $\alpha_i$ is the effect of the $i$-th l
 answer: c, d
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $\underline{X} = \begin{pmatrix} X_1 \\ X_2 \end{pmatrix}$ be a bivariate random vector with covariance matrix
@@ -1917,7 +1917,7 @@ Which of the following statements are true?
 answer: b, d
 type: MSQ
 topics: statistics/sampling
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Consider the following ANOVA table for a randomized block design:
@@ -1935,7 +1935,7 @@ Which of the following statements are true?
 answer: c, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $X_1, X_2, X_3$ be a random sample from a continuous distribution having cumulative distribution function $F(t)$, probability density function $f(t)$, and failure rate function $r(t) = \frac{f(t)}{1 - F(t)}$, $t > 0$, where $F(0) = 0$ and $r(t) = 1$ for all $t > 0$, then which of the following statements are true?
@@ -1949,7 +1949,7 @@ Let $X_1, X_2, X_3$ be a random sample from a continuous distribution having cum
 answer: a, c
 type: MSQ
 topics: optimization/linear-programming
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Consider the linear programming problem:

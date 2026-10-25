@@ -1,12 +1,32 @@
 // Shared by every page: KaTeX rendering and small form behaviours.
-// The server's `tex` filter (app/__init__.py) leaves maths in
-// <span class="math" data-display="0|1"> for this script to typeset.
+// The server's `tex` filter (app/__init__.py) sends the questions' maths already typeset
+// (data-rendered="1", see app/mathrender.py) and leaves anything else in
+// <span class="math" data-display="0|1"> for this script to typeset. KaTeX itself is only
+// downloaded when a page has such a span.
 
 (function () {
   "use strict";
 
+  var katexUrl = document.currentScript && document.currentScript.dataset.katex;
+  var katexWaiting = null;      // callbacks to run once katex.min.js has loaded
+
+  function loadKatex(done) {
+    if (katexWaiting) { katexWaiting.push(done); return; }
+    katexWaiting = [done];
+    var s = document.createElement("script");
+    s.src = katexUrl;
+    s.onload = function () { katexWaiting.forEach(function (f) { f(); }); };
+    document.head.appendChild(s);
+  }
+
   function renderMath(root) {
-    (root || document).querySelectorAll(".math:not([data-rendered])").forEach(function (el) {
+    var pending = (root || document).querySelectorAll(".math:not([data-rendered])");
+    if (!pending.length) return;
+    if (!window.katex) {
+      if (katexUrl) loadKatex(function () { renderMath(document); });
+      return;
+    }
+    pending.forEach(function (el) {
       try {
         katex.render(el.textContent, el, {
           displayMode: el.dataset.display === "1", throwOnError: false, output: "html",
@@ -84,6 +104,42 @@
     document.addEventListener("click", function (e) {
       multis.forEach(function (box) { if (box.open && !box.contains(e.target)) box.open = false; });
     });
+
+    // Problem bank: "View more" appends the next page of cards instead of reloading.
+    var more = document.getElementById("view-more");
+    if (more) {
+      var list = document.getElementById("problem-list");
+      var fragment = new URL(more.dataset.url, window.location.href);
+      var label = more.innerHTML;
+      more.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (more.getAttribute("aria-busy")) return;
+        more.setAttribute("aria-busy", "true");
+        more.textContent = "Loading…";
+        fetch(fragment, { headers: { "X-Requested-With": "fetch" } })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text().then(function (html) {
+            return { html: html, left: parseInt(r.headers.get("X-Remaining") || "0", 10) };
+          }); })
+          .then(function (res) {
+            var before = list.children.length;
+            list.insertAdjacentHTML("beforeend", res.html);
+            renderMath(list);
+            fragment.searchParams.set("offset", String(list.children.length));
+            if (res.left > 0) {
+              more.innerHTML = label.replace(/\(\d+ left\)/, "(" + res.left + " left)");
+              more.removeAttribute("aria-busy");
+              if (list.children[before]) list.children[before].querySelector("a").focus();
+            } else {
+              more.parentNode.remove();
+            }
+          })
+          .catch(function () {
+            more.innerHTML = label;
+            more.removeAttribute("aria-busy");
+            window.location.href = more.href;      // fall back to the plain link
+          });
+      });
+    }
 
     // Buttons that need a confirmation first (e.g. starting a timed mock).
     document.querySelectorAll("form[data-confirm]").forEach(function (form) {

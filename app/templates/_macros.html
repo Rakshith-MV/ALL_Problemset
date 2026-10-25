@@ -162,3 +162,23 @@
     {% endif %}
   </div>
 {% endmacro %}
+
+{# One student report on Review (app/reports.py), with the buttons to close or reopen it. #}
+{% macro report_item(r, next_url) %}
+  <div class="report-item">
+    <p class="report-head"><span class="chip">{{ r.label }}</span>
+      <span class="muted small">{{ r.reporter }} · {{ r.created_at[:16] }}{% if r.updated_at != r.created_at %} · updated {{ r.updated_at[:16] }}{% endif %}</span></p>
+    {% if r.message %}<div class="report-message">{{ r.message|tex }}</div>{% endif %}
+    {% if r.suggested_tags %}<p class="small">Suggested tags: <strong>{{ r.suggested_tags }}</strong></p>{% endif %}
+    <form method="post" action="{{ url_for('reports.review_update', rid=r.id) }}" class="report-actions">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      {% if r.status == 'open' %}
+        <button type="submit" name="action" value="resolve" class="secondary">Resolved</button>
+        <button type="submit" name="action" value="dismiss" class="link-button">Dismiss</button>
+      {% else %}
+        <span class="muted small">{{ r.status|capitalize }} {{ (r.closed_at or '')[:16] }}</span>
+        <button type="submit" name="action" value="reopen" class="link-button">Reopen</button>
+      {% endif %}
+    </form>
+  </div>
+{% endmacro %}

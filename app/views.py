@@ -1,6 +1,5 @@
 """All pages: Browse, Solve, Mock (start, exam, results) and Review."""
 
-import functools
 import json
 import re
 import secrets
@@ -8,16 +7,18 @@ import time
 from pathlib import Path
 from urllib.parse import urlencode
 
-from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template,
-                   request, session, url_for)
+from flask import (Blueprint, abort, current_app, flash, g, jsonify, make_response, redirect,
+                   render_template, request, session, url_for)
 from flask_login import current_user
 
-from . import analytics, bookmarks, community, db, notes, queries, scoring, settings, subjects
+from . import analytics, bookmarks, community, db, notes, queries, reports, scoring, settings, subjects
+from .admin import admin_required
 from .db import get_db
 from .papers import PaperFormatError, parse_paper_md, reset_problem_to_file
 
 bp = Blueprint("main", __name__)
 
+PAGE_SIZE = 25                      # problems shown per page on the Problem bank, "View more" adds this many
 MAX_ANSWER_TIME_SEC = 3 * 3600      # longer than this is a forgotten tab, not a real attempt
 FILTERS = ("exam", "year", "topic", "type", "difficulty", "solved", "bookmarked", "part")
 MULTI_FILTERS = ("exam", "year", "topic", "type", "difficulty")    # several values (Ctrl-click) are OR-ed
@@ -76,9 +77,25 @@ def browse():
     if f["topic"] and not f["part"] and all(queries.is_aptitude_topic(conn, t, subject) for t in f["topic"]):
         f["part"] = "aptitude"          # e.g. a link from the profile to an aptitude topic
     items = queries.list_problems(conn, f, user_id=current_user_id(), cid=g.cid, subject=subject)
-    return render_template("browse.html", items=items, f=f, qs=filter_qs(f),
+    names = queries.topic_names(conn)
+    total = len(items)
+    if request.args.get("fragment"):        # "View more": just the next page of cards
+        start = max(request.args.get("offset", 0, type=int), 0)
+        page = items[start:start + PAGE_SIZE]
+        resp = make_response(render_template("_problem_cards.html", items=page, qs=filter_qs(f), names=names))
+        resp.headers["X-Remaining"] = str(max(total - start - len(page), 0))
+        resp.headers["Cache-Control"] = "private, no-cache"     # revalidate: progress chips change
+        resp.add_etag()
+        return resp.make_conditional(request)
+    # Without JavaScript "View more" is a link that asks for a longer first page.
+    shown = min(max(request.args.get("shown", PAGE_SIZE, type=int), PAGE_SIZE), max(total, PAGE_SIZE))
+    filters = {k: v for k, v in f.items() if v}
+    return render_template("browse.html", items=items[:shown], f=f, qs=filter_qs(f), total=total,
+                           remaining=max(total - shown, 0), page_size=PAGE_SIZE,
+                           more_args={**filters, "shown": shown + PAGE_SIZE},
+                           frag_args={**filters, "fragment": 1, "offset": shown},
                            fv=queries.filter_values(conn, aptitude=f["part"] == "aptitude", subject=subject),
-                           names=queries.topic_names(conn))
+                           names=names)
 
 
 @bp.route("/problem/<pid>", methods=["GET", "POST"])
@@ -140,7 +157,8 @@ def solve(pid):
         last=({"response": json.loads(last["response"]), "correct": bool(last["correct"])}
               if last and result is None else None),
         names=queries.topic_names(conn), notebook=notes.notebook_state(conn, pid),
-        bookmark=bookmarks.state_for(conn, pid), thread=community.thread_state(conn, pid))
+        bookmark=bookmarks.state_for(conn, pid), thread=community.thread_state(conn, pid),
+        report=reports.state_for(conn, pid))
 
 
 # ---------------------------------------------------------------- mocks
@@ -245,15 +263,6 @@ def mock_result(mid):
 
 # ---------------------------------------------------------------- review
 
-def admin_required(view):
-    @functools.wraps(view)
-    def wrapped(*args, **kwargs):
-        if not session.get("admin"):
-            return redirect(url_for("main.review_login", next=request.full_path))
-        return view(*args, **kwargs)
-    return wrapped
-
-
 @bp.route("/review/login", methods=["GET", "POST"])
 def review_login():
     error = None
@@ -303,7 +312,9 @@ def _render_review(draft=None, errors=None, status_code=200):
         # The topics offered for a question are its subject's (it can keep any it already has).
         topics=queries.topic_tree(conn, paper_row["subject_id"] if paper_row else None),
         names=queries.topic_names(conn),
-        report=current_app.extensions["paper_sync"].report), status_code
+        report=current_app.extensions["paper_sync"].report,
+        user_reports=reports.for_problem(conn, problem["id"]) if problem else [],
+        open_reports=reports.open_count(conn)), status_code
 
 
 @bp.post("/review/<pid>")

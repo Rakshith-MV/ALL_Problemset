@@ -1,11 +1,13 @@
 {% extends "base.html" %}
+{% from "_macros.html" import report_item %}
 {% block title %}Review · GS Practice{% endblock %}
 {% block content %}
 {% set total = counts.values()|sum %}
 <div class="review">
   <div class="page-head">
     <h1>Review</h1>
-    <p class="muted">{{ counts.get('needs_review', 0) }} need review · {{ counts.get('published', 0) }} published · {{ total }} total</p>
+    <p class="muted">{{ counts.get('needs_review', 0) }} need review · {{ counts.get('published', 0) }} published · {{ total }} total
+      · <a href="{{ url_for('reports.review_list') }}">User reports{{ ' (' ~ open_reports ~ ' open)' if open_reports }}</a></p>
   </div>
 
   {# ---------------------------------------------------------- paper files #}
@@ -102,6 +104,13 @@
           <div class="banner warn">
             <strong>Review notes</strong>
             <ul>{% for n in problem.review_notes %}<li>{{ n|tex }}</li>{% endfor %}</ul>
+          </div>
+        {% endif %}
+
+        {% if user_reports %}
+          <div class="banner warn user-reports">
+            <strong>Reported by students ({{ user_reports|length }} open)</strong>
+            {% for r in user_reports %}{{ report_item(r, request.full_path) }}{% endfor %}
           </div>
         {% endif %}
 

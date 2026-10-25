@@ -88,14 +88,14 @@
     </div>
   {% endif %}
   {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
+    {% for category, message in messages if not category.startswith('report-') %}{# shown in the report box on Solve #}
       <div class="banner {{ category if category in ('ok', 'warn', 'error') else 'ok' }}" role="status">{{ message }}</div>
     {% endfor %}
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<script src="{{ url_for('static', filename='katex/katex.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"
+        data-katex="{{ url_for('static', filename='katex/katex.min.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

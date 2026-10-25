@@ -41,6 +41,12 @@ The full format and how the code works are in [docs/ADDING_PAPERS.md](docs/ADDIN
 
 A paper is filed under the subject whose id, name or one of its `aliases` matches its `subject:` line. `Mathematics (PhD at CAM)` is an alias of Mathematics. An unknown subject is created and flagged on Review. Generated-mock blueprints can name a `subject:`; those without one are offered in every subject. Code: `app/subjects.py`. Details in [docs/ADDING_PAPERS.md](docs/ADDING_PAPERS.md#6-subjects-and-topics).
 
+## Speed
+
+- **Typeset maths ahead of time.** If [Node](https://nodejs.org) is installed, each sync runs the questions' formulas through the bundled KaTeX and stores the HTML (`papers.math_html`). Pages then arrive with the maths already typeset, and the browser only downloads KaTeX for text that isn't stored that way: notebook pages, community answers and the Review preview. Without Node the browser typesets everything, as before. `flask --app app export-web` copies the typeset maths into the exported file, so the website doesn't need Node. Set `PRERENDER_MATH=False` in the config to switch this off. Code: `app/mathrender.py`.
+- **Cached question data.** The published questions, topics and filter choices are kept in memory and rebuilt only when a paper, topic or question changes. Triggers bump a version number in `papers.meta` on every change, so edits from Review, syncs and uploads all show up on the next request. Code: `app/cache.py`.
+- **Static files.** Links to CSS, JS and fonts carry `?v=<modified time>`, so browsers keep the files for a year and get a new URL when a file changes. If the host serves `/static/` itself (for example a PythonAnywhere static-files mapping), set a long expiry there too.
+
 ## Question timer
 
 Logged-in students can switch on **Question timer** in Settings. A clock then runs on each problem from the moment it opens (pausing while the tab is hidden) and stops when the answer is checked; the time is shown with the verdict and saved with the attempt. Profile shows the average time per question, and per topic. An optional time limit (minutes, 0 for none) makes the clock blink once it's passed. Answers given with the timer off don't count towards the averages. Code: `static/js/question_timer.js`, `app/settings.py`.
@@ -68,6 +74,12 @@ Logged-in students can bookmark a problem with the **★ Bookmark** button on So
 ## Community answers
 
 Under each problem on Solve there's a **Community answers** thread. It stays locked until the student is logged in **and** has solved that problem (a correct practice answer, or a correct answer in a finished mock), so nobody sees answers to a problem they haven't worked through. Logged-out visitors and students who haven't solved it yet see a locked notice with the number of answers. Once it's open they can post an answer (`$maths$` works as in the paper files), vote other people's answers up or down (voting the same way again takes the vote back; you can't vote on your own), and comment on an answer. Answers are listed best-scored first. Authors can edit or delete their own posts; a deleted answer that has comments stays as a placeholder so the comments still make sense. Someone logged in to Review can read every thread and delete any post. Code: `app/community.py`, `static/js/community.js` (votes update without reloading the page).
+
+## Reporting a problem with a question
+
+Under each question on Solve, **Report a problem with this question** lets a logged-in student flag one of three things: a mistake in the question (typo, missing condition, wrong figure or options), a wrong answer key, or wrong or missing topic tags (with the tags they'd suggest). Sending the same kind again updates their open report, and a student can send at most 20 reports a day. A report doesn't hide the question.
+
+Reports wait on Review: the header links to **User reports** (with the number open), which lists them grouped by question, filterable by status and kind. A question's editor also shows its open reports above the form. Fix the question there, then mark each report **Resolved** or **Dismiss** it; closed reports can be reopened. Code: `app/reports.py`, `templates/review_reports.html`.
 
 ## Profile analysis
 

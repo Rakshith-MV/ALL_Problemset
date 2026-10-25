@@ -102,6 +102,41 @@
     </section>
   {% endif %}
 
+  {# Report a problem with the question; it lands on Review > User reports (app/reports.py). #}
+  {% set report_msgs = get_flashed_messages(with_categories=true, category_filter=['report-ok', 'report-error']) %}
+  <details class="report-box" id="report" {{ 'open' if report_msgs }}>
+    <summary>Report a problem with this question</summary>
+    {% for cat, m in report_msgs %}
+      <div class="banner {{ 'ok' if cat == 'report-ok' else 'error' }}" role="status">{{ m }}</div>
+    {% endfor %}
+    {% if not report.loggedIn %}
+      <p class="small"><a href="{{ url_for('auth.login', next=request.path ~ '#report') }}">Log in</a> to report a mistake, a wrong answer or wrong tags.</p>
+    {% else %}
+      {% for r in report.open %}
+        <p class="small muted">You reported <strong>{{ r.label|lower }}</strong> on {{ r.created_at[:10] }}; it's waiting for review. Sending that kind again updates your report.</p>
+      {% endfor %}
+      <form method="post" action="{{ url_for('reports.submit', pid=p.id) }}" class="report-form">
+        <fieldset>
+          <legend>What's wrong?</legend>
+          {% for k, label in report.kinds.items() %}
+            <label class="check-item"><input type="radio" name="kind" value="{{ k }}" required {{ 'checked' if loop.first }}>
+              <span>{{ label }} <span class="muted small">— {{ report.hints[k] }}</span></span></label>
+          {% endfor %}
+        </fieldset>
+        <label>Details
+          <textarea name="message" rows="3" maxlength="{{ report.maxMessage }}"
+                    placeholder="What exactly is wrong? $maths$ is fine."></textarea>
+        </label>
+        <label>Suggested tags <span class="muted small">(for wrong or missing tags; current: {% for t in p.topic_ids %}{{ names.get(t, t) }}{{ ', ' if not loop.last }}{% else %}none{% endfor %})</span>
+          <input type="text" name="suggested_tags" maxlength="{{ report.maxTags }}" list="report-topics"
+                 placeholder="e.g. Group theory, Sylow theorems">
+        </label>
+        <datalist id="report-topics">{% for name in names.values()|unique|sort %}<option value="{{ name }}">{% endfor %}</datalist>
+        <div class="actions"><button type="submit" class="secondary">Send report</button></div>
+      </form>
+    {% endif %}
+  </details>
+
   <section class="community" id="community" aria-labelledby="community-title">
     <h2 id="community-title">Community answers
       {% if thread.count %}<span class="muted small">· {{ thread.count }}</span>{% endif %}</h2>

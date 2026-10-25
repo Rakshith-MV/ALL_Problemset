@@ -48,7 +48,7 @@ KEYS = {
     "tifr-gs-2025-cam": ("A", "1c 2c 3c 4c 5b 6d 7a 8b 9c 10c 11b 12d 13c 14d 15a 16c 17b 18c 19a 20b"),
     "tifr-gs-2026-cam": ("A", "1c 2d 3b 4b 5d 6a 7a 8d 9b 10a", "B", "1a 2b 3b 4b 5b 6d 7b 8b 9c 10b"),
 }
-PUBLISHED = 30 + 7 * 40 + 2 * 40 + 2 * 20 + 3 * 50   # every question of every paper in data/papers (NBHM 2023-2025 have 50 each)
+PUBLISHED = 1060   # published non-aptitude questions across data/papers; update when papers are added or published
 
 # A small held-back paper written into each test's papers folder, for the tests
 # about unpublished questions (every real paper is now published).
@@ -100,7 +100,8 @@ def app(tmp_path):
     shutil.copytree(ROOT / "data" / "papers", papers)
     (papers / "held-test.md").write_text(HELD_PAPER, encoding="utf-8")
     return create_app({"TESTING": True, "SECRET_KEY": "test", "DATABASE": str(tmp_path / "test.db"),
-                       "PAPERS_DIR": str(papers), "SYNC_INTERVAL": 0, "NOTES_DIR": str(tmp_path / "notes")})
+                       "PAPERS_DIR": str(papers), "SYNC_INTERVAL": 0, "NOTES_DIR": str(tmp_path / "notes"),
+                       "PRERENDER_MATH": False})      # typesetting every paper takes seconds; see its own test
 
 
 @pytest.fixture()
@@ -123,6 +124,12 @@ def conn_for(app):
 
 def html(resp):
     return resp.get_data(as_text=True)
+
+
+def cards(page):
+    """How many problems the Problem bank lists. It renders them 25 at a time, so read the total from the header."""
+    m = re.search(r"(\d+) problems?</p>", page)
+    return int(m.group(1)) if m else 0
 
 
 def start_mock(client, **form):
@@ -167,10 +174,10 @@ def test_csv_to_paper_round_trips(tmp_path):
 
 def test_browse_and_filters(client, app):
     page = html(client.get("/"))
-    assert page.count('class="problem-card"') == PUBLISHED
-    assert html(client.get("/?exam=TIFR GS Mathematics&year=2026")).count('class="problem-card"') == 40
-    la = html(client.get("/?topic=linear-algebra")).count('class="problem-card"')
-    sub = html(client.get("/?topic=linear-algebra/eigenvalues")).count('class="problem-card"')
+    assert cards(page) == PUBLISHED
+    assert cards(html(client.get("/?exam=TIFR GS Mathematics&year=2026"))) == 40
+    la = cards(html(client.get("/?topic=linear-algebra")))
+    sub = cards(html(client.get("/?topic=linear-algebra/eigenvalues")))
     assert 0 < sub < la
     with app.app_context():
         tf = queries.list_problems(db.get_db(), {"type": "TF", "difficulty": "1"}, cid="x")
@@ -181,12 +188,12 @@ def test_browse_and_filters(client, app):
 
 def test_browse_multiple_values_per_filter(client, app):
     def count(qs):
-        return html(client.get("/?" + qs)).count('class="problem-card"')
+        return cards(html(client.get("/?" + qs)))
     exam = "exam=TIFR GS Mathematics"
     y25, y26 = count(f"{exam}&year=2025"), count(f"{exam}&year=2026")
     assert y25 and y26
     both = html(client.get(f"/?{exam}&year=2025&year=2026"))
-    assert both.count('class="problem-card"') == y25 + y26           # several values are OR-ed
+    assert cards(both) == y25 + y26           # several values are OR-ed
     assert 'value="2025" checked' in both and 'value="2026" checked' in both
     assert "2 selected" in both
     assert "year=2025&amp;year=2026" in both                          # kept on the links to Solve
@@ -218,10 +225,10 @@ def test_blank_answer_is_not_graded(client):
 def test_solved_filter_and_prev_next(client):
     pid = "tifr-gs-2025-math-a1"
     client.post(f"/problem/{pid}", data={"choice": "1"})
-    assert html(client.get("/?solved=attempted")).count('class="problem-card"') == 1
+    assert cards(html(client.get("/?solved=attempted"))) == 1
     client.post(f"/problem/{pid}", data={"choice": "0"})
-    assert html(client.get("/?solved=solved")).count('class="problem-card"') == 1
-    assert html(client.get("/?solved=new")).count('class="problem-card"') == PUBLISHED - 1
+    assert cards(html(client.get("/?solved=solved"))) == 1
+    assert cards(html(client.get("/?solved=new"))) == PUBLISHED - 1
     page = html(client.get(f"/problem/{pid}?topic=number-theory"))
     assert re.search(r"\d+ of \d+", page) and "tifr-gs-2025-math-a13" not in page   # next stays within the filter
 
@@ -396,8 +403,8 @@ def test_new_file_appears_without_a_command(app, client):
     client.get("/")                                   # first sync
     (papers / "sync-test.md").write_text(NEW_PAPER, encoding="utf-8")
     page = html(client.get("/"))
-    assert page.count('class="problem-card"') == PUBLISHED + 1
-    assert "Sync Exam 2030" in page
+    assert cards(page) == PUBLISHED + 1
+    assert "Sync Exam 2030" in html(client.get("/?exam=Sync Exam"))     # past the first page of 25
     assert "Two." in html(client.get("/problem/sync-test-2030-a1"))
     topic = db.get(conn_for(app), "topic", "brand-new/sub-topic")
     assert topic and topic["name"] == "Sub topic"      # unknown topics are created automatically
@@ -409,13 +416,13 @@ def test_new_file_appears_without_a_command(app, client):
     # Deleting the file hides the paper and its questions, but keeps the rows.
     (papers / "sync-test.md").unlink()
     assert client.get("/problem/sync-test-2030-a1").status_code == 404
-    assert html(client.get("/")).count('class="problem-card"') == PUBLISHED
+    assert cards(html(client.get("/"))) == PUBLISHED
     assert db.get(conn_for(app), "problem", "sync-test-2030-a1")["status"] == "draft"
 
 
 def test_broken_file_is_reported_and_others_still_load(app, client, admin):
     (Path(app.config["PAPERS_DIR"]) / "broken.md").write_text("---\nid: x\n---\n## Part A\n", encoding="utf-8")
-    assert html(client.get("/")).count('class="problem-card"') == PUBLISHED
+    assert cards(html(client.get("/"))) == PUBLISHED
     report = html(admin.get("/review"))
     assert "broken.md" in report and "Not imported" in report and "front matter needs" in report
 
@@ -487,10 +494,10 @@ def test_google_oauth_disabled_without_env_vars(client):
 def test_anonymous_history_discarded_on_login(client):
     pid = "tifr-gs-2025-math-a1"
     client.post(f"/problem/{pid}", data={"choice": "0"})           # correct, while anonymous
-    assert html(client.get("/?solved=solved")).count('class="problem-card"') == 1
+    assert cards(html(client.get("/?solved=solved"))) == 1
 
     assert client.post("/auth/signup", data={"email": "new@test.com", "password": "password123"}).status_code == 302
-    assert html(client.get("/?solved=solved")).count('class="problem-card"') == 0
+    assert cards(html(client.get("/?solved=solved"))) == 0
 
 
 def test_profile_analytics(client, app):
@@ -1518,7 +1525,110 @@ def test_export_web_holds_only_published_questions_and_serves_without_paper_file
     web = create_app({"TESTING": True, "SECRET_KEY": "w", "DATABASE": str(site / "data" / "app.db"),
                       "PAPERS_DIR": str(site / "no-papers"), "NOTES_DIR": str(site / "notes"), "SYNC_INTERVAL": 0})
     c = web.test_client()
-    assert html(c.get("/")).count('class="problem-card"') > 0
+    assert cards(html(c.get("/"))) > 0
     assert c.get(f"/problem/{next(iter(live))}").status_code == 200
     with db.connect(site / "data" / "app.db") as conn:      # visiting didn't hide anything
         assert {p["id"] for p in queries.published(conn)} == live
+
+
+def test_browse_loads_problems_in_pages_of_25(client):
+    page = html(client.get("/"))
+    assert page.count('class="problem-card"') == 25                    # only the first page is rendered
+    assert f"{cards(page)} problems" in page and cards(page) > 25
+    assert f"({cards(page) - 25} left)" in page
+    assert 'href="/?shown=50"' in page                                # works without JavaScript too
+    more = client.get("/?fragment=1&offset=25")                       # what the View more button fetches
+    assert html(more).count('class="problem-card"') == 25
+    assert more.headers["X-Remaining"] == str(cards(page) - 50)
+    assert "<html" not in html(more)                                  # just the cards, not the page
+    assert html(client.get("/?shown=50")).count('class="problem-card"') == 50
+    last = client.get(f"/?fragment=1&offset={cards(page) - 3}")
+    assert html(last).count('class="problem-card"') == 3 and last.headers["X-Remaining"] == "0"
+    assert 'id="view-more"' not in html(client.get("/?exam=TIFR GS Mathematics&year=2026&difficulty=9"))
+
+
+# ---------------------------------------------------------------- speed: caches, typeset maths, static files
+
+def test_question_cache_follows_edits(client, app):
+    before = cards(html(client.get("/")))
+    with app.app_context():
+        conn = db.get_db()
+        pid = next(p["id"] for p in queries.published(conn) if not p["aptitude"])
+        conn.execute("UPDATE problem SET status = 'draft' WHERE id = ?", (pid,))
+        conn.commit()
+    assert cards(html(client.get("/"))) == before - 1           # the cached list was rebuilt
+
+
+def test_static_files_are_versioned_and_cached(client):
+    page = html(client.get("/"))
+    css = re.search(r'href="(/static/styles\.css\?v=\d+)"', page)
+    assert css and "max-age=31536000" in client.get(css.group(1)).headers["Cache-Control"]
+    assert 'katex.min.js"></script>' not in page and "data-katex=" in page     # KaTeX loads only if needed
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="typesetting the maths ahead needs Node")
+def test_maths_typeset_at_sync(tmp_path):
+    papers = tmp_path / "papers"
+    papers.mkdir()
+    shutil.copy(ROOT / "data" / "papers" / "nbhm-comb-2024.md", papers)
+    app = create_app({"TESTING": True, "SECRET_KEY": "test", "DATABASE": str(tmp_path / "test.db"),
+                      "PAPERS_DIR": str(papers), "SYNC_INTERVAL": 0, "NOTES_DIR": str(tmp_path / "notes")})
+    c = app.test_client()
+    page = html(c.get("/"))
+    assert app.extensions["paper_sync"].report["math"] > 0
+    assert 'data-rendered="1"><span class="katex">' in page
+    assert not re.search(r'class="math" data-display="\d">', page)          # nothing left for the browser
+
+
+# ---------------------------------------------------------------- reports by users
+
+def test_report_needs_login(client):
+    pid = "tifr-gs-2025-math-a1"
+    page = html(client.get(f"/problem/{pid}"))
+    assert 'id="report"' in page and "to report a mistake" in page and 'name="kind"' not in page
+    resp = client.post(f"/problem/{pid}/report", data={"kind": "answer", "message": "x"})
+    assert resp.status_code == 302 and "/login" in resp.headers["Location"]
+
+
+def test_report_lands_on_review(app, admin):
+    pid = "tifr-gs-2025-math-a1"
+    c = notebook_user(app, "reporter@test.com")
+    assert 'name="kind"' in html(c.get(f"/problem/{pid}"))
+
+    # Nothing to say: refused, with the reason in the report box.
+    resp = c.post(f"/problem/{pid}/report", data={"kind": "mistake", "message": "  "}, follow_redirects=True)
+    assert "Describe the problem" in html(resp)
+    assert c.post(f"/problem/{pid}/report", data={"kind": "bogus", "message": "x"}).status_code == 302
+
+    # One of each kind; a tag report may carry only suggested tags.
+    c.post(f"/problem/{pid}/report", data={"kind": "mistake", "message": "Option (c) has a typo: $x^2$"})
+    c.post(f"/problem/{pid}/report", data={"kind": "answer", "message": "Should be (b)"})
+    page = html(c.post(f"/problem/{pid}/report", data={"kind": "tags", "suggested_tags": "Group theory"},
+                       follow_redirects=True))
+    assert "sent for review" in page and "waiting for review" in page
+    # Sending the same kind again updates the open report rather than adding one.
+    c.post(f"/problem/{pid}/report", data={"kind": "answer", "message": "Should be (d), sorry"})
+    with conn_for(app) as conn:
+        rows = conn.execute("SELECT kind, message, suggested_tags FROM problem_report ORDER BY id").fetchall()
+    assert [(r["kind"], r["message"], r["suggested_tags"]) for r in rows] == [
+        ("mistake", "Option (c) has a typo: $x^2$", ""), ("answer", "Should be (d), sorry", ""),
+        ("tags", "", "Group theory")]
+
+    # Review: listed, counted, shown in the question's editor, and closed from there.
+    a = admin
+    assert c.get("/review/reports").status_code == 302                  # students can't see the list
+    listing = html(a.get("/review/reports"))
+    assert "Should be (d), sorry" in listing and "Group theory" in listing and "reporter@test.com" in listing
+    assert "User reports (3 open)" in html(a.get("/review"))
+    editor = html(a.get(f"/review?status=all&id={pid}"))
+    assert "Reported by students (3 open)" in editor
+    with conn_for(app) as conn:
+        rid = conn.execute("SELECT id FROM problem_report WHERE kind = 'answer'").fetchone()[0]
+    a.post(f"/review/reports/{rid}", data={"action": "resolve", "next": f"/review?status=all&id={pid}"})
+    assert "Reported by students (2 open)" in html(a.get(f"/review?status=all&id={pid}"))
+    assert "Should be (d), sorry" in html(a.get("/review/reports?status=resolved"))
+    assert "Should be (d), sorry" not in html(a.get("/review/reports"))
+    assert "Wrong or missing tags" in html(a.get("/review/reports?kind=tags"))
+    a.post(f"/review/reports/{rid}", data={"action": "reopen"})
+    assert "User reports (3 open)" in html(a.get("/review"))
+    assert c.post(f"/review/reports/{rid}", data={"action": "dismiss"}).status_code == 302   # not for students

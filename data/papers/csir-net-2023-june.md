@@ -44,7 +44,7 @@ notation: 'Standard notation: $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$, $\mathbb
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 A and B have in their collection, coins of Re. 1, Rs. 2, Rs. 5 and Rs. 10 in the ratio $3:2:2:1$ and $4:3:2:1$, respectively. The total number of coins with each of them is equal. If the value of coins with A is Rs. 270/-, what is the value of the coins (in Rs) with B?
@@ -58,7 +58,7 @@ A and B have in their collection, coins of Re. 1, Rs. 2, Rs. 5 and Rs. 10 in the
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=A; marks=2.
 
 If the speed of a train is increased by 20%, its travel time between two stations reduces by 2 hrs. If its speed is decreased by 20%, the travel time increases by 3 hrs. What is the normal duration of travel (in hrs)?
@@ -86,7 +86,7 @@ Person A tells the truth 30% of the times and B tells the truth 40% of the times
 answer: a
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=1 (option a); section=A; marks=2.
 
 The standard deviation of data $x_1, x_2, x_3, \ldots, x_n$ is $\sigma$ ($\sigma > 0$). Then the standard deviation of data $3x_1+2, 3x_2+2, 3x_3+2, \ldots, 3x_n+2$ is
@@ -158,7 +158,7 @@ The figure shows map of a field bounded by ABCDE. If AB and DE are perpendicular
 answer: a
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=A; marks=2.
 
 The ratio of ages of a mother and daughter is $14:1$ at present. After four years, the ratio of their ages will be $16:3$. What was the age of mother when the daughter was born?
@@ -172,7 +172,7 @@ The ratio of ages of a mother and daughter is $14:1$ at present. After four year
 answer: a
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=A; marks=2.
 
 Five identical incompressible spheres of radius 1 unit are stacked in a pyramidal form as shown in the figure. The height of the structure is
@@ -220,7 +220,7 @@ In terms of increase in per capita GDP from 2010-2020, their ranking from high t
 answer: d
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=A; marks=2.
 
 Consider the following paragraph:
@@ -238,7 +238,7 @@ Which option when put in the blank in the above paragraph will make the final se
 answer: d
 type: MCQ
 topics: general-aptitude/data-interpretation
-difficulty: 2
+difficulty: 1
 note: Official key=4 (option d); section=A; marks=2.
 
 Two datasets A and B have the same mean. Which of the following **MUST** be true?
@@ -280,7 +280,7 @@ In a group of 7 people, 4 have exactly one sibling and 3 have exactly two siblin
 answer: b
 type: MCQ
 topics: general-aptitude/quantitative
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=A; marks=2.
 
 On a spherical globe of radius 10 units, the distance between A and B is 25 units. If it is uniformly expanded to a globe of radius 50 units, the distance between them in the same units would be
@@ -294,7 +294,7 @@ On a spherical globe of radius 10 units, the distance between A and B is 25 unit
 answer: c
 type: MCQ
 topics: general-aptitude/reasoning
-difficulty: 2
+difficulty: 1
 note: Official key=3 (option c); section=A; marks=2.
 
 An appropriate diagram to depict the relationships between the categories INSECTS, BIRDS, EXTINCT ANIMALS and PEACOCKS is
@@ -396,7 +396,7 @@ Which of the following assertions is correct?
 answer: b
 type: MCQ
 topics: algebra/polynomials
-difficulty: 2
+difficulty: 1
 note: Official key=2 (option b); section=B; marks=3.
 
 How many real roots does the polynomial $x^3 + 3x - 2023$ have?
@@ -424,7 +424,7 @@ Which one of the following functions is uniformly continuous on the interval $(0
 answer: d
 type: MCQ
 topics: linear-algebra/vector-spaces
-difficulty: 2
+difficulty: 1
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $l \ge 1$ be a positive integer. What is the dimension of the $\mathbb{R}$-vector space of all polynomials in two variables over $\mathbb{R}$ having a total degree of at most $l$?
@@ -438,7 +438,7 @@ Let $l \ge 1$ be a positive integer. What is the dimension of the $\mathbb{R}$-v
 answer: d
 type: MCQ
 topics: linear-algebra/eigenvalues
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $T$ be a linear operator on $\mathbb{R}^3$. Let $f(X) \in \mathbb{R}[X]$ denote its characteristic polynomial. Consider the following statements.
@@ -500,7 +500,7 @@ Let $x = (x_1,\cdots,x_n)$ and $y = (y_1,\cdots,y_n)$ denote vectors in $\mathbb
 answer: b
 type: MCQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Consider the quadratic form $Q(x,y,z)$ associated to the matrix
@@ -522,7 +522,7 @@ Which of the following statements is FALSE?
 answer: c
 type: MCQ
 topics: complex-analysis/residues
-difficulty: 2
+difficulty: 3
 note: Official key=3 (option c); section=B; marks=3.
 
 Let $f(z) = \exp\left(z + \frac{1}{z}\right), z \in \mathbb{C}\setminus\{0\}$. The residue of $f$ at $z = 0$ is
@@ -536,7 +536,7 @@ Let $f(z) = \exp\left(z + \frac{1}{z}\right), z \in \mathbb{C}\setminus\{0\}$. T
 answer: a
 type: MCQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=B; marks=3.
 
 Let $f$ be an entire function that satisfies $|f(z)| \le e^y$ for all $z = x + iy \in \mathbb{C}$, where $x, y \in \mathbb{R}$. Which of the following statements is true?
@@ -566,7 +566,7 @@ Which of the following statements is true?
 answer: d
 type: MCQ
 topics: complex-analysis/residues
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $C$ be the positively oriented circle in the complex plane of radius 3 centered at the origin. What is the value of the integral
@@ -610,7 +610,7 @@ The number of solutions of the equation $x^2 = 1$ in the ring $\mathbb{Z}/105\ma
 answer: d
 type: MCQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=B; marks=3.
 
 Let $p$ be a prime number. Let $G$ be a group such that for each $g \in G$ there exists an $n \in \mathbb{N}$ such that $g^{p^n} = 1$. Which of the following statements is FALSE?
@@ -624,7 +624,7 @@ Let $p$ be a prime number. Let $G$ be a group such that for each $g \in G$ there
 answer: b
 type: MCQ
 topics: topology/point-set
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=B; marks=3.
 
 Consider $\mathbb{R}$ with the usual topology. Which of the following assertions is correct?
@@ -710,7 +710,7 @@ Which of the following is true?
 answer: a
 type: MCQ
 topics: numerical-analysis/numerical-integration
-difficulty: 2
+difficulty: 3
 note: Official key=1 (options a); section=B; marks=3.
 
 Which of the following values of $a$, $b$, $c$ and $d$ will produce a quadrature formula
@@ -728,7 +728,7 @@ that has degree of precision 3?
 answer: c
 type: MCQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=3 (options c); section=B; marks=3.
 
 Consider the variational problem $(P)$
@@ -746,7 +746,7 @@ Which of the following statements is correct?
 answer: a
 type: MCQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1 (options a); section=B; marks=3.
 
 For the unknown $y : [0,1] \to \mathbb{R}$, consider the following two-point boundary value problem:
@@ -768,7 +768,7 @@ Which of the following is the kernel $K(x,t)$?
 answer: d
 type: MCQ
 topics: mechanics/lagrangian-hamiltonian
-difficulty: 2
+difficulty: 3
 note: Official key=4 (options d); section=B; marks=3.
 
 Consider the constants $a$ and $b$ such that the following generalized coordinate transformation from $(p,q)$ to $(P,Q)$ is canonical
@@ -800,7 +800,7 @@ If $f(x)$ is a probability density on the real line, then which of the following
 answer: a
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1 (options a); section=B; marks=3.
 
 Which of the following is a valid cumulative distribution function?
@@ -814,7 +814,7 @@ Which of the following is a valid cumulative distribution function?
 answer: d
 type: MCQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=4 (options d); section=B; marks=3.
 
 Let $\{\epsilon_n : n \ge 1\}$ represent the results of independent rolls of a dice with probability of the face $i$ turning up being $p_i > 0$ for $i = 1,2,\ldots,6$ and $\sum_{i=1}^6 p_i = 1$. Let $\{X_n : n \ge 0\}$ be the Markov chain on the state space $\{1,2,\ldots,6\}$ where $X_n = \max\{\epsilon_1, \epsilon_2, \ldots, \epsilon_{n+1}\}$. Then, $\lim_{n\to\infty} P(X_n = 4 | X_0 = 3)$ equals
@@ -828,7 +828,7 @@ Let $\{\epsilon_n : n \ge 1\}$ represent the results of independent rolls of a d
 answer: c
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=3 (options c); section=B; marks=3.
 
 Let $X_1, X_2, X_3$ and $X_4$ be independent and identically distributed $\text{Bernoulli}(\frac{1}{3})$ random variables. Let $X_{(1)}, X_{(2)}, X_{(3)}$ and $X_{(4)}$ denote the corresponding order statistics. Which of the following is true?
@@ -842,7 +842,7 @@ Let $X_1, X_2, X_3$ and $X_4$ be independent and identically distributed $\text{
 answer: b
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 1
 note: Official key=2 (options b); section=B; marks=3.
 
 Consider the random sample $\{3,6,9\}$ of size 3 from a normal distribution with mean $\mu \in (-\infty, 5]$ and variance 1. Then the maximum likelihood estimate of $\mu$ is
@@ -856,7 +856,7 @@ Consider the random sample $\{3,6,9\}$ of size 3 from a normal distribution with
 answer: a
 type: MCQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 1
 note: Official key=1 (options a); section=B; marks=3.
 
 Let $X$ be a Poisson random variable with mean $\lambda$. Which of the following parametric function is not estimable?
@@ -886,7 +886,7 @@ $$\bar{X} \pm t_{0.975,n-1}\frac{1}{\sqrt{n}}\,?$$
 answer: c
 type: MCQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=3 (options c); section=B; marks=3.
 
 Let $X_1, \ldots, X_7$ and $Y_1, \ldots, Y_9$ be two random samples drawn independently from two populations with continuous CDFs $F$ and $G$ respectively. Consider the Wald-Wolfowitz run test in the context of the following two sample testing problems: $H_0 : F(x) = G(x) \; \forall x$ vs. $H_1 : F(x) \ne G(x)$ for some $x$. If the random variable $R$ denotes the total number of runs in the combined ordered arrangement of the two given samples, then which of the following is true?
@@ -914,7 +914,7 @@ Consider the simple linear regression model $Y_i = \beta x_i + \epsilon_i$, for 
 answer: a
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1 (options a); section=B; marks=3.
 
 Suppose $\mathbf{X} = (X_1, X_2, X_3, X_4)^T$ has a multivariate normal $N_4(\mathbf{0}, I_2 \otimes \Sigma)$, where $I_2$ is the $2 \times 2$ identity matrix, $\otimes$ is the Kronecker product, and $\Sigma = \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}$. Define $Z = \begin{pmatrix} X_1 & X_2 \\ X_3 & X_4 \end{pmatrix}$ and $Q = ((Q_{ij})) = Z^T Z$. Suppose $\chi_n^2$ denotes a chi-square random variable with $n$ degrees of freedom, and $W_m(n, \Sigma)$ denotes a Wishart distribution of order $m$ with parameters $n$ and $\Sigma$. The distribution of $(Q_{11} + Q_{12} + Q_{21} + Q_{22})$ is
@@ -946,7 +946,7 @@ The mean vector and covariance matrix of $Y = (X_1, 5 - 2X_2)^T$ are
 answer: d
 type: MCQ
 topics: optimization/linear-programming
-difficulty: 2
+difficulty: 3
 note: Official key=4 (options d); section=B; marks=3.
 
 Consider the linear programming problem
@@ -966,7 +966,7 @@ where $A = \begin{pmatrix} -1 & -1 \\ 0 & 1 \\ -1 & 1 \\ 1 & 2 \\ 0 & -1 \end{pm
 answer: a, d
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $\{x_n\}$ be a sequence of positive real numbers. If $\sigma_n = \frac{1}{n}(x_1 + x_2 + \cdots + x_n)$, then which of the following are true? (Here lim sup denotes the limit supremum of a sequence.)
@@ -980,7 +980,7 @@ Let $\{x_n\}$ be a sequence of positive real numbers. If $\sigma_n = \frac{1}{n}
 answer: a, b
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Under which of the following conditions is the sequence $\{x_n\}$ of real numbers convergent?
@@ -994,7 +994,7 @@ Under which of the following conditions is the sequence $\{x_n\}$ of real number
 answer: b
 type: MCQ
 topics: real-analysis/function-sequences
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Which of the following are true?
@@ -1008,7 +1008,7 @@ Which of the following are true?
 answer: b, c, d
 type: MSQ
 topics: real-analysis/continuity
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Define a function $f : \mathbb{R} \to \mathbb{R}$ by
@@ -1026,7 +1026,7 @@ On which of the following subsets of $\mathbb{R}$, the restriction of $f$ is a c
 answer: a, b, c, d
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Define $f : \mathbb{R}^4 \to \mathbb{R}$ by $f(x,y,z,w) = xw - yz$. Which of the following statements are true?
@@ -1040,7 +1040,7 @@ Define $f : \mathbb{R}^4 \to \mathbb{R}$ by $f(x,y,z,w) = xw - yz$. Which of the
 answer: b, c
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Consider the following statements:
@@ -1062,7 +1062,7 @@ Which of the following options are true?
 answer: a, b, c, d
 type: MSQ
 topics: measure-theory/lebesgue
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Let $\mu$ denote the Lebesgue measure on $\mathbb{R}$ and $\mu^*$ be the associated Lebesgue outer measure. Let $A$ be a non-empty subset of $[0,1]$. Which of the following statements are true?
@@ -1076,7 +1076,7 @@ Let $\mu$ denote the Lebesgue measure on $\mathbb{R}$ and $\mu^*$ be the associa
 answer: b
 type: MCQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Consider the function $f : \mathbb{R}^2 \to \mathbb{R}$ defined by
@@ -1094,7 +1094,7 @@ Which of the following statements are true?
 answer: b, d
 type: MSQ
 topics: real-analysis/multivariable
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Suppose that $f : \mathbb{R}^n \to \mathbb{R}, n \geq 2$ is a $C^2$ function satisfying
@@ -1126,7 +1126,7 @@ Which of the following statements are true for an arbitrary normed linear space 
 answer: b, d
 type: MSQ
 topics: linear-algebra/vector-spaces
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Let $V$ be the vector space of all polynomials in one variable of degree at most 10 with real coefficients. Let $W_1$ be the subspace of $V$ consisting of polynomials of degree at most 5 and let $W_2$ be the subspace of $V$ consisting of polynomials such that the sum of their coefficients is 0. Let $W$ be the smallest subspace of $V$ containing both $W_1$ and $W_2$. Which of the following statements are true?
@@ -1140,7 +1140,7 @@ Let $V$ be the vector space of all polynomials in one variable of degree at most
 answer: a, c
 type: MSQ
 topics: linear-algebra/linear-maps
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $B$ be a $3 \times 5$ matrix with entries from $\mathbb{Q}$. Assume that $\{v \in \mathbb{R}^5 \mid Bv = 0\}$ is a three-dimensional real vector space. Which of the following statements are true?
@@ -1154,7 +1154,7 @@ Let $B$ be a $3 \times 5$ matrix with entries from $\mathbb{Q}$. Assume that $\{
 answer: b
 type: MCQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 Let $V$ be a finite dimensional real vector space and $T_1, T_2$ be two nilpotent operators on $V$. Let $W_1 = \{v \in V : T_1(v) = 0\}$ and $W_2 = \{v \in V : T_2(v) = 0\}$. Which of the following statements are FALSE?
@@ -1200,7 +1200,7 @@ Which of the following statements are true?
 answer: a, b
 type: MSQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $T : \mathbb{R}^3 \to \mathbb{R}^3$ be a linear transformation satisfying $T^3 - 3T^2 = -2I$, where $I : \mathbb{R}^3 \to \mathbb{R}^3$ is the identity transformation. Which of the following statements are true?
@@ -1225,7 +1225,7 @@ Let $V$ be an inner product space and let $v_1, v_2, v_3 \in V$ be an orthogonal
 answer: b, c
 type: MSQ
 topics: linear-algebra/canonical-forms
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Consider the following quadratic forms over $\mathbb{R}$
@@ -1243,7 +1243,7 @@ Which of the following statements are true?
 answer: d
 type: MCQ
 topics: complex-analysis/residues
-difficulty: 2
+difficulty: 3
 note: Official key=4 (option d); section=C; marks=4.75.
 
 Let $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ be the open unit disc and $C$ the positively oriented boundary $\{|z| = 1\}$. Fix a finite set $\{z_1, z_2, \ldots, z_n\} \subseteq \mathbb{D}$ of distinct points and consider the polynomial
@@ -1265,7 +1265,7 @@ Which of the following statements are true?
 answer: b, d
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Let $D = \{z \in \mathbb{C} : |z| < 1\}$. Consider the following statements.
@@ -1287,7 +1287,7 @@ Which of the following options are true?
 answer: a, b, c
 type: MSQ
 topics: complex-analysis/holomorphic
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $f : \{z : |z| < 1\} \to \{z : |z| \leq 1/2\}$ be a holomorphic function such that $f(0) = 0$. Which of the following statements are true?
@@ -1315,7 +1315,7 @@ Let $f(z)$ be an entire function on $\mathbb{C}$. Which of the following stateme
 answer: b, c, d
 type: MSQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Which of the following statements are correct?
@@ -1329,7 +1329,7 @@ Which of the following statements are correct?
 answer: a, d
 type: MSQ
 topics: algebra/groups
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $G$ be a group of order 2023. Which of the following statements are true?
@@ -1371,7 +1371,7 @@ Let $n \geq 1$ be a positive integer and $S_n$ the symmetric group on $n$ symbol
 answer: b, c
 type: MSQ
 topics: algebra/rings-fields
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Which of the following are maximal ideals of $\mathbb{Z}[X]$?
@@ -1385,7 +1385,7 @@ Which of the following are maximal ideals of $\mathbb{Z}[X]$?
 answer: c, d
 type: MSQ
 topics: algebra/galois-theory
-difficulty: 2
+difficulty: 3
 note: Official key=3,4 (options c, d); section=C; marks=4.75.
 
 Let $E$ be a finite algebraic Galois extension of $F$ with Galois group $G$. Which of the following statements are true?
@@ -1413,7 +1413,7 @@ Which of the following statements are correct ?
 answer: a, b, c
 type: MSQ
 topics: topology/metric-spaces
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Let $X = \prod_{n=1}^\infty [0,1]$, that is, the space of sequences $\{x_n\}_{n\geq 1}$ with $x_n \in [0,1], n \geq 1$. Define the metric $d : X \times X \to [0,\infty)$ by
@@ -1431,7 +1431,7 @@ Which of the following statements are true?
 answer: a, b, d
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,4 (options a, b, d); section=C; marks=4.75.
 
 Let $f \in C^{1}(\mathbb{R})$ be bounded. Let us consider the initial-value problem
@@ -1449,7 +1449,7 @@ Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Consider the following initial value problem (IVP),
@@ -1467,7 +1467,7 @@ Which of the following statements are correct?
 answer: b, c
 type: MSQ
 topics: ode/odes
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let us consider the following two initial value problems
@@ -1489,7 +1489,7 @@ Which of the following statements are true?
 answer: b, c, d
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=2,3,4 (options b, c, d); section=C; marks=4.75.
 
 Let $u \colon \mathbb{R}^{2} \to \mathbb{R}$ be the solution to the Cauchy problem:
@@ -1513,7 +1513,7 @@ Which of the following statements are true?
 answer: b, d
 type: MSQ
 topics: ode/pde
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Let $u = u(x,y)$ be the solution to the following Cauchy problem
@@ -1531,7 +1531,7 @@ Which of the following statements are true?
 answer: a
 type: MCQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Consider the following two sequences $\{a_{n}\}$ and $\{b_{n}\}$ given by
@@ -1551,7 +1551,7 @@ Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: real-analysis/sequences-series
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $f \colon \mathbb{R} \to \mathbb{R}$ be defined as $f(x) = \frac{1}{4} + x - x^{2}$. Given $a \in \mathbb{R}$, let us define the sequence $\{x_{n}\}$ by $x_{0} = a$ and $x_{n} = f(x_{n-1})$ for $n \ge 1$.
@@ -1567,7 +1567,7 @@ Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Suppose $y(x)$ is an extremal of the following functional
@@ -1587,7 +1587,7 @@ Which of the following statements are true?
 answer: a, c
 type: MSQ
 topics: optimization/variational-methods
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $y(x)$ and $z(x)$ be the stationary functions (extremals) of the variational problem
@@ -1607,7 +1607,7 @@ Which of the following statements are correct?
 answer: a, c
 type: MSQ
 topics: functional-analysis/operators
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Let $\lambda_{1} < \lambda_{2}$ be two real characteristic numbers for the following homogeneous integral equation:
@@ -1629,7 +1629,7 @@ Which of the following statements are true?
 answer: b, c
 type: MSQ
 topics: functional-analysis/operators
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $K \in C([0,1] \times [0,1])$ satisfy $|K(x,y)| < 1$ for all $x,y \in [0,1]$. For every $g \in C[0,1]$, let us consider the integral equation
@@ -1647,7 +1647,7 @@ Which of the following statements are true?
 answer: b
 type: MCQ
 topics: mechanics/lagrangian-hamiltonian
-difficulty: 2
+difficulty: 3
 note: Official key=2 (option b); section=C; marks=4.75.
 
 A point particle having unit mass is moving in $x$, $y$ plane having the Lagrangian as follows
@@ -1665,7 +1665,7 @@ What are the possible values of $p_{r}$ (conjugate momentum to radial coordinate
 answer: b, d
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Suppose $X_{1}, X_{2}, \ldots$ are independent and identically distributed $N(0,1)$ random variables and $Y_{n} = X_{1}^{4} + X_{2}^{4} + \cdots + X_{n}^{4}$. Which of the following probabilities converge to $\frac{1}{2}$ as $n \to \infty$?
@@ -1693,7 +1693,7 @@ Let $A$, $B$ be two events in a discrete probability space with $\mathbb{P}(A) >
 answer: a, d
 type: MSQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Let $n \ge 2$ be a positive integer. Consider a Markov chain on the state space $\{1,2,\cdots,n\}$ with a given transition probability matrix $P$. Let $I_{n}$ denote the identity matrix of order $n$. Which of the following statements are necessarily true?
@@ -1707,7 +1707,7 @@ Let $n \ge 2$ be a positive integer. Consider a Markov chain on the state space 
 answer: b, c
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $X_{i}$, for $i = 1,2,\ldots,2n$, $n \ge 1$, be independent random variables each distributed as $N(0,1)$. Which of the following statements are correct?
@@ -1735,7 +1735,7 @@ Let a continuous random variable $X$ follow $Uniform(-1,1)$. Define $Y = X^{2}$.
 answer: a
 type: MCQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1 (option a); section=C; marks=4.75.
 
 Let $X$ and $Y$ be independent Poisson random variables with parameters 2 and 3, respectively. Which of the following statements are correct?
@@ -1749,7 +1749,7 @@ Let $X$ and $Y$ be independent Poisson random variables with parameters 2 and 3,
 answer: a, c, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Let $\{X_{i} \colon 1 \le i \le 2n\}$ be independently and identically distributed normal random variables with mean $\mu$ and variance 1, and independent of a standard Cauchy random variable $W$. Which of the following statistics are consistent for $\mu$?
@@ -1763,7 +1763,7 @@ Let $\{X_{i} \colon 1 \le i \le 2n\}$ be independently and identically distribut
 answer: a, c
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 1
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Which of the following statements are true?
@@ -1777,7 +1777,7 @@ Which of the following statements are true?
 answer: a, b
 type: MSQ
 topics: probability/probability
-difficulty: 2
+difficulty: 3
 note: Official key=1,2 (options a, b); section=C; marks=4.75.
 
 Let $X_{1}$ and $X_{2}$ be two independent random variables such that $X_{1}$ follows a gamma distribution with mean 10 and variance 10, and $X_{2} \sim N(3,4)$. Let $f_{1}$ and $f_{2}$ denote the density functions of $X_{1}$ and $X_{2}$, respectively. Define a new random variable $Y$ so that for $y \in \mathbb{R}$, it has density function
@@ -1795,7 +1795,7 @@ Which of the following are true?
 answer: a, c, d
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=1,3,4 (options a, c, d); section=C; marks=4.75.
 
 Suppose under the null hypothesis $H$, $X \sim p$, where $p(x) = P(X = x) = 1/20$, $x \in \{1,2,\ldots,20\}$ and under the alternative hypothesis $K$, $X \sim q$ where $q(x) = P(X = x) = \frac{x}{210}$, $x \in \{1,2,\ldots,20\}$. Define two test functions $\phi$ and $\psi$ for testing $H$ against $K$ such that,
@@ -1817,7 +1817,7 @@ Which of the following statements are true?
 answer: a, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,4 (options a, d); section=C; marks=4.75.
 
 Suppose $X_{1}, X_{2}, \ldots, X_{n}$ are independently and identically distributed $N(0,\tau^{-2})$ random variables, for $\tau^{-2} > 0$. Let the prior distribution on $\tau^{2}$ have density $\pi(\tau^{2}) \propto (1/\tau^{2})^{\alpha}$ for some $\alpha > 0$. Which of the following are true?
@@ -1831,7 +1831,7 @@ Suppose $X_{1}, X_{2}, \ldots, X_{n}$ are independently and identically distribu
 answer: b, c
 type: MSQ
 topics: statistics/hypothesis-testing
-difficulty: 2
+difficulty: 3
 note: Official key=2,3 (options b, c); section=C; marks=4.75.
 
 Let $(X_{1},Y_{1}),\ldots,(X_{4},Y_{4})$ be a random sample from a continuous bivariate distribution function $F_{X,Y}$ with marginal distributions of $X$ and $Y$ being $F_{X}$ and $F_{Y}$ respectively. In order to test the null hypothesis $H_{0}$: '$X$ and $Y$ are independent' against the alternative $H_{1}$: '$X$ and $Y$ are positively associated', consider the Kendall sample correlation statistic
@@ -1853,7 +1853,7 @@ Assuming no ties, which of the following are true?
 answer: a, b, c
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3 (options a, b, c); section=C; marks=4.75.
 
 Consider the linear model $E(Y_{1}) = 2\beta_{1} - \beta_{2} - \beta_{3}$, $E(Y_{2}) = \beta_{2} - \beta_{4}$, $E(Y_{3}) = \beta_{2} + \beta_{3} - 2\beta_{4}$ with uncorrelated and homoscedastic random error. Which of the following linear parametric functions are estimable?
@@ -1867,7 +1867,7 @@ Consider the linear model $E(Y_{1}) = 2\beta_{1} - \beta_{2} - \beta_{3}$, $E(Y_
 answer: b, d
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=2,4 (options b, d); section=C; marks=4.75.
 
 Consider the multiple linear regression model $Y = X\beta + \epsilon$; where $Y$ is $n \times 1$ observed data vector with $n > 5$; $X$ is $n \times 5$ matrix of known constants with $rank(X) = 5$; $\beta = (\beta_{0},\beta_{1},\beta_{2},\beta_{3},\beta_{4})^{T}$ and $\epsilon = (\epsilon_{1},\ldots,\epsilon_{n})^{T}$, where $\epsilon_{i}$ for $i = 1,\ldots,n$ are independent and identically distributed $N(0,1)$ random variables. Consider testing of the linear hypothesis $H_{0} \colon \beta_{1} = \beta_{2} = \beta_{3} = \beta_{4} = c$, ($c$ a known constant) against the alternative $H_{1} \colon H_{0}$ is not true. Which of the following statements are true?
@@ -1881,7 +1881,7 @@ Consider the multiple linear regression model $Y = X\beta + \epsilon$; where $Y$
 answer: a, b, c, d
 type: MSQ
 topics: statistics/estimation
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Suppose that $X_{1},\ldots,X_{n},X_{n+1}$ is a random sample of size $n+1$, where $p > 2$ and $n > p+3$, from a multivariate normal population, $N_{p}(\mu,\Sigma)$; $\mu \in \mathbb{R}^{p}$ and $\Sigma > 0$. Let $\bar{X}_{n} = \frac{1}{n}\sum_{i=1}^{n} X_{i}$ and $(n-1)S = \sum_{i=1}^{n}(X_{i} - \bar{X}_{n})(X_{i} - \bar{X}_{n})^{T}$. Which of the following are correct?
@@ -1895,7 +1895,7 @@ Suppose that $X_{1},\ldots,X_{n},X_{n+1}$ is a random sample of size $n+1$, wher
 answer: a, b, c, d
 type: MSQ
 topics: statistics/regression
-difficulty: 2
+difficulty: 3
 note: Official key=1,2,3,4 (options a, b, c, d); section=C; marks=4.75.
 
 Let $Y_{i} = \alpha + \beta x_{i} + \epsilon_{i}$, $i = 1, 2, 3$, where $x_{i}$'s are fixed covariates, $\alpha$ and $\beta$ are unknown parameters and $\epsilon_{i}$'s are independently and identically distributed normal random variables with mean 0 and variance $\sigma^{2} > 0$. Given the following observations,
@@ -1927,7 +1927,7 @@ A cumulative hazard function $H(t)$ of a non-negative continuous random variable
 answer: a, c
 type: MSQ
 topics: statistics/stochastic-processes
-difficulty: 2
+difficulty: 3
 note: Official key=1,3 (options a, c); section=C; marks=4.75.
 
 Suppose that cars arrive at a petrol pump following a Poisson distribution at the rate of 10 per hour. The time to perform the refilling is exponentially distributed and the single available staff takes an average of 4 minutes to refill each car. Further assume that the cars leave immediately after refilling. Let $\alpha$ denote the probability of finding 3 or more cars waiting to refill and let $\beta$ denote the mean number of cars in the queue. Which of the following statements are correct?
