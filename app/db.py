@@ -209,6 +209,13 @@ CREATE TABLE IF NOT EXISTS thread_vote (
     value INTEGER NOT NULL CHECK (value IN (-1, 1)),
     PRIMARY KEY (post_id, user_id)
 );
+-- The problem bank's list as it was when a progress or bookmark filter was applied, so Previous/Next
+-- keep walking it while solving changes what the filter would match now (see queries.save_nav_list).
+CREATE TABLE IF NOT EXISTS nav_list (
+    id TEXT PRIMARY KEY,                            -- hash of problem_ids: the same list shares a row
+    problem_ids TEXT NOT NULL,                      -- JSON list, in the bank's order
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 JSON_COLUMNS = {
@@ -225,6 +232,7 @@ JSON_COLUMNS = {
     "thread_post": (),
     "problem_report": (),
     "thread_vote": (),
+    "nav_list": ("problem_ids",),
 }
 
 PAPERS_TABLES = ("paper", "topic", "problem")

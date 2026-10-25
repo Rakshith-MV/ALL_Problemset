@@ -94,6 +94,9 @@
       <dt>Time per question{% if s.time_change %} <span class="muted small">first {{ s.time_change.n }} vs latest {{ s.time_change.n }}</span>{% endif %}</dt>
       <dd>{{ change(s.time_change, 'time') }}</dd>
     </dl>
+    {% for n in s.pace_notes %}
+      <p class="pace-note pace-{{ n.kind }} small">{{ n.text }}</p>
+    {% endfor %}
     {% if s.accuracy_series or s.time_series %}
       <div class="sparks">
         {% if s.accuracy_series %}{{ chart(s.accuracy_series, 'accuracy', 'Accuracy over time') }}{% endif %}

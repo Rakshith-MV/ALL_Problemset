@@ -1,6 +1,7 @@
 """Read/write helpers shared by the views: problem lists, mocks, review validation."""
 
 import copy
+import hashlib
 import json
 import random
 import secrets
@@ -12,6 +13,7 @@ import yaml
 from . import analytics, cache, db, scoring
 
 SUBMIT_GRACE_SEC = 30          # network slack after a mock's deadline
+NAV_LIST_DAYS = 7              # a saved problem bank list (see save_nav_list) is kept this long
 TYPES = ("MCQ", "MSQ", "NAT", "TF", "SA")
 STATUSES = ("draft", "needs_review", "published")
 
@@ -225,6 +227,25 @@ def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
             continue
         out.append({**p, "solved": st, "bookmarked": p["id"] in marked})
     return out
+
+
+def save_nav_list(conn, ids):
+    """Keep a filtered list's problem ids for Previous/Next and return its token. The token is a
+    hash of the list, so loading the same list again reuses its row; old lists are dropped."""
+    data = json.dumps(ids)
+    token = hashlib.sha256(data.encode()).hexdigest()[:16]
+    added = conn.execute("INSERT OR IGNORE INTO nav_list (id, problem_ids) VALUES (?, ?)",
+                         (token, data)).rowcount
+    if added:
+        conn.execute("DELETE FROM nav_list WHERE created_at < datetime('now', ?)", (f"-{NAV_LIST_DAYS} days",))
+    conn.commit()
+    return token
+
+
+def nav_list(conn, token):
+    """The problem ids saved under token, or None once it has expired (or never existed)."""
+    row = db.get(conn, "nav_list", token) if token else None
+    return row["problem_ids"] if row else None
 
 
 def get_published_problem(conn, problem_id):

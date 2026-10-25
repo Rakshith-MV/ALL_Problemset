@@ -40,7 +40,7 @@
       <h2>By topic</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Topic</th><th>Accuracy</th><th>Correct / attempted</th><th>Avg time</th><th>Trend</th><th>Mastery</th></tr></thead>
+          <thead><tr><th>Topic</th><th>Accuracy <span class="muted small">(likely range)</span></th><th>Correct / attempted</th><th>Avg time</th><th>Trend</th><th>Mastery</th></tr></thead>
           <tbody>
             {% for t in insights %}
               <tr>
@@ -50,6 +50,7 @@
                   {% else %}
                     {% set acc = (t.accuracy * 100)|round|int %}
                     <span class="bar-cell"><span class="bar"><span style="width: {{ acc }}%"></span></span>{{ acc }}%</span>
+                    <span class="muted small" title="95% range for your true accuracy">{{ (t.accuracy_low * 100)|round|int }}–{{ (t.accuracy_high * 100)|round|int }}%</span>
                   {% endif %}
                 </td>
                 <td>{{ t.correct }} / {{ t.attempted }}</td>
@@ -60,12 +61,29 @@
                         'not enough data': 'Not enough data'}[t.trend] }}
                   </span>
                 </td>
-                <td>{{ t.mastery_score|round|int ~ '%' if t.mastery_score is not none else '—' }}</td>
+                <td><span title="Raw: {{ t.mastery_score|round|int }}%. Adjusted towards your overall average while you have few answers.">{{ t.mastery_adjusted|round|int }}%</span></td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
+    </section>
+  {% endif %}
+
+  {% if advice %}
+    <section class="attempt-advice">
+      <h2>Attempt or skip?</h2>
+      <p class="muted small">From your finished mocks with negative marking: when does answering pay off?</p>
+      <ul class="history">
+        {% for a in advice %}
+          <li>
+            <span>{{ a.name }}</span>
+            <span class="chip {{ {'skip': 'trend-declining', 'attempt': 'trend-improving', 'balanced': 'trend-steady'}[a.verdict] }}">
+              {{ {'skip': 'Skip more', 'attempt': 'Attempt more', 'balanced': 'Balanced'}[a.verdict] }}</span>
+            <span class="muted small">{{ a.message }}</span>
+          </li>
+        {% endfor %}
+      </ul>
     </section>
   {% endif %}
 
@@ -77,7 +95,7 @@
         {% for t in weak %}
           <li>
             <span>{{ t.name }}</span>
-            <span class="muted small">{{ (t.accuracy * 100)|round|int }}% accuracy over {{ t.attempted }} attempts</span>
+            <span class="muted small">{{ (t.accuracy * 100)|round|int }}% accuracy over {{ t.attempted }} attempts (likely {{ (t.accuracy_low * 100)|round|int }}–{{ (t.accuracy_high * 100)|round|int }}%)</span>
             <a class="button" href="{{ url_for('main.browse', topic=t.topic_id) }}">Practice</a>
           </li>
         {% endfor %}

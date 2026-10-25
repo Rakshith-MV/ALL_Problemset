@@ -233,6 +233,31 @@ def test_solved_filter_and_prev_next(client):
     assert re.search(r"\d+ of \d+", page) and "tifr-gs-2025-math-a13" not in page   # next stays within the filter
 
 
+def test_prev_next_walk_the_list_as_filtered(client):
+    first = "tifr-gs-2025-math-a1"
+    links = [h.replace("&amp;", "&") for h in
+             re.findall(r'href="(/problem/[^"]+)" class="problem-card"', html(client.get("/?solved=unsolved&shown=1000")))]
+    assert all("list=" in h for h in links)
+    i = next(i for i, h in enumerate(links) if h.startswith(f"/problem/{first}?"))
+    pos, total = map(int, re.search(r"(\d+) of (\d+)", html(client.get(links[i]))).groups())
+    client.post(f"/problem/{first}", data={"choice": "0"})            # solved: "unsolved" no longer matches it
+    page = html(client.get(links[i + 1])).replace("&amp;", "&")
+    assert f'href="{links[i]}">Previous' in page                        # still in the list it was picked from
+    assert f"{pos + 1} of {total}" in page                              # same list, same place
+    assert "list=" not in html(client.get("/?topic=number-theory"))     # no progress filter: nothing saved
+
+
+def test_problem_opened_without_filters_counts_within_the_banks_filter(client):
+    page = html(client.get("/?topic=number-theory"))
+    total = int(re.search(r"(\d+) problems?", page).group(1))
+    inside = re.search(r'href="/problem/([^"?]+)\?', page).group(1)
+    assert re.search(rf"\d+ of {total}<", html(client.get(f"/problem/{inside}")))      # e.g. from Bookmarks
+    outside = next(p for p in ("tifr-gs-2025-math-a13", "tifr-gs-2025-math-a1") if p not in page)
+    assert f" of {PUBLISHED}<" in html(client.get(f"/problem/{outside}"))              # not in it: all problems
+    client.get("/")
+    assert f" of {PUBLISHED}<" in html(client.get(f"/problem/{inside}"))               # filters cleared
+
+
 def test_unpublished_hidden(client):
     assert client.get("/problem/held-test-2030-a1").status_code == 404
     assert client.post("/problem/held-test-2030-a1", data={"choice": "0"}).status_code == 404
@@ -1632,3 +1657,66 @@ def test_report_lands_on_review(app, admin):
     a.post(f"/review/reports/{rid}", data={"action": "reopen"})
     assert "User reports (3 open)" in html(a.get("/review"))
     assert c.post(f"/review/reports/{rid}", data={"action": "dismiss"}).status_code == 302   # not for students
+
+
+# ---------------------------------------------------------------- profile analysis: confidence, pace, attempt advice
+
+def test_wilson_interval_is_wide_for_small_samples():
+    low, high = analytics.wilson(1, 3)
+    assert low < 0.1 and high > 0.7              # 1 of 3 says very little
+    low, high = analytics.wilson(90, 100)
+    assert 0.8 < low < 0.9 < high < 0.96
+    assert analytics.wilson(0, 0) == (0.0, 1.0)
+
+
+def test_pace_notes_flag_rushed_wrong_and_slow_right():
+    wrong = [{"correct": False, "time_sec": 10}] * 4 + [{"correct": False, "time_sec": 170}]
+    notes = analytics._pace_notes(wrong, [180] * 5)
+    assert [n["kind"] for n in notes] == ["rush"]
+    right = [{"correct": True, "time_sec": 400}] * 4
+    assert [n["kind"] for n in analytics._pace_notes(right, [180] * 4)] == ["slow"]
+    assert analytics._pace_notes([{"correct": False, "time_sec": 10}] * 2, [180] * 2) == []   # too few to say
+
+
+def test_weak_topics_need_confidently_low_accuracy(app):
+    with app.app_context():
+        conn = db.get_db()
+        conn.execute("INSERT INTO user(email, password_hash) VALUES ('w@test.com', 'x')")
+        uid = conn.execute("SELECT id FROM user WHERE email = 'w@test.com'").fetchone()[0]
+        for tid, correct, n in (("t-lucky", 1, 3), ("t-bad", 0, 6)):
+            conn.execute("INSERT INTO user_topic_stats (user_id, topic_id, attempted, correct, weighted_correct, "
+                         "weighted_total, total_time_sec, timed_attempts, recent_attempted, recent_correct) "
+                         "VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, ?)", (uid, tid, n, correct, correct, n, n, correct))
+        weak, _ = analytics.recommendations(conn, uid)
+        ids = {t["topic_id"] for t in weak}
+        assert "t-bad" in ids and "t-lucky" not in ids
+        adj = {t["topic_id"]: t for t in analytics.topic_insights(conn, uid)}
+        assert adj["t-bad"]["mastery_score"] == 0
+        assert adj["t-bad"]["mastery_adjusted"] > 0     # not a flat 0% on a handful of answers
+
+
+def test_attempt_advice_uses_break_even_from_the_mock_rules(client, app):
+    client.get("/")
+    with app.app_context():
+        conn = db.get_db()
+        conn.execute("INSERT INTO user(email, password_hash) VALUES ('adv@test.com', 'x')")
+        uid = conn.execute("SELECT id FROM user WHERE email = 'adv@test.com'").fetchone()[0]
+        probs = [p for p in queries.published(conn) if analytics.subjects_of(p) == ["linear-algebra"]][:10]
+        assert len(probs) == 10
+        rules = {"by_type": {p["type"]: {"correct": 1, "wrong": -2, "blank": 0} for p in probs}}   # break-even 2/3
+
+        def mock(mid, outcomes):
+            qs = [{"problem_id": p["id"], "section": "A", "outcome": o} for p, o in zip(probs, outcomes)]
+            db.insert(conn, "mock", {"id": mid, "client_id": "c", "user_id": uid, "kind": "replay", "title": "t",
+                                     "problem_ids": [p["id"] for p in probs], "sections": [],
+                                     "duration_min": 10, "scoring_rules": rules, "started_at": 0, "deadline": 1,
+                                     "submitted_at": 1, "result": {"questions": qs}})
+        mock("m1", ["wrong"] * 8 + ["correct"] * 2)
+        advice = {a["id"]: a for a in analytics.attempt_advice(conn, uid)}
+        assert advice["linear-algebra"]["breakeven"] == pytest.approx(2 / 3)
+        assert advice["linear-algebra"]["verdict"] == "skip"      
+
+        conn.execute("DELETE FROM mock")
+        mock("m2", ["correct"] * 6 + ["blank"] * 4)
+        advice = {a["id"]: a for a in analytics.attempt_advice(conn, uid)}
+        assert advice["linear-algebra"]["verdict"] == "attempt"     # all right, 40% left blank

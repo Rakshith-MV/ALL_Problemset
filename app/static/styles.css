@@ -949,3 +949,7 @@ label.setting-name { color: var(--text); font-size: 1rem; }
 .spark .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .spark .hit { fill: transparent; }
 .spark .pt:hover .dot { r: 5.5; }
+
+.pace-note { margin: .5rem 0 0; padding: .4rem .6rem; border-left: 3px solid var(--border, #ccc); }
+.pace-rush { border-left-color: #c0392b; }
+.pace-slow { border-left-color: #d68910; }

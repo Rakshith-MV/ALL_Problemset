@@ -5,11 +5,12 @@ import re
 import secrets
 import time
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode
 
 from flask import (Blueprint, abort, current_app, flash, g, jsonify, make_response, redirect,
                    render_template, request, session, url_for)
 from flask_login import current_user
+from werkzeug.datastructures import MultiDict
 
 from . import analytics, bookmarks, community, db, notes, queries, reports, scoring, settings, subjects
 from .admin import admin_required
@@ -29,15 +30,17 @@ def current_user_id():
     return current_user.id if current_user.is_authenticated else None
 
 
-def current_filters():
-    f = {k: request.args.get(k, "") for k in FILTERS}
-    f.update({k: list(dict.fromkeys(v for v in request.args.getlist(k) if v)) for k in MULTI_FILTERS})
+def current_filters(args=None):
+    args = request.args if args is None else args
+    f = {k: args.get(k, "") for k in FILTERS}
+    f.update({k: list(dict.fromkeys(v for v in args.getlist(k) if v)) for k in MULTI_FILTERS})
     f["part"] = "aptitude" if f["part"] == "aptitude" else ""      # "" = the subject questions
     return f
 
 
-def filter_qs(f):
-    return urlencode({k: v for k, v in f.items() if v}, doseq=True)
+def filter_qs(f, nav=""):
+    """Query string for links to problems: the filters, plus the saved list's token (see browse)."""
+    return urlencode({**{k: v for k, v in f.items() if v}, **({"list": nav} if nav else {})}, doseq=True)
 
 
 def parse_elapsed(form):
@@ -79,23 +82,46 @@ def browse():
     items = queries.list_problems(conn, f, user_id=current_user_id(), cid=g.cid, subject=subject)
     names = queries.topic_names(conn)
     total = len(items)
+    # Solving or bookmarking changes what these filters match, so Previous/Next walk the list as it
+    # is now, saved, instead of working it out again on every problem.
+    nav = queries.save_nav_list(conn, [p["id"] for p in items]) if f["solved"] or f["bookmarked"] else ""
     if request.args.get("fragment"):        # "View more": just the next page of cards
         start = max(request.args.get("offset", 0, type=int), 0)
         page = items[start:start + PAGE_SIZE]
-        resp = make_response(render_template("_problem_cards.html", items=page, qs=filter_qs(f), names=names))
+        resp = make_response(render_template("_problem_cards.html", items=page, qs=filter_qs(f, nav), names=names))
         resp.headers["X-Remaining"] = str(max(total - start - len(page), 0))
         resp.headers["Cache-Control"] = "private, no-cache"     # revalidate: progress chips change
         resp.add_etag()
         return resp.make_conditional(request)
+    # A problem opened from elsewhere (Bookmarks, Notebook, a redirect) still counts within this list.
+    session["bank"] = filter_qs(f, nav)
     # Without JavaScript "View more" is a link that asks for a longer first page.
-    shown = min(max(request.args.get("shown", PAGE_SIZE, type=int), PAGE_SIZE), max(total, PAGE_SIZE))
+    shown =min(max(request.args.get("shown", PAGE_SIZE, type=int), PAGE_SIZE), max(total, PAGE_SIZE))
     filters = {k: v for k, v in f.items() if v}
-    return render_template("browse.html", items=items[:shown], f=f, qs=filter_qs(f), total=total,
+    return render_template("browse.html", items=items[:shown], f=f, qs=filter_qs(f, nav), total=total,
                            remaining=max(total - shown, 0), page_size=PAGE_SIZE,
                            more_args={**filters, "shown": shown + PAGE_SIZE},
                            frag_args={**filters, "fragment": 1, "offset": shown},
                            fv=queries.filter_values(conn, aptitude=f["part"] == "aptitude", subject=subject),
                            names=names)
+
+
+def problem_nav(conn, problem, args, user_id):
+    """Where problem sits in the list that args (filters, and a saved list's token) describe:
+    ({pos, count, prev, next}, query string for links that stay in that list). pos is -1 if it isn't there."""
+    f = current_filters(args)
+    if problem["aptitude"]:
+        f["part"] = "aptitude"          # previous/next stay within the aptitude questions
+    nav_id = args.get("list", "")
+    ids = queries.nav_list(conn, nav_id)          # the list saved when the filter was applied
+    if ids is None or problem["id"] not in ids:   # none, or expired: the filtered list as it is now
+        nav_id = ""
+        ids = [p["id"] for p in queries.list_problems(conn, f, user_id=user_id, cid=g.cid,
+                                                      subject=subjects.current_id())]
+    pos = ids.index(problem["id"]) if problem["id"] in ids else -1
+    return ({"pos": pos, "count": len(ids),
+             "prev": ids[pos - 1] if pos > 0 else None,
+             "next": ids[pos + 1] if 0 <= pos < len(ids) - 1 else None}, filter_qs(f, nav_id))
 
 
 @bp.route("/problem/<pid>", methods=["GET", "POST"])
@@ -105,16 +131,15 @@ def solve(pid):
     if problem is None:
         abort(404)
     subjects.follow_problem(problem)
-    f = current_filters()
-    if problem["aptitude"]:
-        f["part"] = "aptitude"          # previous/next stay within the aptitude questions
     user_id = current_user_id()
-    ids = [p["id"] for p in queries.list_problems(conn, f, user_id=user_id, cid=g.cid,
-                                                  subject=subjects.current_id())]
-    pos = ids.index(pid) if pid in ids else -1
-    nav = {"pos": pos, "count": len(ids),
-           "prev": ids[pos - 1] if pos > 0 else None,
-           "next": ids[pos + 1] if 0 <= pos < len(ids) - 1 else None}
+    # Previous/next and "n of N" follow the filters in the link; a link without any (from Bookmarks,
+    # the Notebook, a redirect) uses the problem bank's last filters, and failing that all problems.
+    linked = any(request.args.get(k) for k in (*FILTERS, "list"))
+    sources = [request.args if linked else MultiDict(parse_qsl(session.get("bank", ""))), MultiDict()]
+    for args in sources:
+        nav, qs = problem_nav(conn, problem, args, user_id)
+        if nav["pos"] >= 0:
+            break
 
     timer = settings.question_timer()       # None unless a logged-in student turned timing on
     solved = queries.attempt_summary(conn, user_id=user_id, cid=g.cid).get(pid, False)
@@ -150,7 +175,7 @@ def solve(pid):
                             "AND problem_id = ? ORDER BY id DESC LIMIT 1", (g.cid, pid)).fetchone()
     paper = db.get(conn, "paper", problem["paper_id"]) if problem["paper_id"] else None
     return render_template(
-        "solve.html", p=problem, paper=paper, nav=nav, qs=filter_qs(f), result=result, error=error,
+        "solve.html", p=problem, paper=paper, nav=nav, qs=qs, result=result, error=error,
         timer=timer, time_taken=time_taken,
         chosen=chosen if problem["type"] not in ("NAT", "SA") else [],
         nat_value=(chosen[0] if chosen and problem["type"] in ("NAT", "SA") else None),

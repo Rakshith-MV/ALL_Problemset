@@ -125,6 +125,7 @@ def profile():
     insights = analytics.topic_insights(conn, current_user.id, subject)
     weak, untouched = analytics.recommendations(conn, current_user.id, subject=subject)
     overall, areas = analytics.subject_progress(conn, current_user.id, subject)
+    advice = analytics.attempt_advice(conn, current_user.id, subject)
     return render_template("profile.html", insights=insights, weak=weak, untouched=untouched,
-                           overall=overall, subjects=areas,
+                           overall=overall, subjects=areas, advice=advice,
                            timer_on=settings.question_timer() is not None)

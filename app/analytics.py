@@ -9,7 +9,7 @@ and as a check that the incremental path hasn't drifted.
 
 import math
 
-from . import db
+from . import db, scoring
 
 DIFFICULTY_WEIGHT = {1: 1, 2: 1.5, 3: 2}
 RECENT_WINDOW = 20      # attempts; older ones are decayed out, not dropped outright
@@ -17,6 +17,25 @@ RECENT_DECAY = 0.9
 TREND_THRESHOLD = 0.05  # +/- 5 points of accuracy to call it improving/declining
 MIN_RECENT_FOR_TREND = 5
 MIN_ATTEMPTS_FOR_WEAK = 3
+WEAK_CEILING = 0.75     # "weak" only when even the optimistic end of a topic's accuracy range is below this
+PRIOR_WEIGHT = 3.0      # pseudo-answers (difficulty-weighted) of the student's own average blended into each topic
+RUSH_FRACTION = 0.25    # a wrong answer inside this share of the time budget looks like a guess or slip
+SLOW_FACTOR = 1.5       # a right answer over this multiple of the budget looks shaky
+MIN_PACE_SAMPLE = 3     # timed wrong (or right) answers needed before a pace note is worth showing
+MIN_ADVICE_QUESTIONS = 8
+BLANK_SHARE_HIGH = 0.15
+
+
+def wilson(correct, n, z=1.96):
+    """95% Wilson score interval for a success rate -> (low, high); (0, 1) when n == 0.
+    Unlike raw accuracy it shows how little 1 right out of 3 proves."""
+    if n <= 0:
+        return 0.0, 1.0
+    p = correct / n
+    denom = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denom
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
 
 
 def _weight(difficulty):
@@ -117,24 +136,36 @@ def _topic_subjects(conn):
 
 
 def topic_insights(conn, user_id, subject=None):
-    """[{topic_id, name, accuracy, attempted, correct, avg_time_sec, trend, trend_delta, mastery_score}, ...]
-    subject, when given, keeps to the topics in that subject's tree."""
+    """[{topic_id, name, accuracy, accuracy_low, accuracy_high, attempted, correct, avg_time_sec, trend,
+    trend_delta, mastery_score, mastery_adjusted}, ...]
+
+    accuracy_low/high: the 95% range the true accuracy plausibly lies in. mastery_score is the raw
+    difficulty-weighted figure; mastery_adjusted blends in the student's own average so a topic with
+    a couple of answers doesn't read as 0% or 100%. subject, when given, keeps to the topics in that
+    subject's tree."""
     names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
     in_subject = _topic_subjects(conn)
     rows = conn.execute("SELECT * FROM user_topic_stats WHERE user_id = ? ORDER BY topic_id", (user_id,)).fetchall()
+    total_w = sum(r["weighted_total"] for r in rows)
+    prior = sum(r["weighted_correct"] for r in rows) / total_w if total_w else 0.5
     out = []
     for row in rows:
         if subject is not None and in_subject.get(row["topic_id"]) != subject:
             continue
         trend, delta = _trend(row)
+        low, high = wilson(row["correct"], row["attempted"])
         out.append({
             "topic_id": row["topic_id"],
             "name": names.get(row["topic_id"], row["topic_id"]),
             "attempted": row["attempted"],
             "correct": row["correct"],
             "accuracy": row["correct"] / row["attempted"] if row["attempted"] else None,
+            "accuracy_low": low,
+            "accuracy_high": high,
             "avg_time_sec": row["total_time_sec"] / row["timed_attempts"] if row["timed_attempts"] else None,
             "mastery_score": 100 * row["weighted_correct"] / row["weighted_total"] if row["weighted_total"] else None,
+            "mastery_adjusted": 100 * (row["weighted_correct"] + PRIOR_WEIGHT * prior)
+                                / (row["weighted_total"] + PRIOR_WEIGHT),
             "trend": trend,
             "trend_delta": delta,
         })
@@ -155,7 +186,8 @@ def recommendations(conn, user_id, limit=5, subject=None):
     insights = topic_insights(conn, user_id, subject)
     seen = {t["topic_id"] for t in insights}
 
-    weak = [t for t in insights if t["attempted"] >= MIN_ATTEMPTS_FOR_WEAK and t["accuracy"] is not None]
+    weak = [t for t in insights if t["attempted"] >= MIN_ATTEMPTS_FOR_WEAK and t["accuracy"] is not None
+            and t["accuracy_high"] < WEAK_CEILING]
     weak.sort(key=lambda t: (1 - t["accuracy"]) * math.log1p(t["attempted"]), reverse=True)
 
     all_topics = db.query(conn, "topic")
@@ -231,6 +263,22 @@ def _buckets(values):
     return [{"mean": _mean(values[a:b]), "from": a + 1, "to": b} for a, b in zip(edges, edges[1:])]
 
 
+def _pace_notes(timed, budgets):
+    """Observations on how answers split by speed -> [{kind, text}], kind 'rush' or 'slow'."""
+    wrong = [(a, b) for a, b in zip(timed, budgets) if not a["correct"]]
+    right = [(a, b) for a, b in zip(timed, budgets) if a["correct"]]
+    notes = []
+    rushed = sum(a["time_sec"] < RUSH_FRACTION * b for a, b in wrong)
+    if len(wrong) >= MIN_PACE_SAMPLE and rushed / len(wrong) >= 0.4:
+        notes.append({"kind": "rush", "text": f"{rushed} of your {len(wrong)} timed wrong answers came in under "
+                      f"{round(RUSH_FRACTION * 100)}% of the time budget: likely guesses or slips. Slow down and re-read."})
+    slow = sum(a["time_sec"] > SLOW_FACTOR * b for a, b in right)
+    if len(right) >= MIN_PACE_SAMPLE and slow / len(right) >= 0.4:
+        notes.append({"kind": "slow", "text": f"{slow} of your {len(right)} timed right answers took over "
+                      f"{SLOW_FACTOR:g}x the time budget: correct but slow. Drill these for speed."})
+    return notes
+
+
 def _summarise(answers, problems, budgets, total):
     correct = [1.0 if a["correct"] else 0.0 for a in answers]
     timed = [a for a in answers if a["time_sec"] > 0]
@@ -238,7 +286,8 @@ def _summarise(answers, problems, budgets, total):
     solved = len({a["problem_id"] for a in answers if a["correct"]})
     accuracy = _mean(correct)
     avg_time = _mean(times)
-    budget = _mean([budgets.get(problems[a["problem_id"]]["paper_id"], DEFAULT_BUDGET_SEC) for a in timed])
+    per_answer_budget = [budgets.get(problems[a["problem_id"]]["paper_id"], DEFAULT_BUDGET_SEC) for a in timed]
+    budget = _mean(per_answer_budget)
     return {
         "total": total, "solved": solved, "answers": len(answers), "correct": int(sum(correct)),
         "accuracy": accuracy, "avg_time_sec": avg_time, "timed": len(times), "budget_sec": budget,
@@ -248,6 +297,7 @@ def _summarise(answers, problems, budgets, total):
             "accuracy": accuracy or 0,
             "speed": min(1.0, budget / avg_time) if avg_time else 0,
         },
+        "pace_notes": _pace_notes(timed, per_answer_budget),
         "accuracy_change": _compare(correct),
         "time_change": _compare(times),
         "accuracy_series": _buckets(correct),
@@ -287,3 +337,69 @@ def subject_progress(conn, user_id, subject=None):
     subjects.sort(key=lambda s: (-s["answers"], s["name"]))
     overall = _summarise(history, problems, budgets, len(pub)) if history else None
     return overall, subjects
+
+
+# ---------------------------------------------------------------- attempt-or-skip advice (mocks)
+
+def attempt_advice(conn, user_id, subject=None):
+    """Per subject, over finished mocks with negative marking: is the student's accuracy above the
+    break-even point, wrong_penalty / (right_marks + wrong_penalty)? Below it, answering loses marks on
+    average; well above it, leaving questions blank gives marks away.
+    -> [{id, name, attempted, correct, blank, accuracy, low, high, breakeven, verdict, message}],
+    verdict 'skip' | 'attempt' | 'balanced'. Subjects without negative marking, or with few questions, are left out.
+    subject, when given (a subject id, see app/subjects.py), keeps to the questions in that subject's papers."""
+    problems = {p["id"]: p for p in db.query(conn, "problem")}
+    if subject is not None:
+        papers = {r["id"] for r in conn.execute("SELECT id FROM paper WHERE subject_id = ?", (subject,))}
+        problems = {pid: p for pid, p in problems.items() if p["paper_id"] in papers}
+    names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
+    names[APTITUDE_SUBJECT] = "General aptitude"
+    acc = {}
+    for mock in db.query(conn, "mock", "WHERE user_id = ? AND result IS NOT NULL", (user_id,)):
+        for q in mock["result"]["questions"]:
+            p = problems.get(q["problem_id"])
+            if not p:
+                continue
+            rule = scoring.rule_for({**p, "source": {**(p.get("source") or {}), "section": q.get("section")}},
+                                    mock["scoring_rules"])
+            penalty = -rule["wrong"]
+            if penalty <= 0 or rule["correct"] <= 0:
+                continue
+            breakeven = penalty / (rule["correct"] + penalty)
+            for s in subjects_of(p):
+                a = acc.setdefault(s, {"correct": 0, "wrong": 0, "blank": 0, "be_sum": 0.0, "n": 0})
+                a[q["outcome"]] += 1
+                a["be_sum"] += breakeven
+                a["n"] += 1
+
+    def pct(x):
+        return f"{round(x * 100)}%"
+
+    out = []
+    for s, a in acc.items():
+        attempted = a["correct"] + a["wrong"]
+        if a["n"] < MIN_ADVICE_QUESTIONS or attempted == 0:
+            continue
+        breakeven = a["be_sum"] / a["n"]
+        accuracy = a["correct"] / attempted
+        low, high = wilson(a["correct"], attempted)
+        blank_share = a["blank"] / a["n"]
+        if high < breakeven:
+            verdict = "skip"
+            msg = (f"Right {pct(accuracy)} of the time when you answer, below the {pct(breakeven)} break-even for this "
+                   f"marking scheme, so guesses cost marks. Skip questions you aren't fairly sure of.")
+        elif accuracy > breakeven + 0.05 and blank_share >= BLANK_SHARE_HIGH:
+            verdict = "attempt"
+            msg = (f"You left {pct(blank_share)} blank but are right {pct(accuracy)} when you answer (break-even is "
+                   f"{pct(breakeven)}). Attempting more of these should raise your score.")
+        else:
+            verdict = "balanced"
+            msg = (f"Right {pct(accuracy)} when answered, break-even {pct(breakeven)}, "
+                   f"{pct(blank_share)} left blank: about right.")
+        out.append({"id": s, "name": names.get(s, s.replace("-", " ").capitalize()),
+                    "attempted": attempted, "correct": a["correct"], "blank": a["blank"],
+                    "accuracy": accuracy, "low": low, "high": high, "breakeven": breakeven,
+                    "verdict": verdict, "message": msg})
+    order = {"skip": 0, "attempt": 1, "balanced": 2}
+    out.sort(key=lambda r: (order[r["verdict"]], -r["attempted"], r["name"]))
+    return out
