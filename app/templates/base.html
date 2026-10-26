@@ -12,7 +12,7 @@
   {% set ep = request.endpoint or '' %}
   <header class="site-header">
     <div class="site-header-inner">
-      <a href="{{ url_for('main.browse') }}" class="brand">GS Practice</a>
+      <a href="{{ url_for('main.home') }}" class="brand">GS Practice</a>
       <nav>
         <a href="{{ url_for('main.browse') }}" class="{{ 'active' if ep in ('main.browse', 'main.solve') }}">Browse</a>
         <a href="{{ url_for('main.mock_home') }}" class="{{ 'active' if ep.startswith('main.mock') }}">Mock<span class="wide-only"> exams</span></a>
@@ -94,6 +94,12 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
+{% block footer %}
+  <footer class="site-footer">
+    {# Payment options (UPI, Ko-fi, ...) go here once they are set up. #}
+    <p>Finding this useful? Help me buy a GPU <span class="muted">(or a coffee is fine ;)</span></p>
+  </footer>
+{% endblock %}
 <script src="{{ url_for('static', filename='js/common.js') }}"
         data-katex="{{ url_for('static', filename='katex/katex.min.js') }}"></script>
 {% block scripts %}{% endblock %}

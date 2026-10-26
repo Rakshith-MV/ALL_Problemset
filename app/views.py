@@ -1,4 +1,4 @@
-"""All pages: Browse, Solve, Mock (start, exam, results) and Review."""
+"""All pages: Home, Browse, Solve, Mock (start, exam, results) and Review."""
 
 import json
 import re
@@ -70,9 +70,42 @@ def parse_response(problem, form):
     return picked or None
 
 
-# ---------------------------------------------------------------- browse + solve
+# ---------------------------------------------------------------- home
+
+# Floating on the home page (static/js/home.js), a few at a time, picked at random.
+QUOTES = [
+    ("Judiciously chosen problems can be the best way of guiding the learner toward enlightenment.",
+     "Ravi Vakil, The Rising Sea"),
+    ("The only way to learn mathematics is to do mathematics.", "Paul Halmos"),
+    ("It is impossible to overstate the importance of problems in mathematics.", "Howard Eves"),
+    ("I do believe that problems are the heart of mathematics.", "Paul Halmos"),
+    ("Don't just read it; fight it! Ask your own questions, look for your own examples.", "Paul Halmos"),
+    ("Solving problems is a practical art, like swimming, or skiing, or playing the piano: "
+     "you can learn it only by imitation and practice.", "George Pólya"),
+    ("If you can't solve a problem, then there is an easier problem you can solve: find it.", "George Pólya"),
+    ("A great discovery solves a great problem, but there is a grain of discovery in the solution "
+     "of any problem.", "George Pólya, How to Solve It"),
+    ("As long as a branch of science offers an abundance of problems, so long is it alive.", "David Hilbert"),
+    ("We must know. We will know.", "David Hilbert"),
+    ("There is no royal road to geometry.", "Euclid"),
+    ("It is not knowledge, but the act of learning, not possession but the act of getting there, "
+     "which grants the greatest enjoyment.", "Carl Friedrich Gauss"),
+    ("Young man, in mathematics you don't understand things. You just get used to them.",
+     "John von Neumann"),
+    ("A mathematician is a machine for turning coffee into theorems.", "Alfréd Rényi"),
+]
+
 
 @bp.get("/")
+def home():
+    if request.args:                    # an old Problem bank link, from when it lived at /
+        return redirect(url_for("main.browse", **request.args.to_dict(flat=False)))
+    return render_template("home.html", quotes=QUOTES)
+
+
+# ---------------------------------------------------------------- browse + solve
+
+@bp.get("/browse")
 def browse():
     conn = get_db()
     f = current_filters()

@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "ingest"))
 
 from app import analytics, create_app, db, papers, queries  # noqa: E402
+from app.views import QUOTES  # noqa: E402
 from parse_latex_md import parse_paper_md  # noqa: E402
 
 # Answer keys as marked in the official question-paper PDFs (GS2017_QP_MTH.pdf ...
@@ -173,11 +174,11 @@ def test_csv_to_paper_round_trips(tmp_path):
 # ---------------------------------------------------------------- browse + solve
 
 def test_browse_and_filters(client, app):
-    page = html(client.get("/"))
+    page = html(client.get("/browse"))
     assert cards(page) == PUBLISHED
-    assert cards(html(client.get("/?exam=TIFR GS Mathematics&year=2026"))) == 40
-    la = cards(html(client.get("/?topic=linear-algebra")))
-    sub = cards(html(client.get("/?topic=linear-algebra/eigenvalues")))
+    assert cards(html(client.get("/browse?exam=TIFR GS Mathematics&year=2026"))) == 40
+    la = cards(html(client.get("/browse?topic=linear-algebra")))
+    sub = cards(html(client.get("/browse?topic=linear-algebra/eigenvalues")))
     assert 0 < sub < la
     with app.app_context():
         tf = queries.list_problems(db.get_db(), {"type": "TF", "difficulty": "1"}, cid="x")
@@ -188,11 +189,11 @@ def test_browse_and_filters(client, app):
 
 def test_browse_multiple_values_per_filter(client, app):
     def count(qs):
-        return cards(html(client.get("/?" + qs)))
+        return cards(html(client.get("/browse?" + qs)))
     exam = "exam=TIFR GS Mathematics"
     y25, y26 = count(f"{exam}&year=2025"), count(f"{exam}&year=2026")
     assert y25 and y26
-    both = html(client.get(f"/?{exam}&year=2025&year=2026"))
+    both = html(client.get(f"/browse?{exam}&year=2025&year=2026"))
     assert cards(both) == y25 + y26           # several values are OR-ed
     assert 'value="2025" checked' in both and 'value="2026" checked' in both
     assert "2 selected" in both
@@ -225,10 +226,10 @@ def test_blank_answer_is_not_graded(client):
 def test_solved_filter_and_prev_next(client):
     pid = "tifr-gs-2025-math-a1"
     client.post(f"/problem/{pid}", data={"choice": "1"})
-    assert cards(html(client.get("/?solved=attempted"))) == 1
+    assert cards(html(client.get("/browse?solved=attempted"))) == 1
     client.post(f"/problem/{pid}", data={"choice": "0"})
-    assert cards(html(client.get("/?solved=solved"))) == 1
-    assert cards(html(client.get("/?solved=new"))) == PUBLISHED - 1
+    assert cards(html(client.get("/browse?solved=solved"))) == 1
+    assert cards(html(client.get("/browse?solved=new"))) == PUBLISHED - 1
     page = html(client.get(f"/problem/{pid}?topic=number-theory"))
     assert re.search(r"\d+ of \d+", page) and "tifr-gs-2025-math-a13" not in page   # next stays within the filter
 
@@ -236,7 +237,7 @@ def test_solved_filter_and_prev_next(client):
 def test_prev_next_walk_the_list_as_filtered(client):
     first = "tifr-gs-2025-math-a1"
     links = [h.replace("&amp;", "&") for h in
-             re.findall(r'href="(/problem/[^"]+)" class="problem-card"', html(client.get("/?solved=unsolved&shown=1000")))]
+             re.findall(r'href="(/problem/[^"]+)" class="problem-card"', html(client.get("/browse?solved=unsolved&shown=1000")))]
     assert all("list=" in h for h in links)
     i = next(i for i, h in enumerate(links) if h.startswith(f"/problem/{first}?"))
     pos, total = map(int, re.search(r"(\d+) of (\d+)", html(client.get(links[i]))).groups())
@@ -244,17 +245,17 @@ def test_prev_next_walk_the_list_as_filtered(client):
     page = html(client.get(links[i + 1])).replace("&amp;", "&")
     assert f'href="{links[i]}">Previous' in page                        # still in the list it was picked from
     assert f"{pos + 1} of {total}" in page                              # same list, same place
-    assert "list=" not in html(client.get("/?topic=number-theory"))     # no progress filter: nothing saved
+    assert "list=" not in html(client.get("/browse?topic=number-theory"))     # no progress filter: nothing saved
 
 
 def test_problem_opened_without_filters_counts_within_the_banks_filter(client):
-    page = html(client.get("/?topic=number-theory"))
+    page = html(client.get("/browse?topic=number-theory"))
     total = int(re.search(r"(\d+) problems?", page).group(1))
     inside = re.search(r'href="/problem/([^"?]+)\?', page).group(1)
     assert re.search(rf"\d+ of {total}<", html(client.get(f"/problem/{inside}")))      # e.g. from Bookmarks
     outside = next(p for p in ("tifr-gs-2025-math-a13", "tifr-gs-2025-math-a1") if p not in page)
     assert f" of {PUBLISHED}<" in html(client.get(f"/problem/{outside}"))              # not in it: all problems
-    client.get("/")
+    client.get("/browse")
     assert f" of {PUBLISHED}<" in html(client.get(f"/problem/{inside}"))               # filters cleared
 
 
@@ -267,7 +268,7 @@ def test_hints_on_solve_not_in_mocks(client):
     hint = "is odd exactly when"
     assert hint in html(client.get("/problem/tifr-gs-2025-math-a1"))
     assert "Show hint" not in html(client.get("/problem/tifr-gs-2025-math-a13"))
-    assert hint not in html(client.get("/"))
+    assert hint not in html(client.get("/browse"))
     mid = start_mock(client, paper_id="tifr-gs-2025-math")
     page = html(client.get(f"/mock/{mid}"))
     assert hint not in page and "Show hint" not in page
@@ -427,9 +428,9 @@ def test_new_file_appears_without_a_command(app, client):
     papers = Path(app.config["PAPERS_DIR"])
     client.get("/")                                   # first sync
     (papers / "sync-test.md").write_text(NEW_PAPER, encoding="utf-8")
-    page = html(client.get("/"))
+    page = html(client.get("/browse"))
     assert cards(page) == PUBLISHED + 1
-    assert "Sync Exam 2030" in html(client.get("/?exam=Sync Exam"))     # past the first page of 25
+    assert "Sync Exam 2030" in html(client.get("/browse?exam=Sync Exam"))     # past the first page of 25
     assert "Two." in html(client.get("/problem/sync-test-2030-a1"))
     topic = db.get(conn_for(app), "topic", "brand-new/sub-topic")
     assert topic and topic["name"] == "Sub topic"      # unknown topics are created automatically
@@ -441,13 +442,13 @@ def test_new_file_appears_without_a_command(app, client):
     # Deleting the file hides the paper and its questions, but keeps the rows.
     (papers / "sync-test.md").unlink()
     assert client.get("/problem/sync-test-2030-a1").status_code == 404
-    assert cards(html(client.get("/"))) == PUBLISHED
+    assert cards(html(client.get("/browse"))) == PUBLISHED
     assert db.get(conn_for(app), "problem", "sync-test-2030-a1")["status"] == "draft"
 
 
 def test_broken_file_is_reported_and_others_still_load(app, client, admin):
     (Path(app.config["PAPERS_DIR"]) / "broken.md").write_text("---\nid: x\n---\n## Part A\n", encoding="utf-8")
-    assert cards(html(client.get("/"))) == PUBLISHED
+    assert cards(html(client.get("/browse"))) == PUBLISHED
     report = html(admin.get("/review"))
     assert "broken.md" in report and "Not imported" in report and "front matter needs" in report
 
@@ -519,10 +520,10 @@ def test_google_oauth_disabled_without_env_vars(client):
 def test_anonymous_history_discarded_on_login(client):
     pid = "tifr-gs-2025-math-a1"
     client.post(f"/problem/{pid}", data={"choice": "0"})           # correct, while anonymous
-    assert cards(html(client.get("/?solved=solved"))) == 1
+    assert cards(html(client.get("/browse?solved=solved"))) == 1
 
     assert client.post("/auth/signup", data={"email": "new@test.com", "password": "password123"}).status_code == 302
-    assert cards(html(client.get("/?solved=solved"))) == 0
+    assert cards(html(client.get("/browse?solved=solved"))) == 0
 
 
 def test_profile_analytics(client, app):
@@ -879,9 +880,9 @@ def test_bookmarks_are_private_and_filter_browse(app):
     other.delete(f"/bookmarks/api/{a1}")        # deleting someone else's bookmark does nothing
     assert "secret reminder" in html(owner.get("/bookmarks"))
 
-    only = html(owner.get("/?bookmarked=1"))
+    only = html(owner.get("/browse?bookmarked=1"))
     assert f"/problem/{a1}" in only and f"/problem/{a2}" not in only and "★ Bookmarked" in only
-    assert f"/problem/{a1}" not in html(other.get("/?bookmarked=1"))
+    assert f"/problem/{a1}" not in html(other.get("/browse?bookmarked=1"))
 
 
 # ---------------------------------------------------------------- GATE-style papers: aptitude, NAT ranges, PDF debris
@@ -1162,11 +1163,11 @@ def test_browse_keeps_aptitude_apart(gate):
     ga = [f"/problem/gate-live-2022-a{n}" for n in (1, 2, 3)]
     ma = [f"/problem/gate-live-2022-b{n}" for n in (11, 12, 13, 14)]
 
-    subject = html(gate.get("/?exam=GATE"))
+    subject = html(gate.get("/browse?exam=GATE"))
     assert all(link in subject for link in ma) and not any(link in subject for link in ga)
     assert "General aptitude" in subject and 'class="part-tabs"' in subject
 
-    aptitude = html(gate.get("/?part=aptitude"))
+    aptitude = html(gate.get("/browse?part=aptitude"))
     assert all(link in aptitude for link in ga) and not any(link in aptitude for link in ma)
     assert "TIFR" not in aptitude and 'name="part" value="aptitude"' in aptitude
     # The GATE branch is not offered as a topic on either tab.
@@ -1180,9 +1181,9 @@ def test_browse_keeps_aptitude_apart(gate):
 
 
 def test_aptitude_topic_links_open_the_aptitude_tab(gate):
-    page = html(gate.get("/?topic=gate/2022/general-aptitude"))
+    page = html(gate.get("/browse?topic=gate/2022/general-aptitude"))
     assert "/problem/gate-live-2022-a1" in page and 'name="part" value="aptitude"' in page
-    page = html(gate.get("/?topic=algebra/groups"))
+    page = html(gate.get("/browse?topic=algebra/groups"))
     assert "/problem/gate-live-2022-b11" in page and "/problem/gate-live-2022-a1" not in page
 
 
@@ -1357,7 +1358,7 @@ def test_old_database_gets_timing_columns(tmp_path):
 
 
 def test_no_aptitude_tab_without_aptitude_questions(client):
-    assert 'class="part-tabs"' not in html(client.get("/"))
+    assert 'class="part-tabs"' not in html(client.get("/browse"))
     assert "General aptitude" not in html(client.get("/mock"))
 
 
@@ -1516,7 +1517,7 @@ def test_gate_questions_keep_their_topics_but_the_drop_down_hides_them_and_orpha
         ids = {r["id"] for r in conn.execute("SELECT id FROM topic")}
         gate_q = next(p for p in db.query(conn, "problem") if p["source"]["exam"] == "GATE" and not p["aptitude"])
     assert gate_q["topic_ids"] and any(t.split("/")[0] == "gate" for t in ids)      # still tagged
-    page = html(client.get("/"))
+    page = html(client.get("/browse"))
     assert "Gate" not in page.split("All topics", 1)[1].split("</select>", 1)[0]    # but not listed as a topic
 
     # A topic made by a paper that no longer uses it disappears on the next sync.
@@ -1550,42 +1551,42 @@ def test_export_web_holds_only_published_questions_and_serves_without_paper_file
     web = create_app({"TESTING": True, "SECRET_KEY": "w", "DATABASE": str(site / "data" / "app.db"),
                       "PAPERS_DIR": str(site / "no-papers"), "NOTES_DIR": str(site / "notes"), "SYNC_INTERVAL": 0})
     c = web.test_client()
-    assert cards(html(c.get("/"))) > 0
+    assert cards(html(c.get("/browse"))) > 0
     assert c.get(f"/problem/{next(iter(live))}").status_code == 200
     with db.connect(site / "data" / "app.db") as conn:      # visiting didn't hide anything
         assert {p["id"] for p in queries.published(conn)} == live
 
 
 def test_browse_loads_problems_in_pages_of_25(client):
-    page = html(client.get("/"))
+    page = html(client.get("/browse"))
     assert page.count('class="problem-card"') == 25                    # only the first page is rendered
     assert f"{cards(page)} problems" in page and cards(page) > 25
     assert f"({cards(page) - 25} left)" in page
-    assert 'href="/?shown=50"' in page                                # works without JavaScript too
-    more = client.get("/?fragment=1&offset=25")                       # what the View more button fetches
+    assert 'href="/browse?shown=50"' in page                                # works without JavaScript too
+    more = client.get("/browse?fragment=1&offset=25")                       # what the View more button fetches
     assert html(more).count('class="problem-card"') == 25
     assert more.headers["X-Remaining"] == str(cards(page) - 50)
     assert "<html" not in html(more)                                  # just the cards, not the page
-    assert html(client.get("/?shown=50")).count('class="problem-card"') == 50
-    last = client.get(f"/?fragment=1&offset={cards(page) - 3}")
+    assert html(client.get("/browse?shown=50")).count('class="problem-card"') == 50
+    last = client.get(f"/browse?fragment=1&offset={cards(page) - 3}")
     assert html(last).count('class="problem-card"') == 3 and last.headers["X-Remaining"] == "0"
-    assert 'id="view-more"' not in html(client.get("/?exam=TIFR GS Mathematics&year=2026&difficulty=9"))
+    assert 'id="view-more"' not in html(client.get("/browse?exam=TIFR GS Mathematics&year=2026&difficulty=9"))
 
 
 # ---------------------------------------------------------------- speed: caches, typeset maths, static files
 
 def test_question_cache_follows_edits(client, app):
-    before = cards(html(client.get("/")))
+    before = cards(html(client.get("/browse")))
     with app.app_context():
         conn = db.get_db()
         pid = next(p["id"] for p in queries.published(conn) if not p["aptitude"])
         conn.execute("UPDATE problem SET status = 'draft' WHERE id = ?", (pid,))
         conn.commit()
-    assert cards(html(client.get("/"))) == before - 1           # the cached list was rebuilt
+    assert cards(html(client.get("/browse"))) == before - 1           # the cached list was rebuilt
 
 
 def test_static_files_are_versioned_and_cached(client):
-    page = html(client.get("/"))
+    page = html(client.get("/browse"))
     css = re.search(r'href="(/static/styles\.css\?v=\d+)"', page)
     assert css and "max-age=31536000" in client.get(css.group(1)).headers["Cache-Control"]
     assert 'katex.min.js"></script>' not in page and "data-katex=" in page     # KaTeX loads only if needed
@@ -1599,7 +1600,7 @@ def test_maths_typeset_at_sync(tmp_path):
     app = create_app({"TESTING": True, "SECRET_KEY": "test", "DATABASE": str(tmp_path / "test.db"),
                       "PAPERS_DIR": str(papers), "SYNC_INTERVAL": 0, "NOTES_DIR": str(tmp_path / "notes")})
     c = app.test_client()
-    page = html(c.get("/"))
+    page = html(c.get("/browse"))
     assert app.extensions["paper_sync"].report["math"] > 0
     assert 'data-rendered="1"><span class="katex">' in page
     assert not re.search(r'class="math" data-display="\d">', page)          # nothing left for the browser
@@ -1720,3 +1721,14 @@ def test_attempt_advice_uses_break_even_from_the_mock_rules(client, app):
         mock("m2", ["correct"] * 6 + ["blank"] * 4)
         advice = {a["id"]: a for a in analytics.attempt_advice(conn, uid)}
         assert advice["linear-algebra"]["verdict"] == "attempt"     # all right, 40% left blank
+
+
+def test_home_page(client):
+    page = html(client.get("/"))
+    assert 'class="button primary solve-button">Solve<' in page and 'href="/browse"' in page
+    assert page.count('class="quote"') == len(QUOTES) and "Paul Halmos" in page
+    assert "help me buy a gpu" not in page.lower() and "help me buy a gpu" in html(client.get("/browse")).lower()
+    # Old Problem bank links (it used to be at /) still land on it, filters kept.
+    resp = client.get("/?topic=number-theory&year=2025")
+    assert resp.status_code == 302 and resp.headers["Location"] == "/browse?topic=number-theory&year=2025"
+    assert "help me buy a gpu" not in html(client.get(f"/mock/{start_mock(client, paper_id='tifr-gs-2025-math')}")).lower()

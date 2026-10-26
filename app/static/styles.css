@@ -56,6 +56,7 @@
 
 body {
   margin: 0;
+  min-height: 100vh; display: flex; flex-direction: column;     /* the footer sits at the bottom of short pages */
   background: var(--bg);
   color: var(--text);
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -87,7 +88,49 @@ code { font-size: 0.9em; }
 }
 .site-header nav a.active { color: var(--text); background: var(--surface-2); }
 
+body > main { flex: 1 0 auto; width: 100%; }
 .page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 16px 4rem; }
+
+.site-footer {
+  border-top: 1px solid var(--border); padding: 0.9rem 16px; text-align: center;
+  font-size: 0.875rem; background: var(--surface);
+}
+.site-footer p { margin: 0; }
+
+/* ---------------------------------------------------------------- home: floating quotes (js/home.js) */
+
+.home-main { display: flex; flex-direction: column; }
+.home-main > .banner { margin: 0.75rem 16px; }
+.quote-field {
+  flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1rem;
+  padding: 2rem 16px;
+}
+.solve-wrap { flex-basis: 100%; display: flex; justify-content: center; margin-bottom: 1rem; }
+.button.solve-button {
+  font-size: 1.5rem; font-weight: 600; letter-spacing: 0.02em; padding: 0.9rem 3.2rem; border-radius: 999px;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform 0.15s;
+}
+.button.solve-button:hover { transform: scale(1.05); }
+/* Plain text, no cards: the padding is the breathing room between quotes. */
+.quote { margin: 0; max-width: 280px; padding: 1rem 1.25rem; color: var(--muted); }
+.quote[hidden] { display: none; }
+.quote blockquote { margin: 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; line-height: 1.5; }
+.quote figcaption { margin-top: 0.35rem; font-size: 0.75rem; letter-spacing: 0.02em; }
+.quote figcaption::before { content: "— "; }
+
+.quote-field.floating { display: block; position: relative; overflow: hidden; min-height: 420px; padding: 0; }
+.floating .solve-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; margin: 0; }
+.floating .quote {
+  position: absolute; left: 0; top: 0; width: max-content; max-width: min(280px, 75%);
+  font-size: 0.95rem; opacity: 0; transition: opacity 0.8s, color 0.2s; will-change: transform;
+}
+.floating .quote.placed { opacity: 0.75; }
+.floating .quote.placed:hover { opacity: 1; color: var(--text); z-index: 1; }
+@media (max-width: 600px) {
+  .floating .quote { font-size: 0.85rem; max-width: min(220px, 70%); padding: 0.75rem 0.9rem; }
+  .button.solve-button { font-size: 1.3rem; padding: 0.8rem 2.6rem; }
+}
+
 .page-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .section-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: space-between; }
 .section-head h2 { margin-bottom: 0.75rem; }
@@ -553,7 +596,7 @@ label.inline input[type="checkbox"] { margin: 0 0.35rem 0 0; accent-color: var(-
     --bg: #fff; --surface: #fff; --surface-2: #f3f3f0; --text: #000; --muted: #444; --border: #ccc;
     --accent: #2f5bd3; --accent-soft: #dfe6f8; color-scheme: light;
   }
-  .no-print, .site-header { display: none !important; }
+  .no-print, .site-header, .site-footer { display: none !important; }
   .page { padding: 0; max-width: none; }
   .print-problem { break-inside: avoid; }
   .print-note, .sketch-print, .print-image { break-inside: avoid; }
