@@ -1,6 +1,6 @@
 # GS Practice
 
-Practice site for graduate-entrance exam problems across subjects. Students pick a subject (Mathematics, Physics, Chemistry, Biology, Computer Science, Learning, Information and Data Sciences or Science Education, as in the TIFR GS test) and get a filterable problem bank, practice mode with instant verdicts and hints, timed mock exams with per-topic results, and a Review screen for checking and publishing questions.
+Practice site for graduate-entrance exam problems across subjects. Students pick a subject (Mathematics, Physics, Chemistry, Biology, Computer Science, Learning, Information and Data Sciences or Science Education, as in the TIFR GS test) and get a filterable problem bank, practice mode with instant verdicts and hints (a wrong answer doesn't reveal the key or the solution; **Try again** instead), timed mock exams with per-topic results, and a Review screen for checking and publishing questions.
 
 This is the multi-subject version of the maths-only Problemset app. So far only Mathematics has papers. Adding a paper with `subject: Physics` (or any other subject) fills that subject in.
 
@@ -49,7 +49,7 @@ A paper is filed under the subject whose id, name or one of its `aliases` matche
 
 ## Question timer
 
-Logged-in students can switch on **Question timer** in Settings. A clock then runs on each problem from the moment it opens (pausing while the tab is hidden) and stops when the answer is checked; the time is shown with the verdict and saved with the attempt. Profile shows the average time per question, and per topic. An optional time limit (minutes, 0 for none) makes the clock blink once it's passed. Answers given with the timer off don't count towards the averages. Code: `static/js/question_timer.js`, `app/settings.py`.
+Logged-in students can switch on **Question timer** in Settings. A clock then runs on each problem from the moment it opens (pausing while the tab is hidden) and stops when the answer is checked; the time is shown with the verdict and saved with the attempt. Profile shows the average time per question, and per topic; a problem answered more than once counts once, with its longest time (so a quick retry doesn't flatter the average). An optional time limit (minutes, 0 for none) makes the clock blink once it's passed. Answers given with the timer off don't count towards the averages. Code: `static/js/question_timer.js`, `app/settings.py`.
 
 ## Papers with a General Aptitude section (GATE)
 
@@ -63,7 +63,9 @@ A question of type `SA` has a text box instead of options: the student types a n
 
 Logged-in students get a private notebook beside each problem (the **Notebook** button on Solve): several pages per problem, each with typed text (`$maths$` is previewed), a sketch canvas, and pasted or dropped images. Everything autosaves. The **Notebook** screen lists recently attempted problems (practice and mocks) and every problem with notes, filtered by exam, year, paper or topic; tick any of them and **Download PDF** opens them in the print view with the print dialog ready. The print view has the same filters, plus which problems (with notes, attempted, or both) and what to include (questions and notes, questions only, notes only). Printed questions show their options with your last answer highlighted.
 
-**Settings** (top right) has the theme (match the device, light or dark) and notebook defaults (open on text or the sketch pad; open, closed or as last left). Logged-in users' settings are saved on their account; otherwise in the browser.
+**Running notes** are notebook pages that belong to no problem: a titled sheet of key points and results that follows the student from problem to problem. On Solve the notebook switches between **This problem** and **Running notes**; the Notebook screen has the same editor at the top, and its **Print** link prints them all. Each note has the same text (`$maths$`) and sketch sides, records the problem it was started on, and opens on Sketch if it is only a drawing. A search box appears once there are six or more. With a running note open, the notebook's **Print**, **LaTeX** and **Overleaf** links act on that note alone: **LaTeX** downloads it as a `.tex` file, and **Overleaf** opens it as a new Overleaf project (the page posts the file to overleaf.com when the student clicks it, never before). To print or export all of them, choose **Running notes** in the print view (Notebook screen → Print with filters…), which has the same two buttons. A note in plain text has its text escaped around the maths; a note written in LaTeX (commands outside the maths) passes through, with its headings one level down, `\usepackage` lines moved to the preamble and undefined environments given a plain definition. Sketches become TikZ; pasted images are left out (`app/latex_export.py`).
+
+**Settings** (top right) has the theme (match the device, light or dark) and notebook defaults (problem pages and running notes each open on text or the sketch pad; the notebook is open, closed or as last left). Logged-in users' settings are saved on their account; otherwise in the browser.
 
 Text and sketches (stored as pen strokes) live in `data/app.db`. Images are downscaled to at most 1600 px in the browser and saved under `data/notes/<user id>/`, with a 1.5 MB cap per image and 200 MB per student (see the limits at the top of `app/notes.py`). Back up `data/notes/` together with `data/app.db`.
 
@@ -87,7 +89,7 @@ Reports wait on Review: the header links to **User reports** (with the number op
 
 - **Solved**: distinct problems answered correctly, out of the published problems in the subject.
 - **Accuracy**: correct answers out of all graded answers (practice and mocks).
-- **Time**: average time per timed answer. The ring is full when that's at or under the paper's own time per question (its duration divided by its number of questions); slower fills it less.
+- **Time**: average time per timed problem, each problem taking the longest of its answers. The ring is full when that's at or under the paper's own time per question (its duration divided by its number of questions); slower fills it less.
 
 Under the rings each card compares the **first** answers with the **latest** (up to 10 of each, at least 3) for accuracy and for time per question, marked improving, declining or steady, and two small charts follow accuracy and time across groups of answers from first to latest (hover a point for its value). The per-topic table and recommendations are below the cards. Code: `subject_progress` in `app/analytics.py`, `templates/_progress.html`.
 
@@ -98,7 +100,7 @@ app/          Flask app
   __init__.py   app factory, config, template filters (incl. the LaTeX splitter)
   views.py      all pages: Browse, Solve, Mock, Results, Review
   subjects.py   the subjects: filing papers, the current subject, the Subjects page
-  notes.py      the per-problem notebook: JSON API, Notebook screen, print view
+  notes.py      the notebook (per problem and running notes): JSON API, Notebook screen, print view
   bookmarks.py  bookmarks with an optional note: JSON API, Bookmarks screen
   community.py  the answer thread under each problem: answers, votes, comments
   analytics.py  per-topic stats and the per-subject progress on Profile

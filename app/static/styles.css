@@ -552,6 +552,14 @@ label.nb-file { display: inline-block; color: var(--text); font-size: 0.85rem; p
 label.nb-file:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nb-danger { color: var(--bad); font-size: 0.85rem; }
 .nb-snippet { -webkit-line-clamp: 2; color: var(--muted); font-size: 0.9rem; }
+/* Running notes: the switch on Solve, the search box, and the panel embedded on the Notebook screen. */
+.nb-scope { display: flex; }
+.nb-scope button { flex: 1; }
+.nb-count { color: var(--muted); font-weight: 400; }
+#nb-find[hidden] { display: none; }
+.nb-from { margin: -0.4rem 0 0; }
+.notebook-embedded { position: static; max-height: none; box-shadow: none; margin-bottom: 1.5rem; }
+.notebook-embedded #nb-body { min-height: 8rem; }
 
 /* Notebook screen: tickable rows and the download bar. */
 .pick-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1fr); }

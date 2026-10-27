@@ -131,6 +131,28 @@ def _trend(row):
     return "steady", delta
 
 
+def problem_times(answers):
+    """Each timed problem once, with the longest of its timed answers, so a quick retry of a problem
+    already worked out doesn't pull an average down. answers: oldest first (answer_history).
+    -> [{problem_id, time_sec, at}], in the order the problems were first timed."""
+    out = {}
+    for a in answers:
+        if a["time_sec"] > 0:
+            t = out.setdefault(a["problem_id"], {"problem_id": a["problem_id"], "time_sec": 0, "at": a["at"]})
+            t["time_sec"] = max(t["time_sec"], a["time_sec"])
+    return list(out.values())
+
+
+def _topic_times(conn, user_id):
+    """{topic_id: [seconds per timed problem]}, by problem_times."""
+    out = {}
+    for t in problem_times(answer_history(conn, user_id)):
+        problem = db.get(conn, "problem", t["problem_id"])
+        for topic_id in (problem.get("topic_ids") if problem else None) or ["untagged"]:
+            out.setdefault(topic_id, []).append(t["time_sec"])
+    return out
+
+
 def _topic_subjects(conn):
     return {t["id"]: t["subject_id"] for t in db.query(conn, "topic")}
 
@@ -141,13 +163,14 @@ def topic_insights(conn, user_id, subject=None):
 
     accuracy_low/high: the 95% range the true accuracy plausibly lies in. mastery_score is the raw
     difficulty-weighted figure; mastery_adjusted blends in the student's own average so a topic with
-    a couple of answers doesn't read as 0% or 100%. subject, when given, keeps to the topics in that
-    subject's tree."""
+    a couple of answers doesn't read as 0% or 100%. avg_time_sec is per problem (problem_times).
+    subject, when given, keeps to the topics in that subject's tree."""
     names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
     in_subject = _topic_subjects(conn)
     rows = conn.execute("SELECT * FROM user_topic_stats WHERE user_id = ? ORDER BY topic_id", (user_id,)).fetchall()
     total_w = sum(r["weighted_total"] for r in rows)
     prior = sum(r["weighted_correct"] for r in rows) / total_w if total_w else 0.5
+    times = _topic_times(conn, user_id)
     out = []
     for row in rows:
         if subject is not None and in_subject.get(row["topic_id"]) != subject:
@@ -162,7 +185,7 @@ def topic_insights(conn, user_id, subject=None):
             "accuracy": row["correct"] / row["attempted"] if row["attempted"] else None,
             "accuracy_low": low,
             "accuracy_high": high,
-            "avg_time_sec": row["total_time_sec"] / row["timed_attempts"] if row["timed_attempts"] else None,
+            "avg_time_sec": _mean(times.get(row["topic_id"], [])),
             "mastery_score": 100 * row["weighted_correct"] / row["weighted_total"] if row["weighted_total"] else None,
             "mastery_adjusted": 100 * (row["weighted_correct"] + PRIOR_WEIGHT * prior)
                                 / (row["weighted_total"] + PRIOR_WEIGHT),
@@ -173,9 +196,10 @@ def topic_insights(conn, user_id, subject=None):
 
 
 def practice_time(conn, user_id):
-    """(average seconds, number of timed answers) over a student's timed practice answers."""
-    avg, n = conn.execute("SELECT AVG(time_sec), COUNT(time_sec) FROM attempt "
-                          "WHERE user_id = ? AND time_sec > 0", (user_id,)).fetchone()
+    """(average seconds, number of timed problems) over a student's practice answers, each problem
+    counted once with its longest timed answer (see problem_times)."""
+    avg, n = conn.execute("SELECT AVG(t), COUNT(t) FROM (SELECT MAX(time_sec) AS t FROM attempt "
+                          "WHERE user_id = ? AND time_sec > 0 GROUP BY problem_id)", (user_id,)).fetchone()
     return avg, n
 
 
@@ -282,12 +306,17 @@ def _pace_notes(timed, budgets):
 def _summarise(answers, problems, budgets, total):
     correct = [1.0 if a["correct"] else 0.0 for a in answers]
     timed = [a for a in answers if a["time_sec"] > 0]
-    times = [a["time_sec"] for a in timed]
+    # Times are per problem, the longest of its answers; the pace notes look at each answer.
+    per_problem = problem_times(answers)
+    times = [t["time_sec"] for t in per_problem]
     solved = len({a["problem_id"] for a in answers if a["correct"]})
     accuracy = _mean(correct)
     avg_time = _mean(times)
-    per_answer_budget = [budgets.get(problems[a["problem_id"]]["paper_id"], DEFAULT_BUDGET_SEC) for a in timed]
-    budget = _mean(per_answer_budget)
+
+    def budget_of(a):
+        return budgets.get(problems[a["problem_id"]]["paper_id"], DEFAULT_BUDGET_SEC)
+    per_answer_budget = [budget_of(a) for a in timed]
+    budget = _mean([budget_of(t) for t in per_problem])
     return {
         "total": total, "solved": solved, "answers": len(answers), "correct": int(sum(correct)),
         "accuracy": accuracy, "avg_time_sec": avg_time, "timed": len(times), "budget_sec": budget,

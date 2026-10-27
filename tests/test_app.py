@@ -696,6 +696,165 @@ def test_notebook_page_limit(app, monkeypatch):
     assert c.post(f"/notes/api/{pid}/pages", json={}).status_code == 409
 
 
+def notebook_state(page):
+    return json.loads(re.search(r'id="notebook-state">(.*?)</script>', page, re.S).group(1))
+
+
+def test_running_notes(app):
+    a1, b1 = "tifr-gs-2025-math-a1", "tifr-gs-2025-math-b1"
+    assert app.test_client().post("/notes/api/running/pages", json={}).status_code == 401
+    c = notebook_user(app, "running@test.com")
+
+    created = c.post("/notes/api/running/pages", json={"from": a1})
+    assert created.status_code == 201
+    note = created.get_json()["page"]
+    assert note["title"] == "Note 1" and note["from"]["id"] == a1 and note["from"]["url"] == f"/problem/{a1}"
+    sketch = {"h": 500, "strokes": [{"c": "red", "w": 3, "p": [10, 10, 80, 80]}]}
+    assert c.patch(f"/notes/api/pages/{note['id']}", json={
+        "title": "Sylow theorems", "body": "$n_p \\equiv 1 \\pmod p$", "sketch": sketch}).status_code == 200
+    # An unknown starting problem is dropped rather than refused.
+    assert c.post("/notes/api/running/pages", json={"from": "no-such"}).get_json()["page"]["from"] is None
+
+    listed = c.get("/notes/api/running").get_json()["pages"]
+    assert [p["title"] for p in listed] == ["Sylow theorems", "Note 2"]
+    assert c.get(f"/notes/api/{a1}").get_json()["pages"] == []        # not one of the problem's pages
+
+    # Every problem's notebook carries them, beside that problem's own pages.
+    state = notebook_state(html(c.get(f"/problem/{b1}")))
+    assert state["pid"] == b1 and state["pages"] == []
+    assert [p["title"] for p in state["running"]["pages"]] == ["Sylow theorems", "Note 2"]
+    assert state["running"]["createUrl"] == "/notes/api/running/pages"
+
+    # The Notebook screen embeds them; with nothing else there, the problem sections stay empty.
+    index = html(c.get("/notes"))
+    assert "notebook-embedded" in index and "Nothing here yet" in index
+    state = notebook_state(index)
+    assert "pages" not in state and len(state["running"]["pages"]) == 2
+
+    printed = html(c.get("/notes/print?source=running"))
+    assert "Sylow theorems" in printed and 'stroke="#b3261e"' in printed and "2 notes" in printed
+    assert "Running notes" in printed
+
+    other = notebook_user(app, "running-other@test.com")
+    assert other.get("/notes/api/running").get_json()["pages"] == []
+    assert other.patch(f"/notes/api/pages/{note['id']}", json={"body": "x"}).status_code == 404
+    assert "Sylow" not in html(other.get("/notes/print?source=running"))
+
+
+def test_running_notes_limit(app, monkeypatch):
+    from app import notes
+    monkeypatch.setattr(notes, "MAX_RUNNING_NOTES", 1)
+    c = notebook_user(app, "running-limit@test.com")
+    assert c.post("/notes/api/running/pages", json={}).status_code == 201
+    assert c.post("/notes/api/running/pages", json={}).status_code == 409
+
+
+def test_latex_export_text_and_maths():
+    from app.latex_export import body_to_latex, math_ok
+    # Maths passes through; the text around it is escaped; each line is its own paragraph.
+    assert body_to_latex("Let **x** ≥ 0 & 50% of #cases_1:\n$x^2 \\ge 0$ ~") == (
+        "Let \\textbf{x} \\ensuremath{\\ge} 0 \\& 50\\% of \\#cases\\_1:\n\n$x^2 \\ge 0$ \\textasciitilde{}")
+    # A display joins the paragraph around it; % can't comment out the closing $.
+    assert body_to_latex("so\n\n$$\\sum_n a_n$$\n\nthus $50%$") == "so\n\\[\n\\sum_n a_n\n\\]\nthus $50\\%$"
+    # Environments that make their own display aren't wrapped in \[ \].
+    assert body_to_latex("$$\\begin{align} a&=b \\end{align}$$") == "\\begin{align} a&=b \\end{align}"
+    # A formula that would break the document is kept as typed text instead.
+    assert body_to_latex("bad $\\frac{1}{2$ here") == "bad \\texttt{\\textbackslash{}frac\\{1\\}\\{2} here"
+    assert not math_ok("\\left( x") and math_ok("\\leftarrow x") and not math_ok("}{")
+    assert body_to_latex("tick ✓ 🙂") == "tick \\ensuremath{\\checkmark} ?"
+
+
+def test_latex_export_notes_written_in_latex():
+    from app.latex_export import document, is_latex_source, source_to_latex
+    body = ("\\section{Spectral theorem}\n\\textbf{Normal:} $TT^* = T^*T$.\n"
+            "\\begin{itemize}\n\\item one\n\\end{itemize}\n\\begin{trap}\n\\textbf{Trap.} 50% off\n\\end{trap}\n"
+            "\\begin{lemma}\nx\n\\end{lemma}")
+    assert is_latex_source(body) and not is_latex_source("plain $\\alpha$ text")
+    tex = document([{"title": "LA", "body": body, "sketch": {}, "images": 0, "source": None}])
+    # Passed through, not escaped; headings sit under the note's own \section.
+    assert "\\subsection{Spectral theorem}" in tex and "\\textbf{Normal:} $TT^* = T^*T$." in tex
+    assert "\\begin{itemize}\n\\item one\n\\end{itemize}" in tex and "textbackslash" not in tex
+    # Environments LaTeX lacks get definitions; standard ones don't.
+    assert "\\newenvironment{trap}{\\begin{quote}}{\\end{quote}}" in tex
+    assert "\\theoremstyle{plain}\\ifcsname lemma\\endcsname\\else\\newtheorem{lemma}{Lemma}\\fi" in tex
+    assert "newenvironment{itemize}" not in tex
+
+    # A pasted document: its preamble joins ours, minus packages already loaded (they would clash).
+    pasted = ("\\documentclass{article}\n\\usepackage[margin=1in]{geometry}\n\\usepackage{amsmath,hyperref}\n"
+              "\\newenvironment{trap}{}{}\n\\begin{document}\n\\begin{trap}x\\end{trap}\n\\end{document}")
+    tex = document([{"title": "P", "body": pasted, "sketch": {}, "images": 0, "source": None}])
+    assert tex.count("\\documentclass") == 1 and tex.count("\\begin{document}") == 1
+    assert "\\usepackage{hyperref}" in tex and "margin=1in" not in tex
+    assert "\\newenvironment{trap}{}{}" in tex and "newenvironment{trap}{\\begin{quote}" not in tex
+
+    # Unbalanced LaTeX can't be passed through safely: the note falls back to escaped text.
+    assert source_to_latex("\\textbf{open") is None
+    assert "\\textbackslash{}textbf\\{open" in document([{"title": "B", "body": "\\textbf{open", "images": 0}])
+
+
+def test_latex_export_sketch():
+    from app import latex_export, notes
+    assert latex_export.INK_HEX == {k: v[1:].upper() for k, v in notes.INKS.items()}
+    assert latex_export.SKETCH_WIDTH == notes.SKETCH_WIDTH
+    tikz = latex_export.sketch_tikz({"h": 600, "strokes": [{"c": "blue", "w": 3, "p": [100, 200, 150, 210, 200, 260]},
+                                                           {"c": "red", "w": 4, "p": [50, 50]}]})
+    assert "\\useasboundingbox (0,26) rectangle (1000,283);" in tikz          # cropped to the ink
+    assert "\\draw[nbblue, line width=3\\nbunit] (100,200) .. controls (133.3,206.7) and (158.3,218.3) .. (175,235)" in tikz
+    assert "\\fill[nbred] (50,50) circle[radius=2\\nbunit];" in tikz
+    tall = latex_export.sketch_tikz({"h": 6000, "strokes": [{"c": "ink", "w": 2, "p": [0, 0, 10, 5000]}]})
+    assert "scale=0.269" in tall                                              # fits on one page
+    assert latex_export.sketch_tikz({"strokes": []}) == ""
+
+
+def test_running_notes_latex_download(app):
+    assert app.test_client().get("/notes/running.tex").status_code == 302
+    c = notebook_user(app, "tex@test.com")
+    first = c.post("/notes/api/running/pages", json={"from": "tifr-gs-2025-math-a1"}).get_json()["page"]
+    c.patch(f"/notes/api/pages/{first['id']}", json={
+        "title": "Cauchy–Schwarz", "body": "$$|\\langle u,v\\rangle| \\le \\|u\\|\\|v\\|$$",
+        "sketch": {"h": 600, "strokes": [{"c": "ink", "w": 3, "p": [10, 10, 90, 90]}]}})
+    c.post(f"/notes/api/pages/{first['id']}/images", data={"image": (io.BytesIO(PNG_1PX), "a.png")})
+    second = c.post("/notes/api/running/pages", json={"title": "Fermat"}).get_json()["page"]
+
+    resp = c.get("/notes/running.tex")
+    assert resp.status_code == 200 and resp.mimetype == "application/x-tex"
+    assert resp.headers["Content-Disposition"] == 'attachment; filename="running-notes.tex"'
+    tex = resp.get_data(as_text=True)
+    assert tex.count("\\begin{document}") == 1 and tex.rstrip().endswith("\\end{document}")
+    assert "\\section{Cauchy–Schwarz}" in tex and "\\section{Fermat}" in tex
+    assert "\\[\n|\\langle u,v\\rangle| \\le \\|u\\|\\|v\\|\n\\]" in tex
+    assert "\\begin{tikzpicture}" in tex and "% 1 pasted image left out here." in tex
+    assert "From TIFR GS Mathematics 2025" in tex
+
+    one = c.get(f"/notes/running.tex?id={second['id']}")
+    assert one.headers["Content-Disposition"] == 'attachment; filename="fermat.tex"'
+    assert "Fermat" in one.get_data(as_text=True) and "Cauchy" not in one.get_data(as_text=True)
+
+    other = notebook_user(app, "tex-other@test.com")
+    leaked = other.get(f"/notes/running.tex?id={first['id']}").get_data(as_text=True)
+    assert "Cauchy" not in leaked and "No running notes yet." in leaked
+
+    # Overleaf: a page that posts the same document to Overleaf's snippet endpoint.
+    page = html(c.get(f"/notes/running/overleaf?id={second['id']}"))
+    assert 'action="https://www.overleaf.com/docs"' in page and 'name="snip_name" value="fermat.tex"' in page
+    assert "\\section{Fermat}" in page and 'name="engine" value="pdflatex"' in page
+    assert app.test_client().get("/notes/running/overleaf").status_code == 302
+
+    # The links are on Solve (shown with the running notes) and the Notebook screen; the script
+    # points them at the note on screen.
+    solve = html(c.get("/problem/tifr-gs-2025-math-a1"))
+    assert 'id="nb-tex"' in solve and 'id="nb-overleaf"' in solve
+    assert 'id="nb-tex"' in html(c.get("/notes")) and 'id="nb-overleaf"' in html(c.get("/notes"))
+    printed = html(c.get("/notes/print?source=running"))
+    assert "Download LaTeX" in printed and "Open in Overleaf" in printed
+
+    # Printing one note: its title heads the page and the exports there are that note's.
+    one = html(c.get(f"/notes/print?source=running&note={second['id']}"))
+    assert "<h1>Fermat</h1>" in one and "Cauchy" not in one and "All running notes" in one
+    assert f"/notes/running.tex?id={second['id']}" in one and f"/notes/running/overleaf?id={second['id']}" in one
+    assert "Cauchy" not in html(other.get(f"/notes/print?source=running&note={first['id']}"))
+
+
 def test_print_view_shows_options_and_highlights_the_choice(app):
     mcq, tf = "tifr-gs-2025-math-a1", "tifr-gs-2025-math-b1"
     c = notebook_user(app, "print@test.com")
@@ -758,7 +917,15 @@ def test_notebook_preferences_reach_the_solve_page(app):
     c.post("/settings", data={"theme": "system", "notebook_mode": "sketch", "notebook_open": "open"})
     page = html(c.get("/problem/tifr-gs-2025-math-a1"))
     state = json.loads(re.search(r'id="notebook-state">(.*?)</script>', page, re.S).group(1))
-    assert state["prefs"] == {"open": "open", "mode": "sketch"}
+    assert state["prefs"] == {"open": "open", "mode": "sketch", "runningMode": "write"}
+
+    # Running notes have their own default, set apart from the problem pages'.
+    assert "Running notes open on" in html(c.get("/settings"))
+    c.post("/settings", data={"theme": "system", "notebook_mode": "write", "running_mode": "sketch",
+                              "notebook_open": "open"})
+    page = html(c.get("/notes"))
+    state = json.loads(re.search(r'id="notebook-state">(.*?)</script>', page, re.S).group(1))
+    assert state["prefs"] == {"open": "open", "mode": "write", "runningMode": "sketch"}
 
 
 # ---------------------------------------------------------------- notebook: recent, filters, selection
@@ -1278,11 +1445,12 @@ def test_answer_time_is_recorded_and_averaged(app):
         uid = conn.execute("SELECT id FROM user WHERE email = 'timer-avg@test.com'").fetchone()["id"]
         times = [r["time_sec"] for r in conn.execute("SELECT time_sec FROM attempt WHERE user_id = ? ORDER BY id", (uid,))]
         assert times == [90.0] + [None] * 5 + [30.4]
+        # One problem, answered in 90s and then 30.4s: it counts once, with its longest time.
         avg, n = analytics.practice_time(conn, uid)
-        assert (round(avg, 1), n) == (60.2, 2)
+        assert (avg, n) == (90.0, 1)
         topic = db.get(conn, "problem", TIMED)["topic_ids"][0]
         row = {t["topic_id"]: t for t in analytics.topic_insights(conn, uid)}[topic]
-        assert row["attempted"] == 7 and round(row["avg_time_sec"], 1) == 60.2     # untimed answers don't dilute it
+        assert row["attempted"] == 7 and row["avg_time_sec"] == 90.0     # untimed answers don't dilute it
         before = {r["topic_id"]: (r["total_time_sec"], r["timed_attempts"]) for r in
                   conn.execute("SELECT * FROM user_topic_stats WHERE user_id = ?", (uid,))}
         analytics.recompute_user_stats(conn, uid)
@@ -1291,7 +1459,15 @@ def test_answer_time_is_recorded_and_averaged(app):
         assert before == after
 
     profile = html(c.get("/auth/profile"))
-    assert "Time per question" in profile and 'class="ring-value">1:00<' in profile
+    assert "Time per question" in profile and 'class="ring-value">1:30<' in profile
+
+
+def test_problem_times_take_the_longest_answer():
+    answers = [{"problem_id": "a", "time_sec": 40, "at": 1}, {"problem_id": "b", "time_sec": 0, "at": 2},
+               {"problem_id": "a", "time_sec": 70, "at": 3}, {"problem_id": "c", "time_sec": 20, "at": 4},
+               {"problem_id": "a", "time_sec": 10, "at": 5}]
+    assert analytics.problem_times(answers) == [{"problem_id": "a", "time_sec": 70, "at": 1},
+                                                {"problem_id": "c", "time_sec": 20, "at": 4}]
 
 
 def test_timer_does_not_start_on_a_solved_question(app):
@@ -1319,6 +1495,18 @@ def test_solved_question_shows_its_answer_when_revisited(app):
     assert "data-answer-form" not in page
     retry = html(c.get(f"/problem/{TIMED}?retry=1"))
     assert "data-answer-form" in retry and 'class="verdict' not in retry
+
+
+def test_wrong_answer_keeps_the_key_hidden(app):
+    c = app.test_client()
+    url = f"/problem/{TIMED}"
+    c.get(url)          # the first request imports the papers
+    wrong = html(c.post(url, data={"choice": wrong_choice(app)}))
+    assert "Not quite" in wrong and "Try again" in wrong
+    assert wrong.count("option wrong") == 1 and "option right" not in wrong          # only your own choice is marked
+    assert '<span class="option-tag">Correct</span>' not in wrong and "Solution sketch" not in wrong
+    right = html(c.post(url, data={"choice": right_choice(app)}))
+    assert "option right" in right and "Try again" not in right
 
 
 def test_solved_nat_question_shows_the_typed_value_in_green(gate):
@@ -1386,9 +1574,12 @@ def test_nat_range_is_graded_and_shown(gate):
     for value, right in [("0.55", True), ("0.57", True), ("0.59", True), ("0.54", False), ("0.6", False)]:
         page = html(gate.post(url, data={"value": value}))
         assert ("Correct</h2>" in page) == right, value
-    assert "The correct answer is 0.55 to 0.59." in html(gate.post(url, data={"value": "0.6"}))
-    exact = html(gate.post("/problem/gate-live-2022-b14", data={"value": "5"}))
-    assert "The correct answer is 6." in exact
+    # The key shows once it's right; a wrong answer doesn't give it away.
+    assert "0.55 to 0.59" not in html(gate.post(url, data={"value": "0.6"}))
+    assert "Correct: 0.55 to 0.59" in html(gate.post(url, data={"value": "0.57"}))
+    exact = "/problem/gate-live-2022-b14"
+    assert "Correct: 6" not in html(gate.post(exact, data={"value": "5"}))
+    assert "Correct: 6" in html(gate.post(exact, data={"value": "6"}))
 
 
 # ---------------------------------------------------------------- community thread

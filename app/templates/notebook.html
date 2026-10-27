@@ -11,6 +11,8 @@
   {% endif %}
 </div>
 
+{% with embedded = true %}{% include "_notebook_panel.html" %}{% endwith %}
+
 {% if not has_anything %}
   <p class="empty">Nothing here yet. Open any problem and use the <strong>Notebook</strong> button beside it to start a page — problems you check answers on will show up here too.</p>
 {% else %}
@@ -111,6 +113,7 @@
 {% endif %}
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/notebook.js') }}"></script>
 <script>
   // Ticking: a problem can be listed twice (attempted and in notes), so boxes with the
   // same value stay in step and the count is of distinct problems.

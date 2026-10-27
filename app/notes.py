@@ -6,6 +6,10 @@ live in SQLite (note_page). Images are resized in the browser before upload and
 saved as files under NOTES_DIR/<user_id>/ with one note_image row each, so app.db
 stays small. Every page belongs to one logged-in user and is never shown to anyone
 else. Export is a print-friendly page; the browser's "Save as PDF" does the rest.
+
+Running notes are pages that belong to no problem (problem_id is RUNNING): the key points and
+results a student collects while solving, reachable beside every problem and on the Notebook
+screen. Each remembers the problem it was started on; they download as LaTeX (app/latex_export.py).
 """
 
 import calendar
@@ -19,16 +23,18 @@ import time
 from pathlib import Path
 from urllib.parse import urlencode
 
-from flask import Blueprint, abort, current_app, jsonify, render_template, request, send_file, url_for
+from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 from markupsafe import Markup
 
-from . import db, queries, settings, subjects
+from . import db, latex_export, queries, settings, subjects
 from .db import get_db
 
 bp = Blueprint("notes", __name__, url_prefix="/notes")
 
 MAX_PAGES_PER_PROBLEM = 20
+RUNNING = ""                        # problem_id of the running notes
+MAX_RUNNING_NOTES = 200
 MAX_TITLE = 80
 MAX_BODY = 100_000                  # characters of text per page
 MAX_STROKES = 5_000
@@ -157,10 +163,22 @@ def _images(conn, page_id):
     return [{"id": r["id"], "bytes": r["bytes"], "url": url_for("notes.image", image_id=r["id"])} for r in rows]
 
 
+def source_of(conn, pid):
+    """{id, label, url} of the problem a running note was started on, if it is still there."""
+    from . import source_label      # app/__init__.py imports this module
+    problem = db.get(conn, "problem", pid) if pid else None
+    if problem is None:
+        return None
+    return {"id": pid, "label": source_label(problem), "url": url_for("main.solve", pid=pid)}
+
+
 def page_json(conn, page):
-    return {"id": page["id"], "title": page["title"], "body": page["body"],
-            "sketch": page["sketch"] or {}, "updated_at": page["updated_at"],
-            "images": _images(conn, page["id"])}
+    out = {"id": page["id"], "title": page["title"], "body": page["body"],
+           "sketch": page["sketch"] or {}, "updated_at": page["updated_at"],
+           "images": _images(conn, page["id"])}
+    if page["problem_id"] == RUNNING:
+        out["from"] = source_of(conn, page.get("from_problem_id"))
+    return out
 
 
 def pages_for(conn, user_id, pid):
@@ -170,21 +188,27 @@ def pages_for(conn, user_id, pid):
 
 
 def notebook_state(conn, pid):
-    """What static/js/notebook.js needs on the Solve page."""
+    """What static/js/notebook.js needs: on Solve, the problem's pages and the running notes;
+    on the Notebook screen (pid None), the running notes only."""
     s = settings.current()
-    prefs = {"open": s["notebook_open"], "mode": s["notebook_mode"]}
+    prefs = {"open": s["notebook_open"], "mode": s["notebook_mode"], "runningMode": s["running_mode"]}
     if not current_user.is_authenticated:
         return {"loggedIn": False, "prefs": prefs}
-    return {
+    state = {
         "loggedIn": True,
         "prefs": prefs,
-        "pages": pages_for(conn, current_user.id, pid),
-        "createUrl": url_for("notes.create_page", pid=pid),
+        "pid": pid,
+        "running": {"pages": pages_for(conn, current_user.id, RUNNING),
+                    "createUrl": url_for("notes.create_running"), "limit": MAX_RUNNING_NOTES},
         "pageBase": url_for("notes.page_api", page_id=0)[:-1],
         "imageBase": url_for("notes.delete_image", image_id="x")[:-1],
         "limits": {"pages": MAX_PAGES_PER_PROBLEM, "imageBytes": MAX_IMAGE_BYTES,
                    "sketchWidth": SKETCH_WIDTH, "sketchMinH": SKETCH_MIN_H, "sketchMaxH": SKETCH_MAX_H},
     }
+    if pid is not None:
+        state["pages"] = pages_for(conn, current_user.id, pid)
+        state["createUrl"] = url_for("notes.create_page", pid=pid)
+    return state
 
 
 def _own_page(page_id):
@@ -203,10 +227,34 @@ def _delete_image_files(conn, where, params):
 
 # ---------------------------------------------------------------- JSON API (used by notebook.js)
 
+@bp.get("/api/running")
+@api_login_required
+def list_running():
+    return jsonify(pages=pages_for(get_db(), current_user.id, RUNNING))
+
+
 @bp.get("/api/<pid>")
 @api_login_required
 def list_pages(pid):
     return jsonify(pages=pages_for(get_db(), current_user.id, pid))
+
+
+def _new_page(conn, pid, limit, too_many, default_title, extra=None):
+    count, last = conn.execute("SELECT COUNT(*), MAX(position) FROM note_page WHERE user_id = ? AND problem_id = ?",
+                               (current_user.id, pid)).fetchone()
+    if count >= limit:
+        return jsonify(error=too_many), 409
+    body = request.get_json(silent=True) or {}
+    try:
+        title = clean_title(body.get("title", "")) or default_title.format(n=count + 1)
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    page_id = db.insert(conn, "note_page", {
+        "user_id": current_user.id, "problem_id": pid, "position": (last or 0) + 1, "title": title,
+        "body": "", "sketch": {"h": 600, "strokes": []}, **(extra or {}),
+    })
+    conn.commit()
+    return jsonify(page=page_json(conn, db.get(conn, "note_page", page_id))), 201
 
 
 @bp.post("/api/<pid>/pages")
@@ -215,21 +263,22 @@ def create_page(pid):
     conn = get_db()
     if queries.get_published_problem(conn, pid) is None:
         return jsonify(error="That problem isn't available."), 404
-    count, last = conn.execute("SELECT COUNT(*), MAX(position) FROM note_page WHERE user_id = ? AND problem_id = ?",
-                               (current_user.id, pid)).fetchone()
-    if count >= MAX_PAGES_PER_PROBLEM:
-        return jsonify(error=f"A problem can have at most {MAX_PAGES_PER_PROBLEM} pages."), 409
+    return _new_page(conn, pid, MAX_PAGES_PER_PROBLEM,
+                     f"A problem can have at most {MAX_PAGES_PER_PROBLEM} pages.", "Page {n}")
+
+
+@bp.post("/api/running/pages")
+@api_login_required
+def create_running():
+    """A running note; {"from": problem id} records the problem it was started on."""
+    conn = get_db()
     body = request.get_json(silent=True) or {}
-    try:
-        title = clean_title(body.get("title", "")) or f"Page {count + 1}"
-    except ValueError as e:
-        return jsonify(error=str(e)), 400
-    page_id = db.insert(conn, "note_page", {
-        "user_id": current_user.id, "problem_id": pid, "position": (last or 0) + 1, "title": title,
-        "body": "", "sketch": {"h": 600, "strokes": []},
-    })
-    conn.commit()
-    return jsonify(page=page_json(conn, db.get(conn, "note_page", page_id))), 201
+    src = body.get("from") if isinstance(body.get("from"), str) else None
+    if src and queries.get_published_problem(conn, src) is None:
+        src = None
+    return _new_page(conn, RUNNING, MAX_RUNNING_NOTES,
+                     f"You can keep at most {MAX_RUNNING_NOTES} running notes.", "Note {n}",
+                     {"from_problem_id": src})
 
 
 @bp.route("/api/pages/<int:page_id>", methods=["PATCH", "DELETE"])
@@ -334,7 +383,8 @@ def image(image_id):
 RECENT_SHOWN = 20                   # recently attempted problems listed before "Show all"
 MAX_PRINT = 300                     # problems in one print / download
 FILTER_KEYS = ("exam", "year", "topic", "paper")
-SOURCES = {"notes": "Problems with notes", "attempted": "Problems I've attempted", "both": "Notes or attempted"}
+SOURCES = {"notes": "Problems with notes", "attempted": "Problems I've attempted", "both": "Notes or attempted",
+           "running": "My running notes"}
 SHOW = {"everything": "Questions and my notes", "questions": "Questions only", "notes": "My notes only"}
 
 
@@ -443,7 +493,7 @@ def index():
         qs=urlencode({k: v for k, v in f.items() if v}, doseq=True), filtered=any(f.values()),
         groups=sorted(groups.items(), key=lambda kv: (papers.get(kv[0]) or {}).get("title") or kv[0] or ""),
         recent=recent if show_all else recent[:RECENT_SHOWN], recent_total=len(recent), show_all=show_all,
-        has_anything=bool(pages_by or history),
+        has_anything=bool(set(pages_by) - {RUNNING} or history), notebook=notebook_state(conn, None),
         usage={"text": text_bytes, "images": sum(b for _n, b in images.values()), "quota": USER_IMAGE_QUOTA})
 
 
@@ -467,6 +517,8 @@ def print_view():
         mine = set(pages_by) | set(history)
         problems = [p for pid, p in _problems(conn, ids).items()
                     if pid in mine or queries.get_published_problem(conn, pid)]
+    elif source == "running":
+        problems = []
     else:
         pool = {"notes": set(pages_by), "attempted": set(history)}.get(source, set(pages_by) | set(history))
         problems = [p for p in _problems(conn, pool, subjects.current_id()).values() if matches(p, f)]
@@ -478,17 +530,61 @@ def print_view():
     items = [(p, [dict(pg, svg=sketch_svg(pg["sketch"]), images=_images(conn, pg["id"]))
                   for pg in pages_by.get(p["id"], [])] if show != "questions" else [])
              for p in problems]
+    note_ids = [int(i) for i in request.args.getlist("note") if i.isdigit()]   # the Print link on a running note
+    running = ([dict(pg, svg=sketch_svg(pg["sketch"]), images=_images(conn, pg["id"]),
+                     src=source_of(conn, pg.get("from_problem_id")))
+                for pg in pages_by.get(RUNNING, []) if not note_ids or pg["id"] in note_ids]
+               if source == "running" and not ids else [])
     names = queries.topic_names(conn)
     paper_titles = [(db.get(conn, "paper", pid) or {}).get("title") or pid for pid in f["paper"]]
     if ids:
         heading = "Selected problems"
+    elif source == "running":
+        heading = (running[0]["title"] or "Untitled") if note_ids and len(running) == 1 else "Running notes"
     else:
         parts = [", ".join(paper_titles) or " ".join(x for x in (", ".join(f["exam"]), ", ".join(f["year"])) if x),
                  ", ".join(names.get(t, t) for t in f["topic"])]
         heading = " · ".join(x for x in parts if x) or "My notebook"
     return render_template(
-        "notebook_print.html", items=items, heading=heading, names=names,
+        "notebook_print.html", items=items, running=running, heading=heading, names=names,
         chosen={pid: h["response"] for pid, h in history.items()},
         f=f, fv=filter_options(conn, subjects.current_id()), source=source, show=show, ids=ids,
-        sources=SOURCES, shows=SHOW, autoprint=request.args.get("autoprint") == "1",
+        sources=SOURCES, shows=SHOW, autoprint=request.args.get("autoprint") == "1", note_ids=note_ids,
         clear_ids_url=url_for("notes.print_view", source=source, show=show))
+
+
+OVERLEAF_URL = "https://www.overleaf.com/docs"      # Overleaf's "open a snippet as a project" endpoint
+
+
+def _running_document():
+    """The running notes (all of them, or the ?id= ones) -> (LaTeX source, file name without .tex)."""
+    conn = get_db()
+    uid = current_user.id
+    pages = _pages_by_problem(conn, uid).get(RUNNING, [])
+    ids = {int(i) for i in request.args.getlist("id") if i.isdigit()}
+    if ids:
+        pages = [pg for pg in pages if pg["id"] in ids]
+    images = dict(conn.execute("SELECT page_id, COUNT(*) FROM note_image WHERE user_id = ? GROUP BY page_id",
+                               (uid,)).fetchall())
+    notes = [{"title": pg["title"], "body": pg["body"], "sketch": pg["sketch"], "images": images.get(pg["id"], 0),
+              "source": (source_of(conn, pg.get("from_problem_id")) or {}).get("label")} for pg in pages]
+    title = pages[0]["title"] if len(ids) == 1 and pages else "Running notes"
+    name = re.sub(r"[^A-Za-z0-9]+", "-", title).strip("-").lower() or "note"
+    return latex_export.document(notes, title=title, author=current_user.name or ""), name
+
+
+@bp.get("/running.tex")
+@login_required
+def running_tex():
+    tex, name = _running_document()
+    return Response(tex, content_type="application/x-tex; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{name}.tex"'})
+
+
+@bp.get("/running/overleaf")
+@login_required
+def running_overleaf():
+    """A page that posts the same document to Overleaf, which opens it as a new project. The student
+    starts this with the Overleaf link; nothing is sent until then."""
+    tex, name = _running_document()
+    return render_template("overleaf.html", tex=tex, name=name + ".tex", action=OVERLEAF_URL)

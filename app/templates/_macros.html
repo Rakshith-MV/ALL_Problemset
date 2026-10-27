@@ -5,7 +5,10 @@
   name:    form field name, unique per question when several are on one page
   locked:  read-only (results, after a verdict)
 #}
-{% macro answer_input(p, chosen=[], reveal=none, name='choice', locked=false, nat_value=none, correct=none) %}
+{# reveal: the answer key, to mark the right options. hide_key: graded, but show only the student's own
+   choice (Solve after a wrong answer), so the key isn't given away before another try. #}
+{% macro answer_input(p, chosen=[], reveal=none, name='choice', locked=false, nat_value=none, correct=none, hide_key=false) %}
+  {% set show_key = reveal is not none and not hide_key %}
   {% if p.type == 'SA' %}
     <div class="nat sa">
       <label class="nat-label" for="sa-{{ p.id }}">Your answer</label>
@@ -13,7 +16,7 @@
              autocapitalize="off" placeholder="e.g. 3/4, pi/2, [0,1] or 2, 5"
              {% if correct is not none and reveal is not none %}class="{{ 'right' if correct else 'wrong' }}"{% endif %}
              value="{{ nat_value if nat_value is not none else '' }}" {{ 'disabled' if locked }}>
-      {% if reveal is not none %}
+      {% if show_key %}
         <span class="nat-answer">Correct: {{ answer_text(p, reveal, key=true) }}</span>
       {% elif not locked %}
         <span class="muted small">Type a number or expression (<code>1/2</code>, <code>4^2023</code>, <code>pi/2</code>);
@@ -26,7 +29,7 @@
       <input id="nat-{{ p.id }}" type="number" step="any" inputmode="decimal" name="{{ name }}"
              {% if correct is not none and reveal is not none %}class="{{ 'right' if correct else 'wrong' }}"{% endif %}
              value="{{ nat_value if nat_value is not none else '' }}" {{ 'disabled' if locked }}>
-      {% if reveal is not none %}
+      {% if show_key %}
         <span class="nat-answer">Correct: {{ answer_text(p, reveal, key=true) }}</span>
       {% endif %}
     </div>
@@ -37,14 +40,16 @@
       {% for opt in p.options %}
         {% set i = loop.index0 %}
         {% set is_chosen = i in chosen %}
-        {% set is_right = reveal is not none and i in reveal %}
-        {% set state = ('right' if is_right else ('wrong' if is_chosen else '')) if reveal is not none else '' %}
+        {% set is_right = show_key and i in reveal %}
+        {% if show_key %}{% set state = 'right' if is_right else ('wrong' if is_chosen else '') %}
+        {% elif reveal is not none and is_chosen %}{% set state = 'chosen' if multi else 'wrong' %}
+        {% else %}{% set state = '' %}{% endif %}
         <label class="option {{ state }} {{ 'locked' if locked }}">
           <input class="sr-only" type="{{ 'checkbox' if multi else 'radio' }}" name="{{ name }}" value="{{ i }}"
                  {{ 'checked' if is_chosen }} {{ 'disabled' if locked }}>
           <span class="option-letter">{{ ('T' if i == 0 else 'F') if p.type == 'TF' else LETTERS[i] }}</span>
           <span class="option-text">{{ opt|tex }}</span>
-          {% if reveal is not none and is_right %}<span class="option-tag">Correct</span>{% endif %}
+          {% if is_right %}<span class="option-tag">Correct</span>{% endif %}
           {% if reveal is not none and is_chosen and not is_right %}<span class="option-tag">Your answer</span>{% endif %}
         </label>
       {% endfor %}

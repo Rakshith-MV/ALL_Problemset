@@ -112,7 +112,8 @@ CREATE TABLE IF NOT EXISTS user_topic_stats (
     total_time_sec REAL NOT NULL DEFAULT 0,
     recent_attempted REAL NOT NULL DEFAULT 0,   -- decayed recent window, for trend
     recent_correct REAL NOT NULL DEFAULT 0,
-    timed_attempts INTEGER NOT NULL DEFAULT 0,  -- attempts with a recorded time; total_time_sec / this = average time
+    timed_attempts INTEGER NOT NULL DEFAULT 0,  -- attempts with a recorded time (raw totals; the average
+                                                -- time per problem comes from the answers, analytics.problem_times)
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, topic_id)
 );
@@ -249,6 +250,7 @@ MIGRATIONS = [
     ("main", "attempt", "user_id", "INTEGER"),
     ("main", "mock", "user_id", "INTEGER"),
     ("main", "user", "settings", "TEXT"),               # JSON, see app/settings.py
+    ("main", "note_page", "from_problem_id", "TEXT"),   # where a running note was started, see app/notes.py
 ]
 
 # User tables that once declared REFERENCES problem(id) / topic(id), now impossible across two files.

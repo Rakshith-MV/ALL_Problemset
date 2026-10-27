@@ -1,0 +1,97 @@
+{% from "_macros.html" import eraser_icon, lasso_icon %}
+{# The notebook panel (static/js/notebook.js, app/notes.py). On Solve it sits beside the problem and
+   switches between this problem's pages and the running notes; on the Notebook screen (embedded)
+   it holds the running notes only. #}
+<aside class="notebook{{ ' notebook-embedded' if embedded }}" id="notebook" aria-label="{{ 'Running notes' if embedded else 'Notebook' }}" {{ 'hidden' if not embedded }}>
+  <div class="nb-head">
+    <h2>{{ 'Running notes' if embedded else 'Notebook' }}</h2>
+    <span class="save-state" id="nb-save" aria-live="polite"></span>
+    <span class="spacer"></span>
+    {% if notebook.loggedIn %}
+      {# notebook.js points these at the note on screen (or, for Print, this problem's pages). All the
+         running notes at once: the print view's Running notes. #}
+      <a class="small" id="nb-print" target="_blank" rel="noopener"
+         href="{{ url_for('notes.print_view', source='running') if embedded else url_for('notes.print_view', problem=p.id) }}"
+         data-running-href="{{ url_for('notes.print_view', source='running') }}">Print</a>
+      <a class="small" id="nb-tex" href="{{ url_for('notes.running_tex') }}" hidden
+         title="Download this note as a LaTeX file, sketches as TikZ (pasted images are left out)">LaTeX</a>
+      <a class="small" id="nb-overleaf" href="{{ url_for('notes.running_overleaf') }}" target="_blank" rel="noopener" hidden
+         title="Open this note as a new Overleaf project (sends it to overleaf.com)">Overleaf</a>
+    {% endif %}
+    {% if not embedded %}
+      <button type="button" class="link-button" data-nb-close aria-label="Close notebook">✕</button>
+    {% endif %}
+  </div>
+
+  {% if not notebook.loggedIn %}
+    <p class="muted">Log in to keep notes, sketches and images for each problem, and running notes of the key results you meet. They're private to you.</p>
+    <p><a class="button primary" href="{{ url_for('auth.login', next=request.full_path) }}">Log in</a></p>
+  {% else %}
+    {% if not embedded %}
+      <div class="segmented nb-scope" role="group" aria-label="Which notes">
+        <button type="button" data-nb-scope="problem" class="active" aria-pressed="true">This problem</button>
+        <button type="button" data-nb-scope="running" aria-pressed="false"
+                title="Key points and results you keep across problems">Running notes <span class="nb-count" id="nb-running-count"></span></button>
+      </div>
+    {% endif %}
+    <input type="search" id="nb-find" placeholder="Find a note…" aria-label="Find a running note" hidden>
+    <div class="nb-tabs" id="nb-tabs" role="tablist" aria-label="Pages"></div>
+
+    <div id="nb-empty" class="nb-empty">
+      <p class="muted" data-nb-empty="problem">No pages yet. Type your working, sketch a diagram, or paste a photo of your rough work.</p>
+      <p class="muted" data-nb-empty="running" hidden>Running notes go with you from problem to problem. Give each one a title and
+        jot down a key result, a trick or a counterexample as you meet it: type it (<code>$…$</code> for maths) or sketch it.</p>
+      <button type="button" class="primary" id="nb-start">Start a page</button>
+    </div>
+
+    <div id="nb-page" hidden>
+      <div class="nb-page-head">
+        <input type="text" id="nb-title" maxlength="80" aria-label="Title">
+        <div class="segmented">
+          <button type="button" data-nb-mode="write" class="active" aria-pressed="true">Write</button>
+          <button type="button" data-nb-mode="sketch" aria-pressed="false">Sketch</button>
+        </div>
+      </div>
+      <p class="nb-from muted small" id="nb-from" hidden></p>
+
+      <section data-nb-pane="write">
+        <textarea id="nb-body" rows="10" aria-label="Notes"
+                  placeholder="Working, ideas, where you got stuck… Use $x^2$ for maths. Paste or drop an image to attach it."
+                  data-running-placeholder="The result, in your words. Use $x^2$ for inline maths and $$\sum_n a_n$$ for a display."></textarea>
+        <div class="nb-preview statement" id="nb-preview" hidden></div>
+      </section>
+
+      <section data-nb-pane="sketch" hidden>
+        <div class="nb-tools" role="toolbar" aria-label="Sketch tools">
+          <button type="button" class="nb-pen active" data-nb-tool="ink" aria-pressed="true" title="Ink"><span class="swatch ink"></span><span class="sr-only">Ink</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="blue" aria-pressed="false" title="Blue"><span class="swatch blue"></span><span class="sr-only">Blue</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="red" aria-pressed="false" title="Red"><span class="swatch red"></span><span class="sr-only">Red</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="green" aria-pressed="false" title="Green"><span class="swatch green"></span><span class="sr-only">Green</span></button>
+          <button type="button" class="nb-pen" data-nb-tool="eraser" aria-pressed="false">{{ eraser_icon() }} Eraser</button>
+          <button type="button" class="nb-pen" data-nb-tool="select" aria-pressed="false"
+                  title="Lasso select: loop round ink (or tap a stroke), then drag it, resize from the corner, or press Delete. Ctrl+C / X / V copy, cut and paste.">{{ lasso_icon() }} Select</button>
+          <button type="button" id="nb-snap" aria-pressed="false"
+                  title="Snap shapes: pause at the end of a stroke and a rough line or ellipse becomes a clean one">Snap shapes</button>
+          <select id="nb-width" aria-label="Pen width">
+            <option value="2">Fine</option><option value="3" selected>Medium</option><option value="6">Thick</option>
+          </select>
+          <span class="spacer"></span>
+          <button type="button" id="nb-sel-delete" hidden>Delete selection</button>
+          <button type="button" id="nb-undo" title="Undo (Ctrl+Z)">Undo</button>
+          <button type="button" id="nb-redo" title="Redo (Ctrl+Y)">Redo</button>
+          <button type="button" id="nb-clear">Clear</button>
+        </div>
+        <div class="nb-canvas-wrap" id="nb-canvas-wrap"><canvas id="nb-canvas" aria-label="Sketch area"></canvas></div>
+        <button type="button" class="link-button small" id="nb-extend">More space ↓</button>
+      </section>
+
+      <ul class="nb-images" id="nb-images" hidden></ul>
+      <div class="nb-foot">
+        <label class="button secondary nb-file">Add image<input type="file" id="nb-file" accept="image/*" multiple class="sr-only"></label>
+        <span class="spacer"></span>
+        <button type="button" class="link-button nb-danger" id="nb-delete">Delete page</button>
+      </div>
+    </div>
+  {% endif %}
+</aside>
+<script type="application/json" id="notebook-state">{{ notebook|tojson }}</script>
