@@ -444,8 +444,15 @@ def _pages_by_problem(conn, user_id):
 
 
 def _problems(conn, ids, subject=None):
-    """{id: problem} for the ids that exist; only those in subject's papers when given."""
-    out = {pid: p for pid in ids if (p := db.get(conn, "problem", pid))}
+    """{id: problem} for those ids that exist, a query per few hundred instead of one per problem;
+    only those in subject's papers when given."""
+    ids = list(dict.fromkeys(ids))
+    found = {}
+    for i in range(0, len(ids), 500):
+        chunk = ids[i:i + 500]
+        for p in db.query(conn, "problem", f"WHERE id IN ({','.join('?' * len(chunk))})", chunk):
+            found[p["id"]] = p
+    out = {pid: found[pid] for pid in ids if pid in found}
     if subject is not None:
         filed = subjects.subject_of_paper(conn)
         out = {pid: p for pid, p in out.items() if filed.get(p["paper_id"]) == subject}

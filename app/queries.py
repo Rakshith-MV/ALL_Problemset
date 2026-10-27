@@ -67,11 +67,22 @@ def topic_names(conn):
     return dict(cache.memo(conn, "topic_names", lambda: {t["id"]: t["name"] for t in db.query(conn, "topic")}))
 
 
+_blueprints = {}       # blueprint folder -> (files' names and modified times, parsed blueprints)
+
+
 def load_blueprints(blueprint_dir):
+    """{blueprint id: blueprint}, parsed again only when a file in the folder changes. Shared between
+    requests, so callers must not modify it."""
+    paths = sorted(Path(blueprint_dir).glob("*.yaml"))
+    stamp = tuple((p.name, p.stat().st_mtime_ns) for p in paths)
+    hit = _blueprints.get(str(blueprint_dir))
+    if hit and hit[0] == stamp:
+        return hit[1]
     out = {}
-    for path in sorted(Path(blueprint_dir).glob("*.yaml")):
+    for path in paths:
         bp = yaml.safe_load(path.read_text(encoding="utf-8"))
         out[bp["id"]] = bp
+    _blueprints[str(blueprint_dir)] = (stamp, out)
     return out
 
 
@@ -79,14 +90,15 @@ def papers_summary(conn, subject=None):
     pub = {}
     for p in published(conn, subject):
         pub[p["paper_id"]] = pub.get(p["paper_id"], 0) + 1
+    counts = {r["paper_id"]: r for r in conn.execute(
+        "SELECT paper_id, SUM(status != 'draft') AS total, SUM(status = 'published' AND aptitude = 1) AS aptitude "
+        "FROM problem GROUP BY paper_id")}
     out = []
     for paper in db.query(conn, "paper", "WHERE active = 1 ORDER BY exam, year"):
         if subject is not None and paper["subject_id"] != subject:
             continue
-        total = conn.execute("SELECT COUNT(*) FROM problem WHERE paper_id = ? AND status != 'draft'",
-                             (paper["id"],)).fetchone()[0]
-        aptitude = conn.execute("SELECT COUNT(*) FROM problem WHERE paper_id = ? AND status = 'published' "
-                                "AND aptitude = 1", (paper["id"],)).fetchone()[0]
+        c = counts.get(paper["id"])
+        total, aptitude = (c["total"], c["aptitude"]) if c else (0, 0)
         out.append({**paper, "published": pub.get(paper["id"], 0), "total": total, "aptitude": aptitude,
                     "rules_verified": bool((paper["scoring_rules"] or {}).get("verified"))})
     return out

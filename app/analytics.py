@@ -7,6 +7,7 @@ rebuilds the same rows from scratch from `attempt`/`mock` history, for backfill
 and as a check that the incremental path hasn't drifted.
 """
 
+import json
 import math
 
 from . import db, scoring
@@ -143,12 +144,25 @@ def problem_times(answers):
     return list(out.values())
 
 
-def _topic_times(conn, user_id):
+def _problem_index(conn):
+    """{problem id: the problem columns the analytics read}: one query, without the statement and
+    options, instead of loading every problem whole."""
+    rows = conn.execute("SELECT id, paper_id, topic_ids, aptitude, type, source, marks, negative_marks "
+                        "FROM problem").fetchall()
+    return {r["id"]: db.decode("problem", r) for r in rows}
+
+
+def _topic_times(conn, user_id, history=None):
     """{topic_id: [seconds per timed problem]}, by problem_times."""
+    history = answer_history(conn, user_id) if history is None else history
+    timed = problem_times(history)
+    topics = {}
+    if timed:
+        topics = {r["id"]: json.loads(r["topic_ids"]) if r["topic_ids"] else None
+                  for r in conn.execute("SELECT id, topic_ids FROM problem")}
     out = {}
-    for t in problem_times(answer_history(conn, user_id)):
-        problem = db.get(conn, "problem", t["problem_id"])
-        for topic_id in (problem.get("topic_ids") if problem else None) or ["untagged"]:
+    for t in timed:
+        for topic_id in topics.get(t["problem_id"]) or ["untagged"]:
             out.setdefault(topic_id, []).append(t["time_sec"])
     return out
 
@@ -157,20 +171,29 @@ def _topic_subjects(conn):
     return {t["id"]: t["subject_id"] for t in db.query(conn, "topic")}
 
 
-def topic_insights(conn, user_id, subject=None):
+def _in_subject(conn, problems, subject):
+    """problems ({id: problem}) cut down to those in subject's papers; all of them when subject is None."""
+    if subject is None:
+        return problems
+    papers = {r["id"] for r in conn.execute("SELECT id FROM paper WHERE subject_id = ?", (subject,))}
+    return {pid: p for pid, p in problems.items() if p["paper_id"] in papers}
+
+
+def topic_insights(conn, user_id, subject=None, history=None):
     """[{topic_id, name, accuracy, accuracy_low, accuracy_high, attempted, correct, avg_time_sec, trend,
     trend_delta, mastery_score, mastery_adjusted}, ...]
 
     accuracy_low/high: the 95% range the true accuracy plausibly lies in. mastery_score is the raw
     difficulty-weighted figure; mastery_adjusted blends in the student's own average so a topic with
     a couple of answers doesn't read as 0% or 100%. avg_time_sec is per problem (problem_times).
-    subject, when given, keeps to the topics in that subject's tree."""
+    subject, when given, keeps to the topics in that subject's tree. history: the student's
+    answer_history, when the caller already has it."""
     names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
     in_subject = _topic_subjects(conn)
     rows = conn.execute("SELECT * FROM user_topic_stats WHERE user_id = ? ORDER BY topic_id", (user_id,)).fetchall()
     total_w = sum(r["weighted_total"] for r in rows)
     prior = sum(r["weighted_correct"] for r in rows) / total_w if total_w else 0.5
-    times = _topic_times(conn, user_id)
+    times = _topic_times(conn, user_id, history)
     out = []
     for row in rows:
         if subject is not None and in_subject.get(row["topic_id"]) != subject:
@@ -203,11 +226,13 @@ def practice_time(conn, user_id):
     return avg, n
 
 
-def recommendations(conn, user_id, limit=5, subject=None):
+def recommendations(conn, user_id, limit=5, subject=None, insights=None):
     """-> (weak_topics, untouched_topics). weak_topics ranked worst-first among topics
     with enough signal; untouched_topics are leaf topics the user has never attempted.
-    subject, when given, keeps to the topics in that subject's tree."""
-    insights = topic_insights(conn, user_id, subject)
+    subject, when given, keeps to the topics in that subject's tree. insights:
+    topic_insights(conn, user_id, subject), when the caller already has it."""
+    if insights is None:
+        insights = topic_insights(conn, user_id, subject)
     seen = {t["topic_id"] for t in insights}
 
     weak = [t for t in insights if t["attempted"] >= MIN_ATTEMPTS_FOR_WEAK and t["accuracy"] is not None
@@ -334,24 +359,23 @@ def _summarise(answers, problems, budgets, total):
     }
 
 
-def subject_progress(conn, user_id, subject=None):
+def subject_progress(conn, user_id, subject=None, history=None):
     """-> (overall, [area, ...]) for the Profile page. Each has the three ring fills
     (problems solved, accuracy, speed against the paper's time per question), how the
     first answers compare with the latest, and grouped series for the progress charts.
     The areas are the top-level topics. subject, when given (a subject id, see
-    app/subjects.py), keeps to the questions in that subject's papers."""
+    app/subjects.py), keeps to the questions in that subject's papers. history: the
+    student's answer_history, when the caller already has it."""
     from .queries import published    # queries imports this module
-    problems = {p["id"]: p for p in db.query(conn, "problem")}
-    if subject is not None:
-        papers = {r["id"] for r in conn.execute("SELECT id FROM paper WHERE subject_id = ?", (subject,))}
-        problems = {pid: p for pid, p in problems.items() if p["paper_id"] in papers}
+    problems = _in_subject(conn, _problem_index(conn), subject)
     pub = published(conn, subject)
     totals = {}
     for p in pub:
         for s in subjects_of(p):
             totals[s] = totals.get(s, 0) + 1
     budgets = _time_budgets(conn)
-    history = [a for a in answer_history(conn, user_id) if a["problem_id"] in problems]
+    history = [a for a in (answer_history(conn, user_id) if history is None else history)
+               if a["problem_id"] in problems]
 
     by_subject = {}
     for a in history:
@@ -377,10 +401,7 @@ def attempt_advice(conn, user_id, subject=None):
     -> [{id, name, attempted, correct, blank, accuracy, low, high, breakeven, verdict, message}],
     verdict 'skip' | 'attempt' | 'balanced'. Subjects without negative marking, or with few questions, are left out.
     subject, when given (a subject id, see app/subjects.py), keeps to the questions in that subject's papers."""
-    problems = {p["id"]: p for p in db.query(conn, "problem")}
-    if subject is not None:
-        papers = {r["id"] for r in conn.execute("SELECT id FROM paper WHERE subject_id = ?", (subject,))}
-        problems = {pid: p for pid, p in problems.items() if p["paper_id"] in papers}
+    problems = _in_subject(conn, _problem_index(conn), subject)
     names = {t["id"]: t["name"] for t in db.query(conn, "topic")}
     names[APTITUDE_SUBJECT] = "General aptitude"
     acc = {}
