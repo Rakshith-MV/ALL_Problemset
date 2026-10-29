@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "ingest"))
 
 from app import analytics, create_app, db, papers, queries  # noqa: E402
+from app.views import QUOTES  # noqa: E402
 from parse_latex_md import parse_paper_md  # noqa: E402
 
 # Answer keys as marked in the official question-paper PDFs (GS2017_QP_MTH.pdf ...
@@ -48,7 +49,7 @@ KEYS = {
     "tifr-gs-2025-cam": ("A", "1c 2c 3c 4c 5b 6d 7a 8b 9c 10c 11b 12d 13c 14d 15a 16c 17b 18c 19a 20b"),
     "tifr-gs-2026-cam": ("A", "1c 2d 3b 4b 5d 6a 7a 8d 9b 10a", "B", "1a 2b 3b 4b 5b 6d 7b 8b 9c 10b"),
 }
-PUBLISHED = 30 + 7 * 40 + 2 * 40 + 2 * 20 + 3 * 50   # every question of every paper in data/papers (NBHM 2023-2025 have 50 each)
+PUBLISHED = 1060   # published non-aptitude questions across data/papers; update when papers are added or published
 
 # A small held-back paper written into each test's papers folder, for the tests
 # about unpublished questions (every real paper is now published).
@@ -100,7 +101,8 @@ def app(tmp_path):
     shutil.copytree(ROOT / "data" / "papers", papers)
     (papers / "held-test.md").write_text(HELD_PAPER, encoding="utf-8")
     return create_app({"TESTING": True, "SECRET_KEY": "test", "DATABASE": str(tmp_path / "test.db"),
-                       "PAPERS_DIR": str(papers), "SYNC_INTERVAL": 0, "NOTES_DIR": str(tmp_path / "notes")})
+                       "PAPERS_DIR": str(papers), "SYNC_INTERVAL": 0, "NOTES_DIR": str(tmp_path / "notes"),
+                       "PRERENDER_MATH": False})      # typesetting every paper takes seconds; see its own test
 
 
 @pytest.fixture()
@@ -123,6 +125,12 @@ def conn_for(app):
 
 def html(resp):
     return resp.get_data(as_text=True)
+
+
+def cards(page):
+    """How many problems the Problem bank lists. It renders them 25 at a time, so read the total from the header."""
+    m = re.search(r"(\d+) problems?</p>", page)
+    return int(m.group(1)) if m else 0
 
 
 def start_mock(client, **form):
@@ -166,11 +174,11 @@ def test_csv_to_paper_round_trips(tmp_path):
 # ---------------------------------------------------------------- browse + solve
 
 def test_browse_and_filters(client, app):
-    page = html(client.get("/"))
-    assert page.count('class="problem-card"') == PUBLISHED
-    assert html(client.get("/?exam=TIFR GS Mathematics&year=2026")).count('class="problem-card"') == 40
-    la = html(client.get("/?topic=linear-algebra")).count('class="problem-card"')
-    sub = html(client.get("/?topic=linear-algebra/eigenvalues")).count('class="problem-card"')
+    page = html(client.get("/browse"))
+    assert cards(page) == PUBLISHED
+    assert cards(html(client.get("/browse?exam=TIFR GS Mathematics&year=2026"))) == 40
+    la = cards(html(client.get("/browse?topic=linear-algebra")))
+    sub = cards(html(client.get("/browse?topic=linear-algebra/eigenvalues")))
     assert 0 < sub < la
     with app.app_context():
         tf = queries.list_problems(db.get_db(), {"type": "TF", "difficulty": "1"}, cid="x")
@@ -181,12 +189,12 @@ def test_browse_and_filters(client, app):
 
 def test_browse_multiple_values_per_filter(client, app):
     def count(qs):
-        return html(client.get("/?" + qs)).count('class="problem-card"')
+        return cards(html(client.get("/browse?" + qs)))
     exam = "exam=TIFR GS Mathematics"
     y25, y26 = count(f"{exam}&year=2025"), count(f"{exam}&year=2026")
     assert y25 and y26
-    both = html(client.get(f"/?{exam}&year=2025&year=2026"))
-    assert both.count('class="problem-card"') == y25 + y26           # several values are OR-ed
+    both = html(client.get(f"/browse?{exam}&year=2025&year=2026"))
+    assert cards(both) == y25 + y26           # several values are OR-ed
     assert 'value="2025" checked' in both and 'value="2026" checked' in both
     assert "2 selected" in both
     assert "year=2025&amp;year=2026" in both                          # kept on the links to Solve
@@ -218,12 +226,37 @@ def test_blank_answer_is_not_graded(client):
 def test_solved_filter_and_prev_next(client):
     pid = "tifr-gs-2025-math-a1"
     client.post(f"/problem/{pid}", data={"choice": "1"})
-    assert html(client.get("/?solved=attempted")).count('class="problem-card"') == 1
+    assert cards(html(client.get("/browse?solved=attempted"))) == 1
     client.post(f"/problem/{pid}", data={"choice": "0"})
-    assert html(client.get("/?solved=solved")).count('class="problem-card"') == 1
-    assert html(client.get("/?solved=new")).count('class="problem-card"') == PUBLISHED - 1
+    assert cards(html(client.get("/browse?solved=solved"))) == 1
+    assert cards(html(client.get("/browse?solved=new"))) == PUBLISHED - 1
     page = html(client.get(f"/problem/{pid}?topic=number-theory"))
     assert re.search(r"\d+ of \d+", page) and "tifr-gs-2025-math-a13" not in page   # next stays within the filter
+
+
+def test_prev_next_walk_the_list_as_filtered(client):
+    first = "tifr-gs-2025-math-a1"
+    links = [h.replace("&amp;", "&") for h in
+             re.findall(r'href="(/problem/[^"]+)" class="problem-card"', html(client.get("/browse?solved=unsolved&shown=1000")))]
+    assert all("list=" in h for h in links)
+    i = next(i for i, h in enumerate(links) if h.startswith(f"/problem/{first}?"))
+    pos, total = map(int, re.search(r"(\d+) of (\d+)", html(client.get(links[i]))).groups())
+    client.post(f"/problem/{first}", data={"choice": "0"})            # solved: "unsolved" no longer matches it
+    page = html(client.get(links[i + 1])).replace("&amp;", "&")
+    assert f'href="{links[i]}">Previous' in page                        # still in the list it was picked from
+    assert f"{pos + 1} of {total}" in page                              # same list, same place
+    assert "list=" not in html(client.get("/browse?topic=number-theory"))     # no progress filter: nothing saved
+
+
+def test_problem_opened_without_filters_counts_within_the_banks_filter(client):
+    page = html(client.get("/browse?topic=number-theory"))
+    total = int(re.search(r"(\d+) problems?", page).group(1))
+    inside = re.search(r'href="/problem/([^"?]+)\?', page).group(1)
+    assert re.search(rf"\d+ of {total}<", html(client.get(f"/problem/{inside}")))      # e.g. from Bookmarks
+    outside = next(p for p in ("tifr-gs-2025-math-a13", "tifr-gs-2025-math-a1") if p not in page)
+    assert f" of {PUBLISHED}<" in html(client.get(f"/problem/{outside}"))              # not in it: all problems
+    client.get("/browse")
+    assert f" of {PUBLISHED}<" in html(client.get(f"/problem/{inside}"))               # filters cleared
 
 
 def test_unpublished_hidden(client):
@@ -235,7 +268,7 @@ def test_hints_on_solve_not_in_mocks(client):
     hint = "is odd exactly when"
     assert hint in html(client.get("/problem/tifr-gs-2025-math-a1"))
     assert "Show hint" not in html(client.get("/problem/tifr-gs-2025-math-a13"))
-    assert hint not in html(client.get("/"))
+    assert hint not in html(client.get("/browse"))
     mid = start_mock(client, paper_id="tifr-gs-2025-math")
     page = html(client.get(f"/mock/{mid}"))
     assert hint not in page and "Show hint" not in page
@@ -395,9 +428,9 @@ def test_new_file_appears_without_a_command(app, client):
     papers = Path(app.config["PAPERS_DIR"])
     client.get("/")                                   # first sync
     (papers / "sync-test.md").write_text(NEW_PAPER, encoding="utf-8")
-    page = html(client.get("/"))
-    assert page.count('class="problem-card"') == PUBLISHED + 1
-    assert "Sync Exam 2030" in page
+    page = html(client.get("/browse"))
+    assert cards(page) == PUBLISHED + 1
+    assert "Sync Exam 2030" in html(client.get("/browse?exam=Sync Exam"))     # past the first page of 25
     assert "Two." in html(client.get("/problem/sync-test-2030-a1"))
     topic = db.get(conn_for(app), "topic", "brand-new/sub-topic")
     assert topic and topic["name"] == "Sub topic"      # unknown topics are created automatically
@@ -409,13 +442,13 @@ def test_new_file_appears_without_a_command(app, client):
     # Deleting the file hides the paper and its questions, but keeps the rows.
     (papers / "sync-test.md").unlink()
     assert client.get("/problem/sync-test-2030-a1").status_code == 404
-    assert html(client.get("/")).count('class="problem-card"') == PUBLISHED
+    assert cards(html(client.get("/browse"))) == PUBLISHED
     assert db.get(conn_for(app), "problem", "sync-test-2030-a1")["status"] == "draft"
 
 
 def test_broken_file_is_reported_and_others_still_load(app, client, admin):
     (Path(app.config["PAPERS_DIR"]) / "broken.md").write_text("---\nid: x\n---\n## Part A\n", encoding="utf-8")
-    assert html(client.get("/")).count('class="problem-card"') == PUBLISHED
+    assert cards(html(client.get("/browse"))) == PUBLISHED
     report = html(admin.get("/review"))
     assert "broken.md" in report and "Not imported" in report and "front matter needs" in report
 
@@ -487,10 +520,10 @@ def test_google_oauth_disabled_without_env_vars(client):
 def test_anonymous_history_discarded_on_login(client):
     pid = "tifr-gs-2025-math-a1"
     client.post(f"/problem/{pid}", data={"choice": "0"})           # correct, while anonymous
-    assert html(client.get("/?solved=solved")).count('class="problem-card"') == 1
+    assert cards(html(client.get("/browse?solved=solved"))) == 1
 
     assert client.post("/auth/signup", data={"email": "new@test.com", "password": "password123"}).status_code == 302
-    assert html(client.get("/?solved=solved")).count('class="problem-card"') == 0
+    assert cards(html(client.get("/browse?solved=solved"))) == 0
 
 
 def test_profile_analytics(client, app):
@@ -663,6 +696,165 @@ def test_notebook_page_limit(app, monkeypatch):
     assert c.post(f"/notes/api/{pid}/pages", json={}).status_code == 409
 
 
+def notebook_state(page):
+    return json.loads(re.search(r'id="notebook-state">(.*?)</script>', page, re.S).group(1))
+
+
+def test_running_notes(app):
+    a1, b1 = "tifr-gs-2025-math-a1", "tifr-gs-2025-math-b1"
+    assert app.test_client().post("/notes/api/running/pages", json={}).status_code == 401
+    c = notebook_user(app, "running@test.com")
+
+    created = c.post("/notes/api/running/pages", json={"from": a1})
+    assert created.status_code == 201
+    note = created.get_json()["page"]
+    assert note["title"] == "Note 1" and note["from"]["id"] == a1 and note["from"]["url"] == f"/problem/{a1}"
+    sketch = {"h": 500, "strokes": [{"c": "red", "w": 3, "p": [10, 10, 80, 80]}]}
+    assert c.patch(f"/notes/api/pages/{note['id']}", json={
+        "title": "Sylow theorems", "body": "$n_p \\equiv 1 \\pmod p$", "sketch": sketch}).status_code == 200
+    # An unknown starting problem is dropped rather than refused.
+    assert c.post("/notes/api/running/pages", json={"from": "no-such"}).get_json()["page"]["from"] is None
+
+    listed = c.get("/notes/api/running").get_json()["pages"]
+    assert [p["title"] for p in listed] == ["Sylow theorems", "Note 2"]
+    assert c.get(f"/notes/api/{a1}").get_json()["pages"] == []        # not one of the problem's pages
+
+    # Every problem's notebook carries them, beside that problem's own pages.
+    state = notebook_state(html(c.get(f"/problem/{b1}")))
+    assert state["pid"] == b1 and state["pages"] == []
+    assert [p["title"] for p in state["running"]["pages"]] == ["Sylow theorems", "Note 2"]
+    assert state["running"]["createUrl"] == "/notes/api/running/pages"
+
+    # The Notebook screen embeds them; with nothing else there, the problem sections stay empty.
+    index = html(c.get("/notes"))
+    assert "notebook-embedded" in index and "Nothing here yet" in index
+    state = notebook_state(index)
+    assert "pages" not in state and len(state["running"]["pages"]) == 2
+
+    printed = html(c.get("/notes/print?source=running"))
+    assert "Sylow theorems" in printed and 'stroke="#b3261e"' in printed and "2 notes" in printed
+    assert "Running notes" in printed
+
+    other = notebook_user(app, "running-other@test.com")
+    assert other.get("/notes/api/running").get_json()["pages"] == []
+    assert other.patch(f"/notes/api/pages/{note['id']}", json={"body": "x"}).status_code == 404
+    assert "Sylow" not in html(other.get("/notes/print?source=running"))
+
+
+def test_running_notes_limit(app, monkeypatch):
+    from app import notes
+    monkeypatch.setattr(notes, "MAX_RUNNING_NOTES", 1)
+    c = notebook_user(app, "running-limit@test.com")
+    assert c.post("/notes/api/running/pages", json={}).status_code == 201
+    assert c.post("/notes/api/running/pages", json={}).status_code == 409
+
+
+def test_latex_export_text_and_maths():
+    from app.latex_export import body_to_latex, math_ok
+    # Maths passes through; the text around it is escaped; each line is its own paragraph.
+    assert body_to_latex("Let **x** ≥ 0 & 50% of #cases_1:\n$x^2 \\ge 0$ ~") == (
+        "Let \\textbf{x} \\ensuremath{\\ge} 0 \\& 50\\% of \\#cases\\_1:\n\n$x^2 \\ge 0$ \\textasciitilde{}")
+    # A display joins the paragraph around it; % can't comment out the closing $.
+    assert body_to_latex("so\n\n$$\\sum_n a_n$$\n\nthus $50%$") == "so\n\\[\n\\sum_n a_n\n\\]\nthus $50\\%$"
+    # Environments that make their own display aren't wrapped in \[ \].
+    assert body_to_latex("$$\\begin{align} a&=b \\end{align}$$") == "\\begin{align} a&=b \\end{align}"
+    # A formula that would break the document is kept as typed text instead.
+    assert body_to_latex("bad $\\frac{1}{2$ here") == "bad \\texttt{\\textbackslash{}frac\\{1\\}\\{2} here"
+    assert not math_ok("\\left( x") and math_ok("\\leftarrow x") and not math_ok("}{")
+    assert body_to_latex("tick ✓ 🙂") == "tick \\ensuremath{\\checkmark} ?"
+
+
+def test_latex_export_notes_written_in_latex():
+    from app.latex_export import document, is_latex_source, source_to_latex
+    body = ("\\section{Spectral theorem}\n\\textbf{Normal:} $TT^* = T^*T$.\n"
+            "\\begin{itemize}\n\\item one\n\\end{itemize}\n\\begin{trap}\n\\textbf{Trap.} 50% off\n\\end{trap}\n"
+            "\\begin{lemma}\nx\n\\end{lemma}")
+    assert is_latex_source(body) and not is_latex_source("plain $\\alpha$ text")
+    tex = document([{"title": "LA", "body": body, "sketch": {}, "images": 0, "source": None}])
+    # Passed through, not escaped; headings sit under the note's own \section.
+    assert "\\subsection{Spectral theorem}" in tex and "\\textbf{Normal:} $TT^* = T^*T$." in tex
+    assert "\\begin{itemize}\n\\item one\n\\end{itemize}" in tex and "textbackslash" not in tex
+    # Environments LaTeX lacks get definitions; standard ones don't.
+    assert "\\newenvironment{trap}{\\begin{quote}}{\\end{quote}}" in tex
+    assert "\\theoremstyle{plain}\\ifcsname lemma\\endcsname\\else\\newtheorem{lemma}{Lemma}\\fi" in tex
+    assert "newenvironment{itemize}" not in tex
+
+    # A pasted document: its preamble joins ours, minus packages already loaded (they would clash).
+    pasted = ("\\documentclass{article}\n\\usepackage[margin=1in]{geometry}\n\\usepackage{amsmath,hyperref}\n"
+              "\\newenvironment{trap}{}{}\n\\begin{document}\n\\begin{trap}x\\end{trap}\n\\end{document}")
+    tex = document([{"title": "P", "body": pasted, "sketch": {}, "images": 0, "source": None}])
+    assert tex.count("\\documentclass") == 1 and tex.count("\\begin{document}") == 1
+    assert "\\usepackage{hyperref}" in tex and "margin=1in" not in tex
+    assert "\\newenvironment{trap}{}{}" in tex and "newenvironment{trap}{\\begin{quote}" not in tex
+
+    # Unbalanced LaTeX can't be passed through safely: the note falls back to escaped text.
+    assert source_to_latex("\\textbf{open") is None
+    assert "\\textbackslash{}textbf\\{open" in document([{"title": "B", "body": "\\textbf{open", "images": 0}])
+
+
+def test_latex_export_sketch():
+    from app import latex_export, notes
+    assert latex_export.INK_HEX == {k: v[1:].upper() for k, v in notes.INKS.items()}
+    assert latex_export.SKETCH_WIDTH == notes.SKETCH_WIDTH
+    tikz = latex_export.sketch_tikz({"h": 600, "strokes": [{"c": "blue", "w": 3, "p": [100, 200, 150, 210, 200, 260]},
+                                                           {"c": "red", "w": 4, "p": [50, 50]}]})
+    assert "\\useasboundingbox (0,26) rectangle (1000,283);" in tikz          # cropped to the ink
+    assert "\\draw[nbblue, line width=3\\nbunit] (100,200) .. controls (133.3,206.7) and (158.3,218.3) .. (175,235)" in tikz
+    assert "\\fill[nbred] (50,50) circle[radius=2\\nbunit];" in tikz
+    tall = latex_export.sketch_tikz({"h": 6000, "strokes": [{"c": "ink", "w": 2, "p": [0, 0, 10, 5000]}]})
+    assert "scale=0.269" in tall                                              # fits on one page
+    assert latex_export.sketch_tikz({"strokes": []}) == ""
+
+
+def test_running_notes_latex_download(app):
+    assert app.test_client().get("/notes/running.tex").status_code == 302
+    c = notebook_user(app, "tex@test.com")
+    first = c.post("/notes/api/running/pages", json={"from": "tifr-gs-2025-math-a1"}).get_json()["page"]
+    c.patch(f"/notes/api/pages/{first['id']}", json={
+        "title": "Cauchy–Schwarz", "body": "$$|\\langle u,v\\rangle| \\le \\|u\\|\\|v\\|$$",
+        "sketch": {"h": 600, "strokes": [{"c": "ink", "w": 3, "p": [10, 10, 90, 90]}]}})
+    c.post(f"/notes/api/pages/{first['id']}/images", data={"image": (io.BytesIO(PNG_1PX), "a.png")})
+    second = c.post("/notes/api/running/pages", json={"title": "Fermat"}).get_json()["page"]
+
+    resp = c.get("/notes/running.tex")
+    assert resp.status_code == 200 and resp.mimetype == "application/x-tex"
+    assert resp.headers["Content-Disposition"] == 'attachment; filename="running-notes.tex"'
+    tex = resp.get_data(as_text=True)
+    assert tex.count("\\begin{document}") == 1 and tex.rstrip().endswith("\\end{document}")
+    assert "\\section{Cauchy–Schwarz}" in tex and "\\section{Fermat}" in tex
+    assert "\\[\n|\\langle u,v\\rangle| \\le \\|u\\|\\|v\\|\n\\]" in tex
+    assert "\\begin{tikzpicture}" in tex and "% 1 pasted image left out here." in tex
+    assert "From TIFR GS Mathematics 2025" in tex
+
+    one = c.get(f"/notes/running.tex?id={second['id']}")
+    assert one.headers["Content-Disposition"] == 'attachment; filename="fermat.tex"'
+    assert "Fermat" in one.get_data(as_text=True) and "Cauchy" not in one.get_data(as_text=True)
+
+    other = notebook_user(app, "tex-other@test.com")
+    leaked = other.get(f"/notes/running.tex?id={first['id']}").get_data(as_text=True)
+    assert "Cauchy" not in leaked and "No running notes yet." in leaked
+
+    # Overleaf: a page that posts the same document to Overleaf's snippet endpoint.
+    page = html(c.get(f"/notes/running/overleaf?id={second['id']}"))
+    assert 'action="https://www.overleaf.com/docs"' in page and 'name="snip_name" value="fermat.tex"' in page
+    assert "\\section{Fermat}" in page and 'name="engine" value="pdflatex"' in page
+    assert app.test_client().get("/notes/running/overleaf").status_code == 302
+
+    # The links are on Solve (shown with the running notes) and the Notebook screen; the script
+    # points them at the note on screen.
+    solve = html(c.get("/problem/tifr-gs-2025-math-a1"))
+    assert 'id="nb-tex"' in solve and 'id="nb-overleaf"' in solve
+    assert 'id="nb-tex"' in html(c.get("/notes")) and 'id="nb-overleaf"' in html(c.get("/notes"))
+    printed = html(c.get("/notes/print?source=running"))
+    assert "Download LaTeX" in printed and "Open in Overleaf" in printed
+
+    # Printing one note: its title heads the page and the exports there are that note's.
+    one = html(c.get(f"/notes/print?source=running&note={second['id']}"))
+    assert "<h1>Fermat</h1>" in one and "Cauchy" not in one and "All running notes" in one
+    assert f"/notes/running.tex?id={second['id']}" in one and f"/notes/running/overleaf?id={second['id']}" in one
+    assert "Cauchy" not in html(other.get(f"/notes/print?source=running&note={first['id']}"))
+
+
 def test_print_view_shows_options_and_highlights_the_choice(app):
     mcq, tf = "tifr-gs-2025-math-a1", "tifr-gs-2025-math-b1"
     c = notebook_user(app, "print@test.com")
@@ -725,7 +917,15 @@ def test_notebook_preferences_reach_the_solve_page(app):
     c.post("/settings", data={"theme": "system", "notebook_mode": "sketch", "notebook_open": "open"})
     page = html(c.get("/problem/tifr-gs-2025-math-a1"))
     state = json.loads(re.search(r'id="notebook-state">(.*?)</script>', page, re.S).group(1))
-    assert state["prefs"] == {"open": "open", "mode": "sketch"}
+    assert state["prefs"] == {"open": "open", "mode": "sketch", "runningMode": "write"}
+
+    # Running notes have their own default, set apart from the problem pages'.
+    assert "Running notes open on" in html(c.get("/settings"))
+    c.post("/settings", data={"theme": "system", "notebook_mode": "write", "running_mode": "sketch",
+                              "notebook_open": "open"})
+    page = html(c.get("/notes"))
+    state = json.loads(re.search(r'id="notebook-state">(.*?)</script>', page, re.S).group(1))
+    assert state["prefs"] == {"open": "open", "mode": "write", "runningMode": "sketch"}
 
 
 # ---------------------------------------------------------------- notebook: recent, filters, selection
@@ -847,9 +1047,9 @@ def test_bookmarks_are_private_and_filter_browse(app):
     other.delete(f"/bookmarks/api/{a1}")        # deleting someone else's bookmark does nothing
     assert "secret reminder" in html(owner.get("/bookmarks"))
 
-    only = html(owner.get("/?bookmarked=1"))
+    only = html(owner.get("/browse?bookmarked=1"))
     assert f"/problem/{a1}" in only and f"/problem/{a2}" not in only and "★ Bookmarked" in only
-    assert f"/problem/{a1}" not in html(other.get("/?bookmarked=1"))
+    assert f"/problem/{a1}" not in html(other.get("/browse?bookmarked=1"))
 
 
 # ---------------------------------------------------------------- GATE-style papers: aptitude, NAT ranges, PDF debris
@@ -1130,11 +1330,11 @@ def test_browse_keeps_aptitude_apart(gate):
     ga = [f"/problem/gate-live-2022-a{n}" for n in (1, 2, 3)]
     ma = [f"/problem/gate-live-2022-b{n}" for n in (11, 12, 13, 14)]
 
-    subject = html(gate.get("/?exam=GATE"))
+    subject = html(gate.get("/browse?exam=GATE"))
     assert all(link in subject for link in ma) and not any(link in subject for link in ga)
     assert "General aptitude" in subject and 'class="part-tabs"' in subject
 
-    aptitude = html(gate.get("/?part=aptitude"))
+    aptitude = html(gate.get("/browse?part=aptitude"))
     assert all(link in aptitude for link in ga) and not any(link in aptitude for link in ma)
     assert "TIFR" not in aptitude and 'name="part" value="aptitude"' in aptitude
     # The GATE branch is not offered as a topic on either tab.
@@ -1148,9 +1348,9 @@ def test_browse_keeps_aptitude_apart(gate):
 
 
 def test_aptitude_topic_links_open_the_aptitude_tab(gate):
-    page = html(gate.get("/?topic=gate/2022/general-aptitude"))
+    page = html(gate.get("/browse?topic=gate/2022/general-aptitude"))
     assert "/problem/gate-live-2022-a1" in page and 'name="part" value="aptitude"' in page
-    page = html(gate.get("/?topic=algebra/groups"))
+    page = html(gate.get("/browse?topic=algebra/groups"))
     assert "/problem/gate-live-2022-b11" in page and "/problem/gate-live-2022-a1" not in page
 
 
@@ -1245,11 +1445,12 @@ def test_answer_time_is_recorded_and_averaged(app):
         uid = conn.execute("SELECT id FROM user WHERE email = 'timer-avg@test.com'").fetchone()["id"]
         times = [r["time_sec"] for r in conn.execute("SELECT time_sec FROM attempt WHERE user_id = ? ORDER BY id", (uid,))]
         assert times == [90.0] + [None] * 5 + [30.4]
+        # One problem, answered in 90s and then 30.4s: it counts once, with its longest time.
         avg, n = analytics.practice_time(conn, uid)
-        assert (round(avg, 1), n) == (60.2, 2)
+        assert (avg, n) == (90.0, 1)
         topic = db.get(conn, "problem", TIMED)["topic_ids"][0]
         row = {t["topic_id"]: t for t in analytics.topic_insights(conn, uid)}[topic]
-        assert row["attempted"] == 7 and round(row["avg_time_sec"], 1) == 60.2     # untimed answers don't dilute it
+        assert row["attempted"] == 7 and row["avg_time_sec"] == 90.0     # untimed answers don't dilute it
         before = {r["topic_id"]: (r["total_time_sec"], r["timed_attempts"]) for r in
                   conn.execute("SELECT * FROM user_topic_stats WHERE user_id = ?", (uid,))}
         analytics.recompute_user_stats(conn, uid)
@@ -1258,7 +1459,15 @@ def test_answer_time_is_recorded_and_averaged(app):
         assert before == after
 
     profile = html(c.get("/auth/profile"))
-    assert "Time per question" in profile and 'class="ring-value">1:00<' in profile
+    assert "Time per question" in profile and 'class="ring-value">1:30<' in profile
+
+
+def test_problem_times_take_the_longest_answer():
+    answers = [{"problem_id": "a", "time_sec": 40, "at": 1}, {"problem_id": "b", "time_sec": 0, "at": 2},
+               {"problem_id": "a", "time_sec": 70, "at": 3}, {"problem_id": "c", "time_sec": 20, "at": 4},
+               {"problem_id": "a", "time_sec": 10, "at": 5}]
+    assert analytics.problem_times(answers) == [{"problem_id": "a", "time_sec": 70, "at": 1},
+                                                {"problem_id": "c", "time_sec": 20, "at": 4}]
 
 
 def test_timer_does_not_start_on_a_solved_question(app):
@@ -1286,6 +1495,18 @@ def test_solved_question_shows_its_answer_when_revisited(app):
     assert "data-answer-form" not in page
     retry = html(c.get(f"/problem/{TIMED}?retry=1"))
     assert "data-answer-form" in retry and 'class="verdict' not in retry
+
+
+def test_wrong_answer_keeps_the_key_hidden(app):
+    c = app.test_client()
+    url = f"/problem/{TIMED}"
+    c.get(url)          # the first request imports the papers
+    wrong = html(c.post(url, data={"choice": wrong_choice(app)}))
+    assert "Not quite" in wrong and "Try again" in wrong
+    assert wrong.count("option wrong") == 1 and "option right" not in wrong          # only your own choice is marked
+    assert '<span class="option-tag">Correct</span>' not in wrong and "Solution sketch" not in wrong
+    right = html(c.post(url, data={"choice": right_choice(app)}))
+    assert "option right" in right and "Try again" not in right
 
 
 def test_solved_nat_question_shows_the_typed_value_in_green(gate):
@@ -1325,7 +1546,7 @@ def test_old_database_gets_timing_columns(tmp_path):
 
 
 def test_no_aptitude_tab_without_aptitude_questions(client):
-    assert 'class="part-tabs"' not in html(client.get("/"))
+    assert 'class="part-tabs"' not in html(client.get("/browse"))
     assert "General aptitude" not in html(client.get("/mock"))
 
 
@@ -1353,9 +1574,12 @@ def test_nat_range_is_graded_and_shown(gate):
     for value, right in [("0.55", True), ("0.57", True), ("0.59", True), ("0.54", False), ("0.6", False)]:
         page = html(gate.post(url, data={"value": value}))
         assert ("Correct</h2>" in page) == right, value
-    assert "The correct answer is 0.55 to 0.59." in html(gate.post(url, data={"value": "0.6"}))
-    exact = html(gate.post("/problem/gate-live-2022-b14", data={"value": "5"}))
-    assert "The correct answer is 6." in exact
+    # The key shows once it's right; a wrong answer doesn't give it away.
+    assert "0.55 to 0.59" not in html(gate.post(url, data={"value": "0.6"}))
+    assert "Correct: 0.55 to 0.59" in html(gate.post(url, data={"value": "0.57"}))
+    exact = "/problem/gate-live-2022-b14"
+    assert "Correct: 6" not in html(gate.post(exact, data={"value": "5"}))
+    assert "Correct: 6" in html(gate.post(exact, data={"value": "6"}))
 
 
 # ---------------------------------------------------------------- community thread
@@ -1484,7 +1708,7 @@ def test_gate_questions_keep_their_topics_but_the_drop_down_hides_them_and_orpha
         ids = {r["id"] for r in conn.execute("SELECT id FROM topic")}
         gate_q = next(p for p in db.query(conn, "problem") if p["source"]["exam"] == "GATE" and not p["aptitude"])
     assert gate_q["topic_ids"] and any(t.split("/")[0] == "gate" for t in ids)      # still tagged
-    page = html(client.get("/"))
+    page = html(client.get("/browse"))
     assert "Gate" not in page.split("All topics", 1)[1].split("</select>", 1)[0]    # but not listed as a topic
 
     # A topic made by a paper that no longer uses it disappears on the next sync.
@@ -1518,7 +1742,184 @@ def test_export_web_holds_only_published_questions_and_serves_without_paper_file
     web = create_app({"TESTING": True, "SECRET_KEY": "w", "DATABASE": str(site / "data" / "app.db"),
                       "PAPERS_DIR": str(site / "no-papers"), "NOTES_DIR": str(site / "notes"), "SYNC_INTERVAL": 0})
     c = web.test_client()
-    assert html(c.get("/")).count('class="problem-card"') > 0
+    assert cards(html(c.get("/browse"))) > 0
     assert c.get(f"/problem/{next(iter(live))}").status_code == 200
     with db.connect(site / "data" / "app.db") as conn:      # visiting didn't hide anything
         assert {p["id"] for p in queries.published(conn)} == live
+
+
+def test_browse_loads_problems_in_pages_of_25(client):
+    page = html(client.get("/browse"))
+    assert page.count('class="problem-card"') == 25                    # only the first page is rendered
+    assert f"{cards(page)} problems" in page and cards(page) > 25
+    assert f"({cards(page) - 25} left)" in page
+    assert 'href="/browse?shown=50"' in page                                # works without JavaScript too
+    more = client.get("/browse?fragment=1&offset=25")                       # what the View more button fetches
+    assert html(more).count('class="problem-card"') == 25
+    assert more.headers["X-Remaining"] == str(cards(page) - 50)
+    assert "<html" not in html(more)                                  # just the cards, not the page
+    assert html(client.get("/browse?shown=50")).count('class="problem-card"') == 50
+    last = client.get(f"/browse?fragment=1&offset={cards(page) - 3}")
+    assert html(last).count('class="problem-card"') == 3 and last.headers["X-Remaining"] == "0"
+    assert 'id="view-more"' not in html(client.get("/browse?exam=TIFR GS Mathematics&year=2026&difficulty=9"))
+
+
+# ---------------------------------------------------------------- speed: caches, typeset maths, static files
+
+def test_question_cache_follows_edits(client, app):
+    before = cards(html(client.get("/browse")))
+    with app.app_context():
+        conn = db.get_db()
+        pid = next(p["id"] for p in queries.published(conn) if not p["aptitude"])
+        conn.execute("UPDATE problem SET status = 'draft' WHERE id = ?", (pid,))
+        conn.commit()
+    assert cards(html(client.get("/browse"))) == before - 1           # the cached list was rebuilt
+
+
+def test_static_files_are_versioned_and_cached(client):
+    page = html(client.get("/browse"))
+    css = re.search(r'href="(/static/styles\.css\?v=\d+)"', page)
+    assert css and "max-age=31536000" in client.get(css.group(1)).headers["Cache-Control"]
+    assert 'katex.min.js"></script>' not in page and "data-katex=" in page     # KaTeX loads only if needed
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="typesetting the maths ahead needs Node")
+def test_maths_typeset_at_sync(tmp_path):
+    papers = tmp_path / "papers"
+    papers.mkdir()
+    shutil.copy(ROOT / "data" / "papers" / "nbhm-comb-2024.md", papers)
+    app = create_app({"TESTING": True, "SECRET_KEY": "test", "DATABASE": str(tmp_path / "test.db"),
+                      "PAPERS_DIR": str(papers), "SYNC_INTERVAL": 0, "NOTES_DIR": str(tmp_path / "notes")})
+    c = app.test_client()
+    page = html(c.get("/browse"))
+    assert app.extensions["paper_sync"].report["math"] > 0
+    assert 'data-rendered="1"><span class="katex">' in page
+    assert not re.search(r'class="math" data-display="\d">', page)          # nothing left for the browser
+
+
+# ---------------------------------------------------------------- reports by users
+
+def test_report_needs_login(client):
+    pid = "tifr-gs-2025-math-a1"
+    page = html(client.get(f"/problem/{pid}"))
+    assert 'id="report"' in page and "to report a mistake" in page and 'name="kind"' not in page
+    resp = client.post(f"/problem/{pid}/report", data={"kind": "answer", "message": "x"})
+    assert resp.status_code == 302 and "/login" in resp.headers["Location"]
+
+
+def test_report_lands_on_review(app, admin):
+    pid = "tifr-gs-2025-math-a1"
+    c = notebook_user(app, "reporter@test.com")
+    assert 'name="kind"' in html(c.get(f"/problem/{pid}"))
+
+    # Nothing to say: refused, with the reason in the report box.
+    resp = c.post(f"/problem/{pid}/report", data={"kind": "mistake", "message": "  "}, follow_redirects=True)
+    assert "Describe the problem" in html(resp)
+    assert c.post(f"/problem/{pid}/report", data={"kind": "bogus", "message": "x"}).status_code == 302
+
+    # One of each kind; a tag report may carry only suggested tags.
+    c.post(f"/problem/{pid}/report", data={"kind": "mistake", "message": "Option (c) has a typo: $x^2$"})
+    c.post(f"/problem/{pid}/report", data={"kind": "answer", "message": "Should be (b)"})
+    page = html(c.post(f"/problem/{pid}/report", data={"kind": "tags", "suggested_tags": "Group theory"},
+                       follow_redirects=True))
+    assert "sent for review" in page and "waiting for review" in page
+    # Sending the same kind again updates the open report rather than adding one.
+    c.post(f"/problem/{pid}/report", data={"kind": "answer", "message": "Should be (d), sorry"})
+    with conn_for(app) as conn:
+        rows = conn.execute("SELECT kind, message, suggested_tags FROM problem_report ORDER BY id").fetchall()
+    assert [(r["kind"], r["message"], r["suggested_tags"]) for r in rows] == [
+        ("mistake", "Option (c) has a typo: $x^2$", ""), ("answer", "Should be (d), sorry", ""),
+        ("tags", "", "Group theory")]
+
+    # Review: listed, counted, shown in the question's editor, and closed from there.
+    a = admin
+    assert c.get("/review/reports").status_code == 302                  # students can't see the list
+    listing = html(a.get("/review/reports"))
+    assert "Should be (d), sorry" in listing and "Group theory" in listing and "reporter@test.com" in listing
+    assert "User reports (3 open)" in html(a.get("/review"))
+    editor = html(a.get(f"/review?status=all&id={pid}"))
+    assert "Reported by students (3 open)" in editor
+    with conn_for(app) as conn:
+        rid = conn.execute("SELECT id FROM problem_report WHERE kind = 'answer'").fetchone()[0]
+    a.post(f"/review/reports/{rid}", data={"action": "resolve", "next": f"/review?status=all&id={pid}"})
+    assert "Reported by students (2 open)" in html(a.get(f"/review?status=all&id={pid}"))
+    assert "Should be (d), sorry" in html(a.get("/review/reports?status=resolved"))
+    assert "Should be (d), sorry" not in html(a.get("/review/reports"))
+    assert "Wrong or missing tags" in html(a.get("/review/reports?kind=tags"))
+    a.post(f"/review/reports/{rid}", data={"action": "reopen"})
+    assert "User reports (3 open)" in html(a.get("/review"))
+    assert c.post(f"/review/reports/{rid}", data={"action": "dismiss"}).status_code == 302   # not for students
+
+
+# ---------------------------------------------------------------- profile analysis: confidence, pace, attempt advice
+
+def test_wilson_interval_is_wide_for_small_samples():
+    low, high = analytics.wilson(1, 3)
+    assert low < 0.1 and high > 0.7              # 1 of 3 says very little
+    low, high = analytics.wilson(90, 100)
+    assert 0.8 < low < 0.9 < high < 0.96
+    assert analytics.wilson(0, 0) == (0.0, 1.0)
+
+
+def test_pace_notes_flag_rushed_wrong_and_slow_right():
+    wrong = [{"correct": False, "time_sec": 10}] * 4 + [{"correct": False, "time_sec": 170}]
+    notes = analytics._pace_notes(wrong, [180] * 5)
+    assert [n["kind"] for n in notes] == ["rush"]
+    right = [{"correct": True, "time_sec": 400}] * 4
+    assert [n["kind"] for n in analytics._pace_notes(right, [180] * 4)] == ["slow"]
+    assert analytics._pace_notes([{"correct": False, "time_sec": 10}] * 2, [180] * 2) == []   # too few to say
+
+
+def test_weak_topics_need_confidently_low_accuracy(app):
+    with app.app_context():
+        conn = db.get_db()
+        conn.execute("INSERT INTO user(email, password_hash) VALUES ('w@test.com', 'x')")
+        uid = conn.execute("SELECT id FROM user WHERE email = 'w@test.com'").fetchone()[0]
+        for tid, correct, n in (("t-lucky", 1, 3), ("t-bad", 0, 6)):
+            conn.execute("INSERT INTO user_topic_stats (user_id, topic_id, attempted, correct, weighted_correct, "
+                         "weighted_total, total_time_sec, timed_attempts, recent_attempted, recent_correct) "
+                         "VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, ?)", (uid, tid, n, correct, correct, n, n, correct))
+        weak, _ = analytics.recommendations(conn, uid)
+        ids = {t["topic_id"] for t in weak}
+        assert "t-bad" in ids and "t-lucky" not in ids
+        adj = {t["topic_id"]: t for t in analytics.topic_insights(conn, uid)}
+        assert adj["t-bad"]["mastery_score"] == 0
+        assert adj["t-bad"]["mastery_adjusted"] > 0     # not a flat 0% on a handful of answers
+
+
+def test_attempt_advice_uses_break_even_from_the_mock_rules(client, app):
+    client.get("/")
+    with app.app_context():
+        conn = db.get_db()
+        conn.execute("INSERT INTO user(email, password_hash) VALUES ('adv@test.com', 'x')")
+        uid = conn.execute("SELECT id FROM user WHERE email = 'adv@test.com'").fetchone()[0]
+        probs = [p for p in queries.published(conn) if analytics.subjects_of(p) == ["linear-algebra"]][:10]
+        assert len(probs) == 10
+        rules = {"by_type": {p["type"]: {"correct": 1, "wrong": -2, "blank": 0} for p in probs}}   # break-even 2/3
+
+        def mock(mid, outcomes):
+            qs = [{"problem_id": p["id"], "section": "A", "outcome": o} for p, o in zip(probs, outcomes)]
+            db.insert(conn, "mock", {"id": mid, "client_id": "c", "user_id": uid, "kind": "replay", "title": "t",
+                                     "problem_ids": [p["id"] for p in probs], "sections": [],
+                                     "duration_min": 10, "scoring_rules": rules, "started_at": 0, "deadline": 1,
+                                     "submitted_at": 1, "result": {"questions": qs}})
+        mock("m1", ["wrong"] * 8 + ["correct"] * 2)
+        advice = {a["id"]: a for a in analytics.attempt_advice(conn, uid)}
+        assert advice["linear-algebra"]["breakeven"] == pytest.approx(2 / 3)
+        assert advice["linear-algebra"]["verdict"] == "skip"      
+
+        conn.execute("DELETE FROM mock")
+        mock("m2", ["correct"] * 6 + ["blank"] * 4)
+        advice = {a["id"]: a for a in analytics.attempt_advice(conn, uid)}
+        assert advice["linear-algebra"]["verdict"] == "attempt"     # all right, 40% left blank
+
+
+def test_home_page(client):
+    page = html(client.get("/"))
+    assert 'class="button primary solve-button">Solve<' in page and 'href="/browse"' in page
+    assert page.count('class="quote"') == len(QUOTES) and "Paul Halmos" in page
+    assert "help me buy a gpu" not in page.lower() and "help me buy a gpu" in html(client.get("/browse")).lower()
+    # Old Problem bank links (it used to be at /) still land on it, filters kept.
+    resp = client.get("/?topic=number-theory&year=2025")
+    assert resp.status_code == 302 and resp.headers["Location"] == "/browse?topic=number-theory&year=2025"
+    assert "help me buy a gpu" not in html(client.get(f"/mock/{start_mock(client, paper_id='tifr-gs-2025-math')}")).lower()

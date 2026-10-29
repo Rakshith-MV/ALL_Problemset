@@ -1,15 +1,17 @@
-// The notebook panel on Solve (templates/solve.html, app/notes.py). Each problem
+// The notebook panel (templates/_notebook_panel.html, app/notes.py). Each problem
 // has pages; a page has text with $maths$ (previewed with KaTeX), a sketch kept as
-// pen strokes in a 1000-unit-wide coordinate space, and attached images. Changes
+// pen strokes in a 1000-unit-wide coordinate space, and attached images. Running
+// notes are pages that belong to no problem; on Solve the panel switches between the
+// two, and the Notebook screen embeds it with the running notes only. Changes
 // autosave a moment after you stop; images are resized here before upload.
 
 (function () {
   "use strict";
 
-  var layout = document.getElementById("solve-layout");
+  var layout = document.getElementById("solve-layout");     // absent on the Notebook screen
   var panel = document.getElementById("notebook");
   var toggle = document.getElementById("nb-toggle");
-  if (!layout || !panel) return;
+  if (!panel) return;
 
   // ------------------------------------------------------------ open / close
 
@@ -18,7 +20,7 @@
     try { var v = localStorage.getItem(OPEN_KEY); return v === null ? null : v === "1"; } catch (e) { return null; }
   }
   function setOpen(open, remember) {
-    layout.classList.toggle("notebook-open", open);
+    if (layout) layout.classList.toggle("notebook-open", open);
     panel.hidden = !open;
     if (toggle) toggle.setAttribute("aria-pressed", open ? "true" : "false");
     if (remember) { try { localStorage.setItem(OPEN_KEY, open ? "1" : "0"); } catch (e) { /* private mode */ } }
@@ -98,8 +100,8 @@
   });
 
   var S = JSON.parse(document.getElementById("notebook-state").textContent);
-  var prefs = S.prefs || {};       // from Settings: notebook_open, notebook_mode
-  var initialOpen = prefs.open === "open" ? true : prefs.open === "closed" ? false : storedOpen();
+  var prefs = S.prefs || {};       // from Settings: notebook_open, notebook_mode, running_mode
+  var initialOpen = !layout || (prefs.open === "open" ? true : prefs.open === "closed" ? false : storedOpen());
   if (initialOpen === null) initialOpen = S.loggedIn && S.pages.length > 0 ? true : window.innerWidth >= 1100;
   if (!S.loggedIn) { setOpen(initialOpen, false); return; }
 
@@ -112,8 +114,26 @@
   var ctx = canvas.getContext("2d");
   var L = S.limits, W = L.sketchWidth;
 
-  var pages = S.pages;
-  var current = pages.length ? 0 : -1;
+  // Two sets of pages: this problem's ("problem", Solve only) and the running notes. pages and
+  // current always belong to the scope on show; the other keeps its place in scopes[name].current.
+  function latest(list) {
+    var best = -1;
+    list.forEach(function (p, i) { if (best < 0 || p.updated_at > list[best].updated_at) best = i; });
+    return best;
+  }
+  var scopes = {
+    problem: S.pages ? { pages: S.pages, createUrl: S.createUrl, limit: L.pages, current: S.pages.length ? 0 : -1 } : null,
+    running: { pages: S.running.pages, createUrl: S.running.createUrl, limit: S.running.limit, current: latest(S.running.pages) },
+  };
+  // Each kind of note has its own side to open on (Settings): problem pages and running notes.
+  if (scopes.problem) scopes.problem.mode = prefs.mode === "sketch" ? "sketch" : "write";
+  scopes.running.mode = prefs.runningMode === "sketch" ? "sketch" : "write";
+  var SCOPE_KEY = "notebook-scope", scope = "problem";
+  if (!scopes.problem) scope = "running";
+  else { try { if (localStorage.getItem(SCOPE_KEY) === "running") scope = "running"; } catch (e) { /* private mode */ } }
+
+  var pages = scopes[scope].pages;
+  var current = scopes[scope].current;
   var dirty = {};            // page id -> {title, body, sketch: true}
   var saveTimer = null, saving = false, retryTimer = null;
   var mode = "write";
@@ -121,6 +141,10 @@
   var undoStack = [], redoStack = [];
 
   function page() { return current >= 0 ? pages[current] : null; }
+  function findPage(id) {
+    var all = scopes.running.pages.concat(scopes.problem ? scopes.problem.pages : []);
+    return all.find(function (x) { return x.id === id; });
+  }
 
   function setStatus(text, cls) {
     saveEl.textContent = text;
@@ -155,7 +179,7 @@
   }
 
   function payloadFor(id) {
-    var p = pages.find(function (x) { return x.id === id; });
+    var p = findPage(id);
     var d = dirty[id], out = {};
     if (!p || !d) return null;
     Object.keys(d).forEach(function (k) { out[k] = p[k]; });
@@ -174,7 +198,7 @@
       delete dirty[id];
       if (!body) return Promise.resolve();
       return api("PATCH", S.pageBase + id, body).then(function (res) {
-        var p = pages.find(function (x) { return x.id === Number(id); });
+        var p = findPage(Number(id));
         if (p) p.updated_at = res.updated_at;
       }).catch(function (err) {
         // Keep the change so it is sent again; a 4xx won't fix itself, so say why.
@@ -214,12 +238,26 @@
 
   // ------------------------------------------------------------ pages and tabs
 
+  var findIn = $("nb-find"), countEl = $("nb-running-count"), fromEl = $("nb-from"), printLink = $("nb-print");
+  var problemPrintHref = printLink ? printLink.getAttribute("href") : "";
+  var problemPlaceholder = bodyIn.placeholder;
+  var FIND_FROM = 6;               // "Find a note" appears once there are this many running notes
+
+  function matchesFind(p) {
+    var q = findIn.hidden ? "" : findIn.value.trim().toLowerCase();
+    return !q || (p.title + "\n" + p.body).toLowerCase().indexOf(q) >= 0;
+  }
+
   function renderTabs() {
     tabs.innerHTML = "";
+    if (countEl) countEl.textContent = scopes.running.pages.length ? "(" + scopes.running.pages.length + ")" : "";
+    findIn.hidden = scope !== "running" || scopes.running.pages.length < FIND_FROM;
     pages.forEach(function (p, i) {
+      if (i !== current && !matchesFind(p)) return;
       var b = document.createElement("button");
       b.type = "button";
       b.className = "nb-tab" + (i === current ? " active" : "");
+      b.dataset.i = i;
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", i === current ? "true" : "false");
       b.textContent = p.title || "Untitled";
@@ -229,10 +267,10 @@
     var add = document.createElement("button");
     add.type = "button";
     add.className = "nb-tab nb-add";
-    add.title = "New page";
-    add.setAttribute("aria-label", "New page");
+    add.title = scope === "running" ? "New note" : "New page";
+    add.setAttribute("aria-label", add.title);
     add.textContent = "+";
-    add.disabled = pages.length >= L.pages;
+    add.disabled = pages.length >= scopes[scope].limit;
     add.addEventListener("click", createPage);
     tabs.appendChild(add);
   }
@@ -246,23 +284,116 @@
     var p = page();
     emptyEl.hidden = !!p;
     pageEl.hidden = !p;
+    paintLinks();
     if (!p) return;
     titleIn.value = p.title;
     bodyIn.value = p.body;
+    renderFrom(p);
     renderPreview();
     renderImages();
-    if (mode === "sketch") layoutCanvas();
+    // A page that is only a sketch opens on Sketch, one that is only text on Write, an empty one on
+    // the side chosen in Settings; one with both stays on the side in use.
+    var hasInk = !!(p.sketch && p.sketch.strokes && p.sketch.strokes.length), hasText = /\S/.test(p.body);
+    var want = hasInk ? (hasText ? mode : "sketch") : hasText ? "write" : scopes[scope].mode;
+    if (want !== mode) setMode(want);
+    else if (mode === "sketch") layoutCanvas();
+  }
+
+  // Where a running note was started, linked unless it is the problem on screen.
+  function renderFrom(p) {
+    fromEl.hidden = !p.from;
+    if (!p.from) return;
+    fromEl.textContent = "Started on ";
+    if (p.from.id === S.pid) { fromEl.appendChild(document.createTextNode("this problem")); return; }
+    var a = document.createElement("a");
+    a.href = p.from.url; a.textContent = p.from.label;
+    fromEl.appendChild(a);
   }
 
   function createPage() {
     flush();
-    api("POST", S.createUrl, {}).then(function (res) {
-      pages.push(res.page);
-      select(pages.length - 1);
+    var list = pages, inScope = scope;
+    api("POST", scopes[inScope].createUrl, inScope === "running" && S.pid ? { from: S.pid } : {}).then(function (res) {
+      list.push(res.page);
+      if (scope === inScope) {
+        findIn.value = "";
+        select(list.length - 1);
+        (mode === "write" ? bodyIn : titleIn).focus();
+      } else {
+        scopes[inScope].current = list.length - 1;
+        renderTabs();
+      }
       setStatus("Saved");
-      (mode === "write" ? bodyIn : titleIn).focus();
     }).catch(function (err) { setStatus(err.message, "offline"); });
   }
+
+  function setScope(name) {
+    if (!scopes[name] || name === scope) return;
+    flush();
+    scopes[scope].current = current;
+    scope = name;
+    pages = scopes[name].pages;
+    current = -2;                  // so select() sees a change of page
+    try { localStorage.setItem(SCOPE_KEY, name); } catch (e) { /* private mode */ }
+    paintScope();
+    setMode(scopes[name].mode);
+    select(scopes[name].current);
+  }
+
+  function paintScope() {
+    var running = scope === "running";
+    panel.querySelectorAll("[data-nb-scope]").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.nbScope === scope);
+      b.setAttribute("aria-pressed", b.dataset.nbScope === scope ? "true" : "false");
+    });
+    panel.querySelectorAll("[data-nb-empty]").forEach(function (el) { el.hidden = el.dataset.nbEmpty !== scope; });
+    $("nb-start").textContent = running ? "Start a note" : "Start a page";
+    $("nb-delete").textContent = running ? "Delete note" : "Delete page";
+    bodyIn.placeholder = running ? bodyIn.dataset.runningPlaceholder : problemPlaceholder;
+    tabs.setAttribute("aria-label", running ? "Running notes" : "Pages");
+  }
+
+  // The header links act on what is open: this problem's pages, or the one running note on screen.
+  function paintLinks() {
+    var p = page(), note = scope === "running" && p;
+    if (printLink) {
+      printLink.hidden = scope === "running" && !p;
+      printLink.href = note ? printLink.dataset.runningHref + "&note=" + p.id : problemPrintHref;
+    }
+    texLink.hidden = overleafLink.hidden = !note;
+    if (note) {
+      texLink.href = texBase + "?id=" + p.id;
+      overleafLink.href = overleafBase + "?id=" + p.id;
+    }
+  }
+
+  // LaTeX download and Overleaf: send any unsaved edits first, so the file has them. Overleaf opens
+  // in a new tab; that tab is opened right away (a later window.open would be blocked as a pop-up).
+  var texLink = $("nb-tex"), overleafLink = $("nb-overleaf");
+  var texBase = texLink.getAttribute("href"), overleafBase = overleafLink.getAttribute("href");
+  [printLink, texLink, overleafLink].forEach(function (a) {
+    if (!a) return;
+    a.addEventListener("click", function (e) {
+      if (!Object.keys(dirty).length) return;
+      e.preventDefault();
+      var tab = a.target === "_blank" ? window.open("", "_blank") : null;
+      flush().then(function () {
+        if (tab) tab.location.href = a.href;
+        else window.location.href = a.href;
+      });
+    });
+  });
+
+  panel.querySelectorAll("[data-nb-scope]").forEach(function (b) {
+    b.addEventListener("click", function () { setScope(b.dataset.nbScope); });
+  });
+  findIn.addEventListener("input", renderTabs);
+  findIn.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();            // open the first match
+    var i = pages.findIndex(matchesFind);
+    if (i >= 0) select(i);
+  });
 
   $("nb-start").addEventListener("click", createPage);
 
@@ -270,9 +401,12 @@
     var p = page();
     if (!p || !window.confirm("Delete “" + (p.title || "this page") + "” with its sketch and images?")) return;
     delete dirty[p.id];
+    var list = pages, inScope = scope;
     api("DELETE", S.pageBase + p.id).then(function () {
-      pages.splice(current, 1);
-      select(Math.min(current, pages.length - 1));
+      var i = list.indexOf(p);
+      if (i >= 0) list.splice(i, 1);
+      if (scope === inScope) select(Math.min(current, list.length - 1));
+      else { scopes[inScope].current = Math.min(scopes[inScope].current, list.length - 1); renderTabs(); }
       setStatus("Deleted");
     }).catch(function (err) { setStatus(err.message, "offline"); });
   });
@@ -280,7 +414,7 @@
   titleIn.addEventListener("input", function () {
     var p = page();
     p.title = titleIn.value;
-    var tab = tabs.children[current];
+    var tab = tabs.querySelector('[data-i="' + current + '"]');
     if (tab) tab.textContent = p.title || "Untitled";
     markDirty("title");
   });
@@ -954,7 +1088,8 @@
   // ------------------------------------------------------------ start
 
   onShow = function () { if (mode === "sketch") layoutCanvas(); };
-  setMode(prefs.mode === "sketch" ? "sketch" : "write");
+  setMode(scopes[scope].mode);
+  paintScope();
   select(current);
   setStatus(pages.length ? "Saved" : "");
   setOpen(initialOpen, false);

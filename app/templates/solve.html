@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import answer_input, meta_chips, eraser_icon, lasso_icon %}
+{% from "_macros.html" import answer_input, meta_chips %}
 {% from "_macros.html" import post_meta with context %}
 {% block title %}{{ source_label(p) }} · GS Practice{% endblock %}
 {% block main_class %}page page-wide{% endblock %}
@@ -82,25 +82,63 @@
       </div>
     </form>
   {% else %}
-    {{ answer_input(p, chosen=chosen, reveal=result.answer, locked=true, nat_value=nat_value, correct=result.correct) }}
+    {{ answer_input(p, chosen=chosen, reveal=result.answer, locked=true, nat_value=nat_value, correct=result.correct,
+                    hide_key=not result.correct) }}
     <section class="verdict {{ 'ok' if result.correct else 'bad' }}" aria-live="polite">
       <h2>{{ 'Correct' if result.correct else 'Not quite' }}</h2>
       {% if time_taken %}
         <p class="muted small">Time taken: {{ time_taken|round|int|duration }}{% if timer.limit and time_taken > timer.limit %} · over your {{ timer.limit|duration }} limit{% endif %}</p>
       {% endif %}
-      {% if not result.correct %}<p>The correct answer is {{ answer_text(p, result.answer, key=true) }}.</p>{% endif %}
-      {% if p.solution_latex %}
+      {# A wrong answer doesn't give the key (or the solution, which shows it) away: have another go. #}
+      {% if result.correct and p.solution_latex %}
         <div class="solution">
           <h3>Solution sketch</h3>
           <div>{{ p.solution_latex|tex }}</div>
         </div>
       {% endif %}
       <div class="actions">
-        <a class="button secondary" href="{{ url_for('main.solve', pid=p.id) }}?retry=1{{ '&' ~ qs if qs }}">Try again</a>
-        {% if nav.next %}<a class="button primary" href="{{ url_for('main.solve', pid=nav.next) }}{{ suffix }}">Next problem</a>{% endif %}
+        {% if not result.correct %}
+          <a class="button primary" href="{{ url_for('main.solve', pid=p.id) }}?retry=1{{ '&' ~ qs if qs }}">Try again</a>
+        {% endif %}
+        {% if nav.next %}<a class="button {{ 'primary' if result.correct else 'secondary' }}" href="{{ url_for('main.solve', pid=nav.next) }}{{ suffix }}">Next problem</a>{% endif %}
       </div>
     </section>
   {% endif %}
+
+  {# Report a problem with the question; it lands on Review > User reports (app/reports.py). #}
+  {% set report_msgs = get_flashed_messages(with_categories=true, category_filter=['report-ok', 'report-error']) %}
+  <details class="report-box" id="report" {{ 'open' if report_msgs }}>
+    <summary>Report a problem with this question</summary>
+    {% for cat, m in report_msgs %}
+      <div class="banner {{ 'ok' if cat == 'report-ok' else 'error' }}" role="status">{{ m }}</div>
+    {% endfor %}
+    {% if not report.loggedIn %}
+      <p class="small"><a href="{{ url_for('auth.login', next=request.path ~ '#report') }}">Log in</a> to report a mistake, a wrong answer or wrong tags.</p>
+    {% else %}
+      {% for r in report.open %}
+        <p class="small muted">You reported <strong>{{ r.label|lower }}</strong> on {{ r.created_at[:10] }}; it's waiting for review. Sending that kind again updates your report.</p>
+      {% endfor %}
+      <form method="post" action="{{ url_for('reports.submit', pid=p.id) }}" class="report-form">
+        <fieldset>
+          <legend>What's wrong?</legend>
+          {% for k, label in report.kinds.items() %}
+            <label class="check-item"><input type="radio" name="kind" value="{{ k }}" required {{ 'checked' if loop.first }}>
+              <span>{{ label }} <span class="muted small">— {{ report.hints[k] }}</span></span></label>
+          {% endfor %}
+        </fieldset>
+        <label>Details
+          <textarea name="message" rows="3" maxlength="{{ report.maxMessage }}"
+                    placeholder="What exactly is wrong? $maths$ is fine."></textarea>
+        </label>
+        <label>Suggested tags <span class="muted small">(for wrong or missing tags; current: {% for t in p.topic_ids %}{{ names.get(t, t) }}{{ ', ' if not loop.last }}{% else %}none{% endfor %})</span>
+          <input type="text" name="suggested_tags" maxlength="{{ report.maxTags }}" list="report-topics"
+                 placeholder="e.g. Group theory, Sylow theorems">
+        </label>
+        <datalist id="report-topics">{% for name in names.values()|unique|sort %}<option value="{{ name }}">{% endfor %}</datalist>
+        <div class="actions"><button type="submit" class="secondary">Send report</button></div>
+      </form>
+    {% endif %}
+  </details>
 
   <section class="community" id="community" aria-labelledby="community-title">
     <h2 id="community-title">Community answers
@@ -177,78 +215,8 @@
 <div class="nb-resize" id="nb-resize" role="separator" aria-orientation="vertical" tabindex="0" hidden
      aria-label="Resize notebook" title="Drag to resize · double-click to reset"></div>
 
-<aside class="notebook" id="notebook" aria-label="Notebook" hidden>
-  <div class="nb-head">
-    <h2>Notebook</h2>
-    <span class="save-state" id="nb-save" aria-live="polite"></span>
-    <span class="spacer"></span>
-    {% if notebook.loggedIn %}
-      <a class="small" href="{{ url_for('notes.print_view', problem=p.id) }}" target="_blank" rel="noopener">Print</a>
-    {% endif %}
-    <button type="button" class="link-button" data-nb-close aria-label="Close notebook">✕</button>
-  </div>
-
-  {% if not notebook.loggedIn %}
-    <p class="muted">Log in to keep notes, sketches and images for each problem. They're private to you.</p>
-    <p><a class="button primary" href="{{ url_for('auth.login', next=request.full_path) }}">Log in</a></p>
-  {% else %}
-    <div class="nb-tabs" id="nb-tabs" role="tablist" aria-label="Pages"></div>
-
-    <div id="nb-empty" class="nb-empty">
-      <p class="muted">No pages yet. Type your working, sketch a diagram, or paste a photo of your rough work.</p>
-      <button type="button" class="primary" id="nb-start">Start a page</button>
-    </div>
-
-    <div id="nb-page" hidden>
-      <div class="nb-page-head">
-        <input type="text" id="nb-title" maxlength="80" aria-label="Page title">
-        <div class="segmented">
-          <button type="button" data-nb-mode="write" class="active" aria-pressed="true">Write</button>
-          <button type="button" data-nb-mode="sketch" aria-pressed="false">Sketch</button>
-        </div>
-      </div>
-
-      <section data-nb-pane="write">
-        <textarea id="nb-body" rows="10" aria-label="Notes"
-                  placeholder="Working, ideas, where you got stuck… Use $x^2$ for maths. Paste or drop an image to attach it."></textarea>
-        <div class="nb-preview statement" id="nb-preview" hidden></div>
-      </section>
-
-      <section data-nb-pane="sketch" hidden>
-        <div class="nb-tools" role="toolbar" aria-label="Sketch tools">
-          <button type="button" class="nb-pen active" data-nb-tool="ink" aria-pressed="true" title="Ink"><span class="swatch ink"></span><span class="sr-only">Ink</span></button>
-          <button type="button" class="nb-pen" data-nb-tool="blue" aria-pressed="false" title="Blue"><span class="swatch blue"></span><span class="sr-only">Blue</span></button>
-          <button type="button" class="nb-pen" data-nb-tool="red" aria-pressed="false" title="Red"><span class="swatch red"></span><span class="sr-only">Red</span></button>
-          <button type="button" class="nb-pen" data-nb-tool="green" aria-pressed="false" title="Green"><span class="swatch green"></span><span class="sr-only">Green</span></button>
-          <button type="button" class="nb-pen" data-nb-tool="eraser" aria-pressed="false">{{ eraser_icon() }} Eraser</button>
-          <button type="button" class="nb-pen" data-nb-tool="select" aria-pressed="false"
-                  title="Lasso select: loop round ink (or tap a stroke), then drag it, resize from the corner, or press Delete. Ctrl+C / X / V copy, cut and paste.">{{ lasso_icon() }} Select</button>
-          <button type="button" id="nb-snap" aria-pressed="false"
-                  title="Snap shapes: pause at the end of a stroke and a rough line or ellipse becomes a clean one">Snap shapes</button>
-          <select id="nb-width" aria-label="Pen width">
-            <option value="2">Fine</option><option value="3" selected>Medium</option><option value="6">Thick</option>
-          </select>
-          <span class="spacer"></span>
-          <button type="button" id="nb-sel-delete" hidden>Delete selection</button>
-          <button type="button" id="nb-undo" title="Undo (Ctrl+Z)">Undo</button>
-          <button type="button" id="nb-redo" title="Redo (Ctrl+Y)">Redo</button>
-          <button type="button" id="nb-clear">Clear</button>
-        </div>
-        <div class="nb-canvas-wrap" id="nb-canvas-wrap"><canvas id="nb-canvas" aria-label="Sketch area"></canvas></div>
-        <button type="button" class="link-button small" id="nb-extend">More space ↓</button>
-      </section>
-
-      <ul class="nb-images" id="nb-images" hidden></ul>
-      <div class="nb-foot">
-        <label class="button secondary nb-file">Add image<input type="file" id="nb-file" accept="image/*" multiple class="sr-only"></label>
-        <span class="spacer"></span>
-        <button type="button" class="link-button nb-danger" id="nb-delete">Delete page</button>
-      </div>
-    </div>
-  {% endif %}
-</aside>
+{% with embedded = false %}{% include "_notebook_panel.html" %}{% endwith %}
 </div>
-<script type="application/json" id="notebook-state">{{ notebook|tojson }}</script>
 {% endblock %}
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/notebook.js') }}"></script>

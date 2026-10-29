@@ -122,9 +122,11 @@ def google_callback():
 def profile():
     conn = get_db()
     subject = subjects.current_id()
-    insights = analytics.topic_insights(conn, current_user.id, subject)
-    weak, untouched = analytics.recommendations(conn, current_user.id, subject=subject)
-    overall, areas = analytics.subject_progress(conn, current_user.id, subject)
+    history = analytics.answer_history(conn, current_user.id)      # read once for everything below
+    insights = analytics.topic_insights(conn, current_user.id, subject, history)
+    weak, untouched = analytics.recommendations(conn, current_user.id, subject=subject, insights=insights)
+    overall, areas = analytics.subject_progress(conn, current_user.id, subject, history)
+    advice = analytics.attempt_advice(conn, current_user.id, subject)
     return render_template("profile.html", insights=insights, weak=weak, untouched=untouched,
-                           overall=overall, subjects=areas,
+                           overall=overall, subjects=areas, advice=advice,
                            timer_on=settings.question_timer() is not None)

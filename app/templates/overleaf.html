@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Opening in Overleaf · GS Practice{% endblock %}
+{% block content %}
+{# Posts the notes to Overleaf as soon as the page loads (static/js/notebook.js opens this in a new tab).
+   Without JavaScript, the button does the same. #}
+<form method="post" action="{{ action }}" id="overleaf-form" class="overleaf-handoff">
+  <input type="hidden" name="snip_name" value="{{ name }}">
+  <input type="hidden" name="engine" value="pdflatex">
+  <textarea name="snip" hidden>{{ tex }}</textarea>
+  <h1>Opening your notes in Overleaf…</h1>
+  <p class="muted">This sends <strong>{{ name }}</strong> to overleaf.com, which opens it as a new project.
+    You may need to log in to Overleaf first.</p>
+  <p><button type="submit" class="primary">Open in Overleaf</button></p>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Once only: coming Back to this page shouldn't send the notes again.
+  if (!(history.state && history.state.sent)) {
+    history.replaceState({ sent: true }, "");
+    document.getElementById("overleaf-form").submit();
+  }
+</script>
+{% endblock %}

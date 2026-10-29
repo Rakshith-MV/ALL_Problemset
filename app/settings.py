@@ -25,6 +25,10 @@ CHOICES = {
         "write": "Text",
         "sketch": "Sketch pad",
     },
+    "running_mode": {
+        "write": "Text",
+        "sketch": "Sketch pad",
+    },
     "notebook_open": {
         "remember": "Remember how I left it",
         "open": "Always open",
@@ -37,7 +41,8 @@ CHOICES = {
 }
 # time_limit is a number of minutes (0 = no limit), not one of a fixed list of choices; subject
 # is the id of the subject being practised (None until chosen; see app/subjects.py).
-DEFAULTS = {"theme": "system", "notebook_mode": "write", "notebook_open": "remember",
+DEFAULTS = {"theme": "system", "notebook_mode": "write", "running_mode": "write",
+            "notebook_open": "remember",
             "timer": "off", "time_limit": 0, "subject": None}
 MAX_TIME_LIMIT = 180
 TIMER_KEYS = ("timer", "time_limit")        # only for logged-in users

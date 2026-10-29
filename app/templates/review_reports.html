@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import report_item %}
+{% block title %}User reports · Review · GS Practice{% endblock %}
+{% block content %}
+<div class="review">
+  <div class="page-head">
+    <h1>User reports</h1>
+    <p class="muted"><a href="{{ url_for('main.review') }}">← Review</a> · Students' reports of mistakes, wrong answers and wrong tags. Fix the question in its editor, then mark the report resolved.</p>
+  </div>
+
+  <div class="report-filters">
+    <div class="segmented" role="group" aria-label="Status">
+      {% for s in ['open', 'resolved', 'dismissed'] %}
+        <a href="{{ url_for('reports.review_list', status=s, kind=kind or none) }}" class="{{ 'active' if status == s }}">
+          {{ s|capitalize }}{{ ' (' ~ counts[s] ~ ')' if counts.get(s) }}</a>
+      {% endfor %}
+    </div>
+    <form method="get" action="{{ url_for('reports.review_list') }}">
+      <input type="hidden" name="status" value="{{ status }}">
+      <select name="kind" aria-label="Kind of report" data-autosubmit>
+        <option value="">All kinds</option>
+        {% for k, label in kinds.items() %}<option value="{{ k }}" {{ 'selected' if kind == k }}>{{ label }}</option>{% endfor %}
+      </select>
+      <noscript><button type="submit" class="secondary">Show</button></noscript>
+    </form>
+  </div>
+
+  {% for pid, items in groups.items() %}
+    {% set q = problems[pid] %}
+    <section class="report-group">
+      <header>
+        {% if q %}
+          <a href="{{ url_for('main.review', status='all', id=pid) }}"><strong>{{ source_label(q) }}</strong></a>
+          <span class="status-pill {{ q.status }}">{{ STATUS_LABEL[q.status] }}</span>
+          <span class="small muted">{{ items|length }} report{{ '' if items|length == 1 else 's' }}</span>
+        {% else %}
+          <strong>{{ pid }}</strong> <span class="small muted">(this question no longer exists)</span>
+        {% endif %}
+      </header>
+      {% if q %}
+        <div class="report-statement small">{{ q.statement_latex|truncate(300)|tex }}</div>
+        <p class="small muted">Tags: {% for t in q.topic_ids %}{{ names.get(t, t) }}{{ ', ' if not loop.last }}{% else %}none{% endfor %}</p>
+      {% endif %}
+      {% for r in items %}{{ report_item(r, request.full_path) }}{% endfor %}
+    </section>
+  {% else %}
+    <p class="empty">No {{ status }} reports{{ ' of this kind' if kind }}.</p>
+  {% endfor %}
+</div>
+{% endblock %}

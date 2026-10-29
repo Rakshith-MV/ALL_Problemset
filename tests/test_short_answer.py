@@ -129,15 +129,16 @@ def test_solve_short_answer(client):
     assert "Choose an answer before checking." in html(client.post(url, data={"value": "  "}))
 
     wrong = html(client.post(url, data={"value": "2"}))
-    assert "<h2>Not quite</h2>" in wrong and "The correct answer is" in wrong and 'value="2"' in wrong
+    assert "<h2>Not quite</h2>" in wrong and 'value="2"' in wrong and "Try again" in wrong
+    assert "Correct:" not in wrong and 'class="nat-answer"' not in wrong          # no key after a wrong answer
     right = html(client.post(url, data={"value": "0.5"}))
-    assert "<h2>Correct</h2>" in right
+    assert "<h2>Correct</h2>" in right and "Try again" not in right
     solved = html(client.get(url))                      # revisiting shows the typed answer in green
     assert 'class="right"' in solved and 'value="0.5"' in solved and "data-answer-form" not in solved
 
 
 def test_short_answer_key_renders_as_maths(client):
-    page = html(client.post(f"/problem/{NBHM}-a1", data={"value": "3"}))
+    page = html(client.post(f"/problem/{NBHM}-a1", data={"value": "4^2023"}))
     assert '<span class="math" data-display="0">4^{2023}</span>' in page
 
 

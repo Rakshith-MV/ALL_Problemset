@@ -56,6 +56,7 @@
 
 body {
   margin: 0;
+  min-height: 100vh; display: flex; flex-direction: column;     /* the footer sits at the bottom of short pages */
   background: var(--bg);
   color: var(--text);
   font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -87,7 +88,49 @@ code { font-size: 0.9em; }
 }
 .site-header nav a.active { color: var(--text); background: var(--surface-2); }
 
+body > main { flex: 1 0 auto; width: 100%; }
 .page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 16px 4rem; }
+
+.site-footer {
+  border-top: 1px solid var(--border); padding: 0.9rem 16px; text-align: center;
+  font-size: 0.875rem; background: var(--surface);
+}
+.site-footer p { margin: 0; }
+
+/* ---------------------------------------------------------------- home: floating quotes (js/home.js) */
+
+.home-main { display: flex; flex-direction: column; }
+.home-main > .banner { margin: 0.75rem 16px; }
+.quote-field {
+  flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1rem;
+  padding: 2rem 16px;
+}
+.solve-wrap { flex-basis: 100%; display: flex; justify-content: center; margin-bottom: 1rem; }
+.button.solve-button {
+  font-size: 1.5rem; font-weight: 600; letter-spacing: 0.02em; padding: 0.9rem 3.2rem; border-radius: 999px;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform 0.15s;
+}
+.button.solve-button:hover { transform: scale(1.05); }
+/* Plain text, no cards: the padding is the breathing room between quotes. */
+.quote { margin: 0; max-width: 280px; padding: 1rem 1.25rem; color: var(--muted); }
+.quote[hidden] { display: none; }
+.quote blockquote { margin: 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; line-height: 1.5; }
+.quote figcaption { margin-top: 0.35rem; font-size: 0.75rem; letter-spacing: 0.02em; }
+.quote figcaption::before { content: "— "; }
+
+.quote-field.floating { display: block; position: relative; overflow: hidden; min-height: 420px; padding: 0; }
+.floating .solve-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; margin: 0; }
+.floating .quote {
+  position: absolute; left: 0; top: 0; width: max-content; max-width: min(280px, 75%);
+  font-size: 0.95rem; opacity: 0; transition: opacity 0.8s, color 0.2s; will-change: transform;
+}
+.floating .quote.placed { opacity: 0.75; }
+.floating .quote.placed:hover { opacity: 1; color: var(--text); z-index: 1; }
+@media (max-width: 600px) {
+  .floating .quote { font-size: 0.85rem; max-width: min(220px, 70%); padding: 0.75rem 0.9rem; }
+  .button.solve-button { font-size: 1.3rem; padding: 0.8rem 2.6rem; }
+}
+
 .page-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .section-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: space-between; }
 .section-head h2 { margin-bottom: 0.75rem; }
@@ -173,6 +216,7 @@ legend { font-size: 0.875rem; color: var(--muted); padding: 0 0.3rem; }
 .check-item input { width: auto; margin: 0; }
 .multi-group { padding: 0.4rem 0.5rem 0.1rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
 .filter-hint { grid-column: 1 / -1; margin: 0; }
+.load-more { text-align: center; margin: 1rem 0 0; }
 .problem-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.75rem; }
 .problem-card {
   display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -200,6 +244,22 @@ legend { font-size: 0.875rem; color: var(--muted); padding: 0 0.3rem; }
 .notation summary { cursor: pointer; color: var(--muted); }
 
 .hint-box { margin: 0.75rem 0; }
+/* Report a problem (Solve) and the reports on Review, see app/reports.py. */
+.report-box { margin: 1.25rem 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.report-box summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+.report-form { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+.report-form fieldset { border: none; padding: 0; margin: 0; display: grid; gap: 0.15rem; }
+.report-form legend { font-weight: 600; margin-bottom: 0.3rem; }
+.report-form label { display: flex; flex-direction: column; gap: 0.3rem; }
+.report-form .check-item { flex-direction: row; }
+.report-item { border-top: 1px solid var(--border); padding: 0.6rem 0 0.2rem; margin-top: 0.5rem; }
+.report-head { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin: 0 0 0.3rem; }
+.report-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem; }
+.report-filters { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 0.5rem 0 1rem; }
+.report-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; margin-bottom: 0.9rem; }
+.report-group header { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.report-statement { color: var(--muted); margin: 0.4rem 0; }
 .hint-box h3 { margin: 0 0 0.3rem; font-size: 0.85rem; color: var(--flag); text-transform: uppercase; letter-spacing: 0.02em; }
 .hint-box > h3 + * { background: var(--flag-soft); border-radius: var(--radius); padding: 0.6rem 0.9rem; margin: 0; }
 
@@ -492,6 +552,14 @@ label.nb-file { display: inline-block; color: var(--text); font-size: 0.85rem; p
 label.nb-file:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nb-danger { color: var(--bad); font-size: 0.85rem; }
 .nb-snippet { -webkit-line-clamp: 2; color: var(--muted); font-size: 0.9rem; }
+/* Running notes: the switch on Solve, the search box, and the panel embedded on the Notebook screen. */
+.nb-scope { display: flex; }
+.nb-scope button { flex: 1; }
+.nb-count { color: var(--muted); font-weight: 400; }
+#nb-find[hidden] { display: none; }
+.nb-from { margin: -0.4rem 0 0; }
+.notebook-embedded { position: static; max-height: none; box-shadow: none; margin-bottom: 1.5rem; }
+.notebook-embedded #nb-body { min-height: 8rem; }
 
 /* Notebook screen: tickable rows and the download bar. */
 .pick-list { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.5rem; grid-template-columns: minmax(0, 1fr); }
@@ -536,7 +604,7 @@ label.inline input[type="checkbox"] { margin: 0 0.35rem 0 0; accent-color: var(-
     --bg: #fff; --surface: #fff; --surface-2: #f3f3f0; --text: #000; --muted: #444; --border: #ccc;
     --accent: #2f5bd3; --accent-soft: #dfe6f8; color-scheme: light;
   }
-  .no-print, .site-header { display: none !important; }
+  .no-print, .site-header, .site-footer { display: none !important; }
   .page { padding: 0; max-width: none; }
   .print-problem { break-inside: avoid; }
   .print-note, .sketch-print, .print-image { break-inside: avoid; }
@@ -932,3 +1000,7 @@ label.setting-name { color: var(--text); font-size: 1rem; }
 .spark .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .spark .hit { fill: transparent; }
 .spark .pt:hover .dot { r: 5.5; }
+
+.pace-note { margin: .5rem 0 0; padding: .4rem .6rem; border-left: 3px solid var(--border, #ccc); }
+.pace-rush { border-left-color: #c0392b; }
+.pace-slow { border-left-color: #d68910; }

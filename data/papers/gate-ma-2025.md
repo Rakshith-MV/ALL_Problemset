@@ -13,10 +13,7 @@ sections:
   B: {name: Mathematics (MA), type: MCQ}
 scoring_rules:
   verified: false
-  note: Official questions mix 1-mark and 2-mark items and MCQ/MSQ/NAT penalty rules; the template scoring schema is section-level only, so verify scoring implementation before using mock scores.
-  by_section:
-    A: {correct: 1, wrong: 0, blank: 0}
-    B: {correct: 1, wrong: 0, blank: 0}
+  note: 'Marks are set per question (1 or 2) from the official paper. Wrong MCQ answers lose 1/3 of the marks (2/3 for a 2-mark question); MSQ and NAT have no negative marking. Check against the official scheme.'
 notation: |
   Mathematical notation is transcribed from PDF text extraction; inspect source figures where referenced.
 ---
@@ -26,6 +23,8 @@ notation: |
 answer: a
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=1; key=A. Check figures and OCR against source.
 
 Ravi had ______ younger brother who taught at ______ university. He was widely
@@ -41,6 +40,8 @@ Select the option with the correct sequence of articles to fill in the blanks.
 answer: b
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=1; key=B. Check figures and OCR against source.
 
 The CEO’s decision to downsize the workforce was considered myopic because it
@@ -57,6 +58,8 @@ changing the meaning of the sentence.
 answer: c
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=1; key=C. Check figures and OCR against source.
 
 The average marks obtained by a class in an examination were calculated as 30.8.
@@ -73,6 +76,8 @@ average becomes 31.4. How many students does the class have?
 answer: a
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=1; key=A. Check figures and OCR against source.
 
 Consider the relationships among P, Q, R, S, and T:
@@ -96,32 +101,26 @@ Which one of the following options is correct?
 answer: c
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=1; key=C. Check figures and OCR against source.
 
 According to the map shown in the figure, which one of the following statements is
 correct?
 Note: The figure shown is representative.
-1st Main Road
-Library                       Canteen
-Physics Lab                      Hospital
-5th Cross Road
-Hostels                       Chemistry
-Lab
-N
-Classrooms
-W       E
-S
+[Figure: schematic map. "1st Main Road" runs vertically with a small gap; "5th Cross Road" runs horizontally, meeting it. Above the 5th Cross Road, on the west side of 1st Main Road, are the boxes "Library" and, below it, "Physics Lab"; on the east side are "Canteen" and, below it, "Hospital". Below the 5th Cross Road, on the west side are the boxes "Hostels" and, below it, "Classrooms"; on the east side is the box "Chemistry Lab". A compass at the lower right marks N (up), S (down), W (left), E (right).]
 - (a) The library is located to the northwest of the canteen.
 - (b) The hospital is located to the east of the chemistry lab.
 - (c) The chemistry lab is to the southeast of physics lab.
 - (d) The classrooms and canteen are next to each other.
-Q.6 – Q.10 Carry TWO marks Each
 
 
 ### 6
 answer: c
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=1; key=C. Check figures and OCR against source.
 
 “I put the brown paper in my pocket along with the chalks, and possibly other things.
@@ -143,6 +142,8 @@ following statements is true?
 answer: a
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=1; key=A. Check figures and OCR against source.
 
 In the diagram, the lines QR and ST are parallel to each other. The shortest distance
@@ -150,50 +151,54 @@ between these two lines is half the shortest distance between the point P and li
 QR. What is the ratio of the area of the triangle PST to the area of the trapezium
 SQRT?
 Note: The figure shown is representative.
-P
-S             T
-Q                     R
-- (a) 1
-- (b) 1
-- (c) 2
-- (d) 1
+[Figure: triangle PQR with S on the side PQ and T on the side PR; ST is parallel to QR.]
+- (a) $\frac{1}{3}$
+- (b) $\frac{1}{4}$
+- (c) $\frac{2}{5}$
+- (d) $\frac{1}{2}$
 
 
 ### 8
 answer: a
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=1; key=A. Check figures and OCR against source.
 
 A fair six-faced dice, with the faces labelled ‘1’, ‘2’, ‘3’, ‘4’, ‘5’, and ‘6’, is rolled
 thrice. What is the probability of rolling ‘6’ exactly once?
-- (a) 75
-- (b) 1
-- (c) 1
-- (d) 25
+- (a) $\frac{75}{216}$
+- (b) $\frac{1}{6}$
+- (c) $\frac{1}{18}$
+- (d) $\frac{25}{216}$
 
 
 ### 9
 answer: a
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=1; key=A. Check figures and OCR against source.
 
 A square paper, shown in figure (I), is folded along the dotted lines as shown in the
 figures (II) and (III). Then a few cuts are made as shown in figure (IV). Which one
 of the following patterns will be obtained when the paper is unfolded?
 Note: The figures shown are representative.
-(I)               (II)              (III)               (IV)
-- (a) 
-- (b) 
-- (c) 
-- (d)
+[Figure: (I) a square sheet; (II) the sheet folded along the dotted diagonal from the top-left corner to the bottom-right corner, the upper-right half folded over onto the lower-left half (curved arrow); (III) the resulting triangle folded once more along a dotted line at its upper right, the corner folded down (curved arrow); (IV) the final small triangle with three cuts: a small triangle notch near the top edge, and a small square notch and a short rectangular notch near the right edge.]
+- (a) [Figure: unfolded square. Filled square near the top-left corner; L-shaped notch at the top-right corner; a left-pointing triangle notch on the left edge and a right-pointing triangle notch on the right edge; L-shaped notch near the bottom-left corner; downward triangle notch on the bottom edge; filled square near the bottom-right corner.]
+- (b) [Figure: unfolded square. Upward triangle notch on the top edge; filled diamond near the top-left corner; L-shaped notch at the top-right corner; a left-pointing triangle notch on the left edge and a right-pointing triangle notch on the right edge; L-shaped notch near the bottom-left corner; downward triangle notch on the bottom edge; filled diamond near the bottom-right corner.]
+- (c) [Figure: unfolded square. Filled square near the top-left corner; L-shaped notch at the top-right corner; downward triangle notch on the top edge; a left-pointing triangle notch on the left edge and a right-pointing triangle notch on the right edge; L-shaped notch near the bottom-left corner; upward triangle notch on the bottom edge; filled square near the bottom-right corner.]
+- (d) [Figure: unfolded square. Upward triangle notch on the top edge; L-shaped notch at the top-right corner; a left-pointing triangle notch on the left edge and a right-pointing triangle notch on the right edge; filled square at the centre; L-shaped notch near the bottom-left corner; downward triangle notch on the bottom edge.]
 
 
 ### 10
 answer: b
 type: MCQ
 topics: gate/2025/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=1; key=B. Check figures and OCR against source.
 
 A shop has 4 distinct flavors of ice-cream. One can purchase any number of scoops
@@ -204,62 +209,56 @@ that purchase?
 - (b) 20
 - (c) 24
 - (d) 48
-Q.11 – Q.35 Carry ONE mark Each
 
 ## Mathematics (MA)
 ### 11
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=B. Check figures and OCR against source.
 
 Let
-𝑤1             1
-𝑆 = {𝑤 = [𝑤2 ] ∈ ℝ3 ∶ [ −3 ] [𝑤1       𝑤2 𝑤3 ] is diagonalizable and ‖𝑤‖ = 1},
-𝑤3             2
-where ‖𝑤‖ = (𝑤12 + 𝑤22 + 𝑤32 )2 . Then, which one of the following is TRUE?
-- (a) 𝑆 is compact and connected
-- (b) 𝑆 is neither compact nor connected
-- (c) 𝑆 is compact but not connected
-- (d) 𝑆 is connected but not compact
+$$S = \left\{ w = \begin{bmatrix} w_1 \\ w_2 \\ w_3 \end{bmatrix} \in \mathbb{R}^3 : \begin{bmatrix} 1 \\ -3 \\ 2 \end{bmatrix} \begin{bmatrix} w_1 & w_2 & w_3 \end{bmatrix} \text{ is diagonalizable and } \|w\| = 1 \right\},$$
+where $\|w\| = (w_1^2 + w_2^2 + w_3^2)^{\frac{1}{2}}$. Then, which one of the following is TRUE?
+- (a) $S$ is compact and connected
+- (b) $S$ is neither compact nor connected
+- (c) $S$ is compact but not connected
+- (d) $S$ is connected but not compact
 
 
 ### 12
 answer: d
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=D. Check figures and OCR against source.
 
-Given that the Laplace transforms of 𝐽0 (𝑥), 𝐽0′ (𝑥) and 𝐽0′′ (𝑥) exist, where 𝐽0 (𝑥) is
-the Bessel function. Let 𝑌 = 𝑌(𝑠) be the Laplace transform of the Bessel function
-𝐽0 (𝑥). Then, which one of the following is TRUE?
-- (a) 𝑑𝑌   2𝑠𝑌
-+ 2   = 0,            𝑠>0
-𝑑𝑠  𝑠 +1
-- (b) 𝑑𝑌   2𝑠𝑌
-− 2   = 0,            𝑠>0
-𝑑𝑠  𝑠 +1
-- (c) 𝑑𝑌    𝑠𝑌
-− 2   = 0,            𝑠>0
-𝑑𝑠  𝑠 +1
-- (d) 𝑑𝑌    𝑠𝑌
-+ 2   = 0,            𝑠>0
-𝑑𝑠  𝑠 +1
+Given that the Laplace transforms of $J_0(x)$, $J_0'(x)$ and $J_0''(x)$ exist, where $J_0(x)$ is
+the Bessel function. Let $Y = Y(s)$ be the Laplace transform of the Bessel function
+$J_0(x)$. Then, which one of the following is TRUE?
+- (a) $\frac{dY}{ds} + \frac{2sY}{s^2 + 1} = 0, \quad s > 0$
+- (b) $\frac{dY}{ds} - \frac{2sY}{s^2 + 1} = 0, \quad s > 0$
+- (c) $\frac{dY}{ds} - \frac{sY}{s^2 + 1} = 0, \quad s > 0$
+- (d) $\frac{dY}{ds} + \frac{sY}{s^2 + 1} = 0, \quad s > 0$
 
 
 ### 13
 answer: a
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=A. Check figures and OCR against source.
 
-To find a real root of the equation 𝑥 3 + 4𝑥 2 − 10 = 0 in the interval (1, 2 ) by
+To find a real root of the equation $x^3 + 4x^2 - 10 = 0$ in the interval $\left(1, \frac{3}{2}\right)$ by
 using the fixed-point iteration scheme, consider the following two statements:
-S1: The iteration scheme 𝑥𝑘+1 = √4+𝑥 , 𝑘 = 0, 1, 2, …, converges for any initial
-𝑘
-guess 𝑥0 ∈ (1, 2 ).
-S2: The iteration scheme 𝑥𝑘+1 = √10 − 𝑥𝑘3 , 𝑘 = 0, 1, 2, …, diverges for some
-initial guess 𝑥0 ∈ (1, 2 ).
+S1: The iteration scheme $x_{k+1} = \sqrt{\frac{10}{4 + x_k}}$, $k = 0, 1, 2, \ldots$, converges for any initial
+guess $x_0 \in \left(1, \frac{3}{2}\right)$.
+S2: The iteration scheme $x_{k+1} = \frac{1}{2}\sqrt{10 - x_k^3}$, $k = 0, 1, 2, \ldots$, diverges for some
+initial guess $x_0 \in \left(1, \frac{3}{2}\right)$.
 Then, which one of the following is correct?
 - (a) S1 is TRUE and S2 is FALSE
 - (b) S2 is TRUE and S1 is FALSE
@@ -271,16 +270,15 @@ Then, which one of the following is correct?
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=B. Check figures and OCR against source.
 
 For the linear programming problem:
-Maximize 𝑍 = 2𝑥1 + 4𝑥2 + 4𝑥3 − 3𝑥4
-Subject to 𝛼𝑥1 + 𝑥2 + 𝑥3 = 4,
-𝑥1 + 𝛽𝑥2 + 𝑥4 = 8,
-𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 ≥ 0,
+$$\begin{aligned} \text{Maximize} \quad & Z = 2x_1 + 4x_2 + 4x_3 - 3x_4 \\ \text{Subject to} \quad & \alpha x_1 + x_2 + x_3 = 4, \\ & x_1 + \beta x_2 + x_4 = 8, \\ & x_1, x_2, x_3, x_4 \ge 0, \end{aligned}$$
 consider the following two statements:
-S1: If 𝛼 = 2 and 𝛽 = 1, then (𝑥1 , 𝑥2 )𝑇 forms an optimal basis.
-S2: If 𝛼 = 1 and 𝛽 = 4, then (𝑥3 , 𝑥2 )𝑇 forms an optimal basis.
+S1: If $\alpha = 2$ and $\beta = 1$, then $(x_1, x_2)^T$ forms an optimal basis.
+S2: If $\alpha = 1$ and $\beta = 4$, then $(x_3, x_2)^T$ forms an optimal basis.
 Then, which one of the following is correct?
 - (a) S1 is TRUE and S2 is FALSE
 - (b) S2 is TRUE and S1 is FALSE
@@ -292,57 +290,56 @@ Then, which one of the following is correct?
 answer: d
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=D. Check figures and OCR against source.
 
-Consider the following subsets of the Euclidean space ℝ4 :
-𝑆 = {(𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 ) ∈ ℝ4 ∶ 𝑥12 + 𝑥22 + 𝑥32 − 𝑥42 = 0 },
-𝑇 = {(𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 ) ∈ ℝ4 ∶ 𝑥12 + 𝑥22 + 𝑥32 − 𝑥42 = 1 },   and
-𝑈 = {(𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 ) ∈ ℝ4 ∶ 𝑥12 + 𝑥22 + 𝑥32 − 𝑥42 = −1 }.
+Consider the following subsets of the Euclidean space $\mathbb{R}^4$:
+$$S = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 : x_1^2 + x_2^2 + x_3^2 - x_4^2 = 0\},$$
+$$T = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 : x_1^2 + x_2^2 + x_3^2 - x_4^2 = 1\}, \quad \text{and}$$
+$$U = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 : x_1^2 + x_2^2 + x_3^2 - x_4^2 = -1\}.$$
 Then, which one of the following is TRUE?
-- (a) 𝑆 is connected, but 𝑇 and 𝑈 are not connected
-- (b) 𝑇 and 𝑈 are connected, but 𝑆 is not connected
-- (c) 𝑆 and 𝑈 are connected, but 𝑇 is not connected
-- (d) 𝑆 and 𝑇 are connected, but 𝑈 is not connected
-Consider the system of ordinary differential equations
+- (a) $S$ is connected, but $T$ and $U$ are not connected
+- (b) $T$ and $U$ are connected, but $S$ is not connected
+- (c) $S$ and $U$ are connected, but $T$ is not connected
+- (d) $S$ and $T$ are connected, but $U$ is not connected
 
 
 ### 16
 answer: a
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=A. Check figures and OCR against source.
 
-𝑑𝑋
-= 𝑀𝑋,
-𝑑𝑡
-where 𝑀 is a 6 × 6 skew-symmetric matrix with entries in ℝ. Then, for this system,
+Consider the system of ordinary differential equations
+$$\frac{dX}{dt} = MX,$$
+where $M$ is a $6 \times 6$ skew-symmetric matrix with entries in $\mathbb{R}$. Then, for this system,
 the origin is a stable critical point for
-- (a) any such matrix 𝑀
-- (b) only such matrices 𝑀 whose rank is 2
-- (c) only such matrices 𝑀 whose rank is 4
-- (d) only such matrices 𝑀 whose rank is 6
+- (a) any such matrix $M$
+- (b) only such matrices $M$ whose rank is 2
+- (c) only such matrices $M$ whose rank is 4
+- (d) only such matrices $M$ whose rank is 6
 
 
 ### 17
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=B. Check figures and OCR against source.
 
-Let 𝑋 = { 𝑓 ∈ 𝐶[0, 1] ∶ 𝑓(0) = 0 = 𝑓(1)} with the norm ‖𝑓‖∞ = sup |𝑓(𝑡)|,
-0≤𝑡≤1
-where 𝐶[0, 1] is the space of all real-valued continuous functions on [0, 1].
-1            2
-Let   𝑌 = 𝐶[0, 1] with the norm ‖𝑓‖2 = (∫0 |𝑓(𝑡)|2 𝑑𝑡) . Let 𝑈𝑋 and 𝑈𝑌 be the
-closed unit balls in 𝑋 and 𝑌 centred at the origin, respectively. Consider 𝑇: 𝑋 → ℝ
-and 𝑆: 𝑌 → ℝ given by
-1                             1
-𝑇𝑓 = ∫0 𝑓(𝑡) 𝑑𝑡    and        𝑆𝑓 = ∫0 𝑓(𝑡) 𝑑𝑡.
+Let $X = \{f \in C[0, 1] : f(0) = 0 = f(1)\}$ with the norm $\|f\|_\infty = \sup\limits_{0 \le t \le 1} |f(t)|$,
+where $C[0, 1]$ is the space of all real-valued continuous functions on $[0, 1]$.
+Let $Y = C[0, 1]$ with the norm $\|f\|_2 = \left(\int_0^1 |f(t)|^2 dt\right)^{\frac{1}{2}}$. Let $U_X$ and $U_Y$ be the
+closed unit balls in $X$ and $Y$ centred at the origin, respectively. Consider $T: X \to \mathbb{R}$
+and $S: Y \to \mathbb{R}$ given by
+$$Tf = \int_0^1 f(t)\, dt \quad \text{and} \quad Sf = \int_0^1 f(t)\, dt.$$
 Consider the following statements:
-S1: sup |𝑇𝑓| is attained at a point of 𝑈𝑋 .
-𝑓∈𝑈𝑋
-S2: sup |𝑆𝑓| is attained at a point of 𝑈𝑌 .
-𝑓∈𝑈𝑌
+S1: $\sup\limits_{f \in U_X} |Tf|$ is attained at a point of $U_X$.
+S2: $\sup\limits_{f \in U_Y} |Sf|$ is attained at a point of $U_Y$.
 Then, which one of the following is correct?
 - (a) S1 is TRUE and S2 is FALSE
 - (b) S2 is TRUE and S1 is FALSE
@@ -354,90 +351,85 @@ Then, which one of the following is correct?
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=B. Check figures and OCR against source.
 
-Let 𝑔(𝑥, 𝑦) = 𝑓(𝑥, 𝑦)𝑒 2𝑥+3𝑦 be defined in ℝ2 , where 𝑓(𝑥, 𝑦) is a continuously
+Let $g(x, y) = f(x, y)e^{2x+3y}$ be defined in $\mathbb{R}^2$, where $f(x, y)$ is a continuously
 differentiable non-zero homogeneous function of degree 4. Then,
-𝜕𝑔    𝜕𝑔
-𝑥 𝜕𝑥 + 𝑦 𝜕𝑦 = 0 holds for
-- (a) all points (𝑥, 𝑦) in ℝ2
-- (b) all points (𝑥, 𝑦) on the line given by 2𝑥 + 3𝑦 + 4 = 0
-- (c) all points (𝑥, 𝑦) in the region of ℝ2 except on the line given by 2𝑥 + 3𝑦 + 4 = 0
-- (d) all points (𝑥, 𝑦) on the line given by 2𝑥 + 3𝑦 = 0
+$x\frac{\partial g}{\partial x} + y\frac{\partial g}{\partial y} = 0$ holds for
+- (a) all points $(x, y)$ in $\mathbb{R}^2$
+- (b) all points $(x, y)$ on the line given by $2x + 3y + 4 = 0$
+- (c) all points $(x, y)$ in the region of $\mathbb{R}^2$ except on the line given by $2x + 3y + 4 = 0$
+- (d) all points $(x, y)$ on the line given by $2x + 3y = 0$
 
 
 ### 19
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=B. Check figures and OCR against source.
 
 The partial differential equation
-𝜕2 𝑢                    𝜕2 𝑢                  𝜕2 𝑢        𝜕𝑢                  𝜕𝑢
-(1 + 𝑥 2 )        2
-+ 2𝑥(1 − 𝑦 2 )          + (1 − 𝑦 2 )          +𝑥        + (1 − 𝑦 2 )        =0
-𝜕𝑥                      𝜕𝑦𝜕𝑥                  𝜕𝑦2         𝜕𝑥                  𝜕𝑦
+$$(1 + x^2)\frac{\partial^2 u}{\partial x^2} + 2x(1 - y^2)\frac{\partial^2 u}{\partial y \partial x} + (1 - y^2)\frac{\partial^2 u}{\partial y^2} + x\frac{\partial u}{\partial x} + (1 - y^2)\frac{\partial u}{\partial y} = 0$$
 is
-- (a) elliptic in the region {(𝑥, 𝑦) ∈ ℝ2 : |𝑦| ≤ 1}
-- (b) hyperbolic in the region {(𝑥, 𝑦) ∈ ℝ2 : |𝑦| > 1}
-- (c) elliptic in the region {(𝑥, 𝑦) ∈ ℝ2 : |𝑦| > 1}
-- (d) hyperbolic in the region {(𝑥, 𝑦) ∈ ℝ2 : |𝑦| < 1}
+- (a) elliptic in the region $\{(x, y) \in \mathbb{R}^2 : |y| \le 1\}$
+- (b) hyperbolic in the region $\{(x, y) \in \mathbb{R}^2 : |y| > 1\}$
+- (c) elliptic in the region $\{(x, y) \in \mathbb{R}^2 : |y| > 1\}$
+- (d) hyperbolic in the region $\{(x, y) \in \mathbb{R}^2 : |y| < 1\}$
 
 
 ### 20
 answer: a
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=A. Check figures and OCR against source.
 
-Let 𝑢(𝑥, 𝑡) be the solution of the following initial-boundary value problem
-𝜕𝑢       𝜕2 𝑢
-−          = 0,         𝑥 ∈ (0, 𝜋),   𝑡 > 0,
-𝜕𝑡       𝜕𝑥2
-𝑢(0, 𝑡) = 𝑢(𝜋, 𝑡) = 0, 𝑢(𝑥, 0) = sin 4𝑥 cos 3𝑥 .
-𝜋
-Then, for each 𝑡 > 0, the value of 𝑢 ( 4 , 𝑡) is
-- (a) 𝑒 −49𝑡
-(𝑒 48𝑡 − 1)
-2√2
-- (b) 𝑒 −49𝑡
-(1 − 𝑒 48𝑡 )
-2√2
-- (c) 𝑒 −49𝑡
-(1 + 𝑒 48𝑡 )
-2√2
-- (d) 𝑒 −49𝑡
-(1 − 𝑒 48𝑡 )
-4√2
+Let $u(x, t)$ be the solution of the following initial-boundary value problem
+$$\frac{\partial u}{\partial t} - \frac{\partial^2 u}{\partial x^2} = 0, \quad x \in (0, \pi), \quad t > 0,$$
+$$u(0, t) = u(\pi, t) = 0, \quad u(x, 0) = \sin 4x \cos 3x.$$
+Then, for each $t > 0$, the value of $u\left(\frac{\pi}{4}, t\right)$ is
+- (a) $\frac{e^{-49t}}{2\sqrt{2}}\left(e^{48t} - 1\right)$
+- (b) $\frac{e^{-49t}}{2\sqrt{2}}\left(1 - e^{48t}\right)$
+- (c) $\frac{e^{-49t}}{2\sqrt{2}}\left(1 + e^{48t}\right)$
+- (d) $\frac{e^{-49t}}{4\sqrt{2}}\left(1 - e^{48t}\right)$
 
 
 ### 21
 answer: c
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=C. Check figures and OCR against source.
 
-Consider the function 𝐹: ℝ2 ⟶ ℝ2 given by
-𝐹(𝑥, 𝑦) = (𝑥 3 − 3𝑥𝑦 2 − 3𝑥 , 3𝑥 2 𝑦 − 𝑦 3 − 3𝑦).
-Then, for the function 𝐹, the inverse function theorem is
-- (a) applicable at all points of ℝ2
-- (b) not applicable at exactly one point of ℝ2
-- (c) not applicable at exactly two points of ℝ2
-- (d) not applicable at exactly three points of ℝ2
+Consider the function $F: \mathbb{R}^2 \longrightarrow \mathbb{R}^2$ given by
+$$F(x, y) = (x^3 - 3xy^2 - 3x, 3x^2y - y^3 - 3y).$$
+Then, for the function $F$, the inverse function theorem is
+- (a) applicable at all points of $\mathbb{R}^2$
+- (b) not applicable at exactly one point of $\mathbb{R}^2$
+- (c) not applicable at exactly two points of $\mathbb{R}^2$
+- (d) not applicable at exactly three points of $\mathbb{R}^2$
 
 
 ### 22
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=1; key=B. Check figures and OCR against source.
 
-Let the functions 𝑓: ℝ2 → ℝ and 𝑔: ℝ2 → ℝ be given by
-𝑓(𝑥1 , 𝑥2 ) = 𝑥12 + 𝑥22 − 2𝑥1 𝑥2 ,    and
-𝑔(𝑥1 , 𝑥2 ) = 2𝑥12 + 2𝑥22 − 𝑥1 𝑥2 .
+Let the functions $f: \mathbb{R}^2 \to \mathbb{R}$ and $g: \mathbb{R}^2 \to \mathbb{R}$ be given by
+$$f(x_1, x_2) = x_1^2 + x_2^2 - 2x_1x_2, \quad \text{and}$$
+$$g(x_1, x_2) = 2x_1^2 + 2x_2^2 - x_1x_2.$$
 Consider the following statements:
-S1: For every compact subset 𝐾 of ℝ, 𝑓 −1 (𝐾) is compact.
-S2: For every compact subset 𝐾 of ℝ, 𝑔−1 (𝐾) is compact.
+S1: For every compact subset $K$ of $\mathbb{R}$, $f^{-1}(K)$ is compact.
+S2: For every compact subset $K$ of $\mathbb{R}$, $g^{-1}(K)$ is compact.
 Then, which one of the following is correct?
 - (a) S1 is TRUE and S2 is FALSE
 - (b) S2 is TRUE and S1 is FALSE
@@ -449,44 +441,36 @@ Then, which one of the following is correct?
 answer: a, c, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=MSQ; section=MA; marks=1; session=1; key=A;C;D. Check figures and OCR against source.
 
-Let 𝑝𝐴 (𝑥) denote the characteristic polynomial of a square matrix 𝐴. Then, for
-which of the following invertible matrices 𝑀, the polynomial 𝑝𝑀 (𝑥) − 𝑝𝑀−1 (𝑥) is
+Let $p_A(x)$ denote the characteristic polynomial of a square matrix $A$. Then, for
+which of the following invertible matrices $M$, the polynomial $p_M(x) - p_{M^{-1}}(x)$ is
 constant?
-- (a) 5   7
-𝑀=[           ]
-2   3
-- (b) 3   1
-𝑀=[           ]
-4   2
-- (c) 1    3
-𝑀=[            ]
-2   −1
-- (d) 5   −8
-𝑀=[            ]
-2   −3
+- (a) $M = \begin{bmatrix} 5 & 7 \\ 2 & 3 \end{bmatrix}$
+- (b) $M = \begin{bmatrix} 3 & 1 \\ 4 & 2 \end{bmatrix}$
+- (c) $M = \begin{bmatrix} 1 & 3 \\ 2 & -1 \end{bmatrix}$
+- (d) $M = \begin{bmatrix} 5 & -8 \\ 2 & -3 \end{bmatrix}$
 
 
 ### 24
 answer: b, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=MSQ; section=MA; marks=1; session=1; key=B;D. Check figures and OCR against source.
 
-Consider the balanced transportation problem with three sources 𝑆1 , 𝑆2 , 𝑆3 , and four
-destinations 𝐷1 , 𝐷2 , 𝐷3 , 𝐷4 , for minimizing the total transportation cost whose cost
+Consider the balanced transportation problem with three sources $S_1, S_2, S_3$, and four
+destinations $D_1, D_2, D_3, D_4$, for minimizing the total transportation cost whose cost
 matrix is as follows:
-𝐷1       𝐷2        𝐷3       𝐷4         Supply
-𝑆1         2         6        20       11         𝛼 + 10
-𝑆2         12        7        4        10       𝛼 + 𝜆 + 10
-𝑆3          8       14        16       11            5
-Demand       𝛼+5        10      𝜆+5       𝛼+𝜆
-where 𝛼, 𝜆 > 0. If the associated cost to the starting basic feasible solution obtained
+$$\begin{array}{c|ccccc} & D_1 & D_2 & D_3 & D_4 & \text{Supply} \\ \hline S_1 & 2 & 6 & 20 & 11 & \alpha + 10 \\ S_2 & 12 & 7 & 4 & 10 & \alpha + \lambda + 10 \\ S_3 & 8 & 14 & 16 & 11 & 5 \\ \hline \text{Demand} & \alpha + 5 & 10 & \lambda + 5 & \alpha + \lambda & \end{array}$$
+where $\alpha, \lambda > 0$. If the associated cost to the starting basic feasible solution obtained
 by using the North-West corner rule is 290, then which of the following is/are
 correct?
-- (a) 𝛼 2 + 𝜆2 = 100
-- (b) 𝛼 2 + 𝛼𝜆 = 150
+- (a) $\alpha^2 + \lambda^2 = 100$
+- (b) $\alpha^2 + \alpha\lambda = 150$
 - (c) The optimal cost of the transportation problem is 260
 - (d) The optimal cost of the transportation problem is 290
 
@@ -495,36 +479,34 @@ correct?
 answer: c, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=MSQ; section=MA; marks=1; session=1; key=C;D. Check figures and OCR against source.
 
 Consider the following regions:
-𝑆1 = {(𝑥1 , 𝑥2 ) ∈ ℝ2 ∶ 2𝑥1 + 𝑥2 ≤ 4,        𝑥1 + 2𝑥2 ≤ 5,     𝑥1 , 𝑥2 ≥ 0},
-𝑆2 = {(𝑥1 , 𝑥2 ) ∈ ℝ2 ∶ 2𝑥1 − 𝑥2 ≤ 5,        𝑥1 + 2𝑥2 ≤ 5,     𝑥1 , 𝑥2 ≥ 0}.
+$$S_1 = \{(x_1, x_2) \in \mathbb{R}^2 : 2x_1 + x_2 \le 4, \quad x_1 + 2x_2 \le 5, \quad x_1, x_2 \ge 0\},$$
+$$S_2 = \{(x_1, x_2) \in \mathbb{R}^2 : 2x_1 - x_2 \le 5, \quad x_1 + 2x_2 \le 5, \quad x_1, x_2 \ge 0\}.$$
 Then, which of the following is/are TRUE?
-- (a) The maximum value of 𝑥1 + 𝑥2 is 3 on the region 𝑆2
-- (b) The maximum value of 𝑥1 + 𝑥2 is 5 on the region 𝑆2 − 𝑆1
-- (c) The maximum value of 𝑥1 + 𝑥2 is 3 on the region 𝑆1 ∩ 𝑆2
-- (d) The maximum value of 𝑥1 + 𝑥2 is 4 on the region 𝑆1 ∪ 𝑆2
+- (a) The maximum value of $x_1 + x_2$ is 3 on the region $S_2$
+- (b) The maximum value of $x_1 + x_2$ is 5 on the region $S_2 - S_1$
+- (c) The maximum value of $x_1 + x_2$ is 3 on the region $S_1 \cap S_2$
+- (d) The maximum value of $x_1 + x_2$ is 4 on the region $S_1 \cup S_2$
 
 
 ### 26
 answer: b
 type: MSQ
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=MSQ; section=MA; marks=1; session=1; key=B. Check figures and OCR against source.
 
-Let 𝑓: ℝ2 − {(0,0)} ⟶ ℝ be a function defined by
-𝑥2 − 𝑦2               1
-𝑓(𝑥, 𝑦) = ( 2    2
-) + 𝑥 sin ( 2     ).
-𝑥 +𝑦               𝑥 + 𝑦2
+Let $f: \mathbb{R}^2 - \{(0,0)\} \longrightarrow \mathbb{R}$ be a function defined by
+$$f(x, y) = \left(\frac{x^2 - y^2}{x^2 + y^2}\right) + x \sin\left(\frac{1}{x^2 + y^2}\right).$$
 Consider the following three statements:
-S1: lim lim 𝑓(𝑥, 𝑦) exists.
-𝑥→0 𝑦→0
-S2: lim lim 𝑓(𝑥, 𝑦) exists.
-𝑦→0 𝑥→0
-S3:      lim        𝑓(𝑥, 𝑦) exists.
-(𝑥,𝑦)→(0,0)
+S1: $\lim\limits_{x \to 0} \lim\limits_{y \to 0} f(x, y)$ exists.
+S2: $\lim\limits_{y \to 0} \lim\limits_{x \to 0} f(x, y)$ exists.
+S3: $\lim\limits_{(x, y) \to (0,0)} f(x, y)$ exists.
 Then, which of the following is/are correct?
 - (a) S2 and S3 are TRUE and S1 is FALSE
 - (b) S1 and S2 are TRUE and S3 is FALSE
@@ -536,12 +518,14 @@ Then, which of the following is/are correct?
 answer: 96 to 96
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=96 to 96. Check figures and OCR against source.
 
-Let 𝑀 be a 7 × 7 matrix with entries in ℝ and having the characteristic polynomial
-𝑐𝑀 (𝑥) = (𝑥 − 1)𝛼 (𝑥 − 2)𝛽 (𝑥 − 3)2 , where 𝛼 > 𝛽.
-Let rank(𝑀 − 𝐼7 ) = rank(𝑀 − 2𝐼7 ) = rank(𝑀 − 3𝐼7 ) = 5, where 𝐼7 is the 7 × 7
-identity matrix. If 𝑚𝑀 (𝑥) is the minimal polynomial of 𝑀, then 𝑚𝑀 (5) is equal to
+Let $M$ be a $7 \times 7$ matrix with entries in $\mathbb{R}$ and having the characteristic polynomial
+$$c_M(x) = (x - 1)^\alpha (x - 2)^\beta (x - 3)^2, \quad \text{where } \alpha > \beta.$$
+Let $\operatorname{rank}(M - I_7) = \operatorname{rank}(M - 2I_7) = \operatorname{rank}(M - 3I_7) = 5$, where $I_7$ is the $7 \times 7$
+identity matrix. If $m_M(x)$ is the minimal polynomial of $M$, then $m_M(5)$ is equal to
 _____ (in integer)
 
 
@@ -549,37 +533,40 @@ _____ (in integer)
 answer: 66 to 66
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=66 to 66. Check figures and OCR against source.
 
-Let 𝑦 = 𝑃𝑛 (𝑥) be the unique polynomial of degree 𝑛 satisfying the Legendre
+Let $y = P_n(x)$ be the unique polynomial of degree $n$ satisfying the Legendre
 differential equation
-(1 − 𝑥 2 )𝑦 ′′ − 2𝑥𝑦 ′ + 𝑛(𝑛 + 1)𝑦 = 0     and    𝑦(1) = 1.
-′
-Then, the value of 𝑃11 (1) is equal to _____ (in integer)
+$$(1 - x^2)y'' - 2xy' + n(n + 1)y = 0 \quad \text{and} \quad y(1) = 1.$$
+Then, the value of $P_{11}'(1)$ is equal to _____ (in integer)
 
 
 ### 29
 answer: 2 to 2
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=2 to 2. Check figures and OCR against source.
 
-̂ be a unit vector parallel to the tangent at the point 𝑃(1, 1, √2 ) to the curve
-Let 𝒂
-of intersection of the surfaces 2𝑥 2 + 3𝑦 2 − 𝑧 2 = 3 and 𝑥 2 + 𝑦 2 = 𝑧 2 .
+Let $\hat{a}$ be a unit vector parallel to the tangent at the point $P(1, 1, \sqrt{2})$ to the curve
+of intersection of the surfaces $2x^2 + 3y^2 - z^2 = 3$ and $x^2 + y^2 = z^2$.
 Then, the absolute value of the directional derivative of
-𝑓(𝑥, 𝑦, 𝑧) = 𝑥 2 + 2𝑦 2 − 2√11 𝑧
-̂ is _____ (in integer)
-at 𝑃 in the direction of 𝒂
+$$f(x, y, z) = x^2 + 2y^2 - 2\sqrt{11}z$$
+at $P$ in the direction of $\hat{a}$ is _____ (in integer)
 
 
 ### 30
 answer: 42.50 to 42.70
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=42.50 to 42.70. Check figures and OCR against source.
 
-The volume of the region bounded by the cylinders 𝑥 2 + 𝑦 2 = 4 and 𝑥 2 + 𝑧 2 = 4
+The volume of the region bounded by the cylinders $x^2 + y^2 = 4$ and $x^2 + z^2 = 4$
 is _____ (rounded off to TWO decimal places)
 
 
@@ -587,31 +574,28 @@ is _____ (rounded off to TWO decimal places)
 answer: 2 to 2
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=2 to 2. Check figures and OCR against source.
 
-Let 𝑊 be the vector space (over ℝ) consisting of all bounded real-valued solutions
+Let $W$ be the vector space (over $\mathbb{R}$) consisting of all bounded real-valued solutions
 of the differential equation
-𝑑4 𝑦   𝑑2𝑦
-+2 2+𝑦 =0.
-𝑑𝑥 4   𝑑𝑥
-Then, the dimension of 𝑊 is _____ (in integer)
+$$\frac{d^4 y}{dx^4} + 2\frac{d^2 y}{dx^2} + y = 0.$$
+Then, the dimension of $W$ is _____ (in integer)
 
 
 ### 32
 answer: 18 to 18
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=18 to 18. Check figures and OCR against source.
 
-̂ be a vector field, and let 𝑆 be the surface
-Let 𝐹⃗ = (𝑦 − 𝑧)𝒊̂ + (𝑧 − 𝑥)𝒋̂ + (𝑥 − 𝑦)𝒌
-2     2          2
-𝑥 + 𝑦 + (𝑧 − 1) = 9, 1 ≤ 𝑧 ≤ 4. If 𝒏      ̂ denotes the unit outward normal vector
-to 𝑆, then the value of
-⃗⃗ × 𝐹⃗ ) ⋅ 𝒏
-|∬(∇           ̂ 𝑑𝑆|
-𝜋
-𝑆
+Let $\vec{F} = (y - z)\hat{\imath} + (z - x)\hat{\jmath} + (x - y)\hat{k}$ be a vector field, and let $S$ be the surface
+$x^2 + y^2 + (z - 1)^2 = 9$, $1 \le z \le 4$. If $\hat{n}$ denotes the unit outward normal vector
+to $S$, then the value of
+$$\frac{1}{\pi}\left|\iint_S (\nabla \times \vec{F}) \cdot \hat{n} \, dS\right|$$
 is equal to _____ (in integer)
 
 
@@ -619,61 +603,59 @@ is equal to _____ (in integer)
 answer: 2 to 2
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=2 to 2. Check figures and OCR against source.
 
 Consider
-1       sin 𝑧
-𝐼=      ∮                𝑑𝑧,
-2𝜋𝑖 𝐶 1 − cos(𝑧 3 )
-where 𝐶 = {𝑧 ∈ ℂ ∶ 𝑧 = 𝑥 + 𝑖𝑦, |𝑥| + |𝑦| = 1, 𝑥, 𝑦 ∈ ℝ} is oriented positively
-as a simple closed curve. Then, the value of 120𝐼 is equal to _____ (in integer)
+$$I = \frac{1}{2\pi i}\oint_C \frac{\sin z}{1 - \cos(z^3)} dz,$$
+where $C = \{z \in \mathbb{C} : z = x + iy, \; |x| + |y| = 1, \; x, y \in \mathbb{R}\}$ is oriented positively
+as a simple closed curve. Then, the value of $120I$ is equal to _____ (in integer)
 
 
 ### 34
 answer: 20 to 20
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=20 to 20. Check figures and OCR against source.
 
-Let 𝛼, 𝛽, 𝛾, 𝛿 ∈ ℝ be such that the quadrature formula
-∫ 𝑓(𝑥) 𝑑𝑥 = 𝛼𝑓(−1) + 𝛽𝑓(1) + 𝛾𝑓 ′ (−1) + 𝛿𝑓′(1)
-−1
-is exact for all polynomials of degree less than or equal                     to   3.
-Then, 9(𝛼 2 + 𝛽 2 + 𝛾 2 + 𝛿 2 ) is equal to _____ (in integer)
+Let $\alpha, \beta, \gamma, \delta \in \mathbb{R}$ be such that the quadrature formula
+$$\int_{-1}^{1} f(x)\, dx = \alpha f(-1) + \beta f(1) + \gamma f'(-1) + \delta f'(1)$$
+is exact for all polynomials of degree less than or equal to 3.
+Then, $9(\alpha^2 + \beta^2 + \gamma^2 + \delta^2)$ is equal to _____ (in integer)
 
 
 ### 35
 answer: 1 to 1
 type: NAT
 topics: gate/2025/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=1; key=1 to 1. Check figures and OCR against source.
 
-Let 𝑦(𝑥) be the solution of the initial value problem
-𝑑𝑦
-= sin(𝜋(𝑥 + 𝑦)),       𝑦(0) = 0.
-𝑑𝑥
-Using Euler’s method, with the step-size ℎ = 0.5, the approximate value of
-𝑦(1.5) + 2𝑦(1) is equal to _____ (in integer)
-Q.36 – Q.65 Carry TWO marks Each
+Let $y(x)$ be the solution of the initial value problem
+$$\frac{dy}{dx} = \sin(\pi(x + y)), \quad y(0) = 0.$$
+Using Euler’s method, with the step-size $h = 0.5$, the approximate value of
+$y(1.5) + 2y(1)$ is equal to _____ (in integer)
 
 
 ### 36
 answer: c
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=C. Check figures and OCR against source.
 
-Consider the linear system 𝐴𝒙 = 𝒃, where 𝐴 = [𝑎𝑖𝑗 ], 𝑖, 𝑗 = 1, 2, 3, and 𝑎𝑖𝑖 ≠ 0 for
-𝑎11 0       0
-𝑖 = 1, 2, 3, is a matrix with entries in ℝ. For 𝐷 = [ 0 𝑎22 0 ], let
-0   0 𝑎33
-1   1 −2                         4
-𝐷−1 𝐴 = [ 3   1  2]     and     𝐷 −1 𝒃 = [ 4 ].
-1   1  1                         1
+Consider the linear system $A\boldsymbol{x} = \boldsymbol{b}$, where $A = [a_{ij}]$, $i, j = 1, 2, 3$, and $a_{ii} \ne 0$ for
+$i = 1, 2, 3$, is a matrix with entries in $\mathbb{R}$. For $D = \begin{bmatrix} a_{11} & 0 & 0 \\ 0 & a_{22} & 0 \\ 0 & 0 & a_{33} \end{bmatrix}$, let
+$$D^{-1}A = \begin{bmatrix} 1 & 1 & -2 \\ 3 & 1 & 2 \\ 1 & 1 & 1 \end{bmatrix} \quad \text{and} \quad D^{-1}\boldsymbol{b} = \begin{bmatrix} 4 \\ 4 \\ 1 \end{bmatrix}.$$
 Consider the following two statements:
-S1: The approximation of 𝒙 after one iteration of the Jacobi scheme with initial
-vector 𝒙𝟎 = [1 1 1]𝑇 is 𝒙𝟏 = [5 − 1 − 1]𝑇 .
-S2: There exists an initial vector 𝒙𝟎 for which Jacobi iterative scheme diverges.
+S1: The approximation of $\boldsymbol{x}$ after one iteration of the Jacobi scheme with initial
+vector $\boldsymbol{x_0} = [1 \quad 1 \quad 1]^T$ is $\boldsymbol{x_1} = [5 \quad -1 \quad -1]^T$.
+S2: There exists an initial vector $\boldsymbol{x_0}$ for which Jacobi iterative scheme diverges.
 Then, which one of the following is correct?
 - (a) S1 is TRUE and S2 is FALSE
 - (b) S2 is TRUE and S1 is FALSE
@@ -685,135 +667,122 @@ Then, which one of the following is correct?
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=B. Check figures and OCR against source.
 
-Let 𝑦(𝑥) be the solution of the differential equation
-𝑥 2 𝑦 ′′ + 7𝑥𝑦 ′ + 9𝑦 = 𝑥 −3 log 𝑒 𝑥, 𝑥 > 0,
-satisfying 𝑦(1) = 0 and 𝑦 ′ (1) = 0. Then, the value of 𝑦(𝑒) is equal to
-- (a) 
-1 −3
-𝑒
-- (b) 
-1 −3
-𝑒
-- (c) 
-2 −3
-𝑒
-- (d) 
-1 −3
-𝑒
+Let $y(x)$ be the solution of the differential equation
+$$x^2 y'' + 7xy' + 9y = x^{-3}\log_e x, \quad x > 0,$$
+satisfying $y(1) = 0$ and $y'(1) = 0$. Then, the value of $y(e)$ is equal to
+- (a) $\frac{1}{3}e^{-3}$
+- (b) $\frac{1}{6}e^{-3}$
+- (c) $\frac{2}{3}e^{-3}$
+- (d) $\frac{1}{2}e^{-3}$
 
 
 ### 38
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=B. Check figures and OCR against source.
 
-Let 𝑦1 (𝑥) and 𝑦2 (𝑥) be the two linearly independent solutions of the differential
+Let $y_1(x)$ and $y_2(x)$ be the two linearly independent solutions of the differential
 equation
-(1 + 𝑥 2 )𝑦 ′′ − 𝑥𝑦 ′ + (cos2 𝑥)𝑦 = 0,
+$$(1 + x^2)y'' - xy' + (\cos^2 x)y = 0,$$
 satisfying the initial conditions
-𝑦1 (0) = 3, 𝑦1′ (0) = −1 and 𝑦2 (0) = −5, 𝑦2′ (0) = 2.
-𝑦1 (𝑥) 𝑦2 (𝑥)                              1
-Define 𝑊(𝑥) = |                        |. Then, the value of 𝑊 (2) is
-𝑦1′ (𝑥) 𝑦2′ (𝑥)
-- (a) √5
-- (b) √5
-- (c) 2
-√5
-- (d) 4
-√5
+$$y_1(0) = 3, \quad y_1'(0) = -1 \quad \text{and} \quad y_2(0) = -5, \quad y_2'(0) = 2.$$
+Define $W(x) = \begin{vmatrix} y_1(x) & y_2(x) \\ y_1'(x) & y_2'(x) \end{vmatrix}$. Then, the value of $W\left(\frac{1}{2}\right)$ is
+- (a) $\frac{\sqrt{5}}{4}$
+- (b) $\frac{\sqrt{5}}{2}$
+- (c) $\frac{2}{\sqrt{5}}$
+- (d) $\frac{4}{\sqrt{5}}$
 
 
 ### 39
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=B. Check figures and OCR against source.
 
-Let 𝐶 be the curve of intersection of the surfaces 𝑧 2 = 𝑥 2 + 𝑦 2 and
-4𝑥 + 𝑧 = 7. If 𝑃 is a point on 𝐶 at a minimum distance from the 𝑥𝑦-plane, then the
-distance of 𝑃 from the origin is
-- (a) 7
-- (b) 7√2
-- (c) 14
-- (d) 14√2
+Let $C$ be the curve of intersection of the surfaces $z^2 = x^2 + y^2$ and
+$4x + z = 7$. If $P$ is a point on $C$ at a minimum distance from the $xy$-plane, then the
+distance of $P$ from the origin is
+- (a) $\frac{7}{5}$
+- (b) $\frac{7\sqrt{2}}{5}$
+- (c) $\frac{14}{5}$
+- (d) $\frac{14\sqrt{2}}{5}$
 
 
 ### 40
 answer: c
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=C. Check figures and OCR against source.
 
-Let 𝑢(𝑥, 𝑡) be the solution of the initial-value problem
-𝜕2 𝑢     𝜕2 𝑢                                                        𝜕𝑢
-−9          = 0,           𝑥 ∈ ℝ,       𝑡 > 0, 𝑢(𝑥, 0) = 𝑒 𝑥 ,      (𝑥, 0) = sin 𝑥.
-𝜕𝑡       𝜕𝑥2                                                         𝜕𝑡
-𝜋   𝜋
-Then, the value of 𝑢 ( 2 , 6 ) is
-- (a) 1 𝜋 1
-(𝑒 − )
-2     3
-- (b) 1 𝜋 1
-(𝑒 + )
-2     3
-- (c) 1 𝜋 5
-(𝑒 + )
-2     3
-- (d) 1 𝜋 5
-(𝑒 − )
-2     3
+Let $u(x, t)$ be the solution of the initial-value problem
+$$\frac{\partial^2 u}{\partial t^2} - 9\frac{\partial^2 u}{\partial x^2} = 0, \quad x \in \mathbb{R}, \quad t > 0, \quad u(x, 0) = e^x, \quad \frac{\partial u}{\partial t}(x, 0) = \sin x.$$
+Then, the value of $u\left(\frac{\pi}{2}, \frac{\pi}{6}\right)$ is
+- (a) $\frac{1}{2}\left(e^{\pi} - \frac{1}{3}\right)$
+- (b) $\frac{1}{2}\left(e^{\pi} + \frac{1}{3}\right)$
+- (c) $\frac{1}{2}\left(e^{\pi} + \frac{5}{3}\right)$
+- (d) $\frac{1}{2}\left(e^{\pi} - \frac{5}{3}\right)$
 
 
 ### 41
 answer: a
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=A. Check figures and OCR against source.
 
-Let 𝑇 be the Mö bius transformation that maps the points 0, 2 and 1 conformally
-onto the points −3, ∞ and 2, respectively, in the extended complex plane.
-If 𝑇 maps the circle centred at 1 with radius 𝑘 onto a straight line given by the
-2𝑘(𝛼+𝛽)+𝛾
-equation 𝛼𝑥 + 𝛽𝑦 + 𝛾 = 0, then the value of                is equal to
-𝛼+𝛽−2𝑘𝛾
-- (a) 1
-- (b) 2
-- (c) 1
-- (d) 2
+Let $T$ be the Möbius transformation that maps the points $0$, $\frac{1}{2}$ and $1$ conformally
+onto the points $-3$, $\infty$ and $2$, respectively, in the extended complex plane.
+If $T$ maps the circle centred at 1 with radius $k$ onto a straight line given by the
+equation $\alpha x + \beta y + \gamma = 0$, then the value of $\frac{2k(\alpha+\beta)+\gamma}{\alpha+\beta-2k\gamma}$ is equal to
+- (a) $\frac{1}{7}$
+- (b) $\frac{2}{7}$
+- (c) $\frac{1}{3}$
+- (d) $\frac{2}{3}$
 
 
 ### 42
 answer: d
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=D. Check figures and OCR against source.
 
-Let 𝑈 = {𝑧 ∈ ℂ ∶ Im(𝑧) > 0} and 𝐷 = {𝑧 ∈ ℂ ∶ |𝑧| < 1}, where Im(𝑧) denotes
-the imaginary part of 𝑧. Let 𝑆 be the set of all bijective analytic functions
-𝑓: 𝑈 → 𝐷 such that 𝑓(𝑖) = 0. Then, the value of sup |𝑓(4𝑖)| is
-𝑓∈𝑆
-- (a) 0
-- (b) 1
-- (c) 1
-- (d) 3
+Let $U = \{z \in \mathbb{C} : \operatorname{Im}(z) > 0\}$ and $D = \{z \in \mathbb{C} : |z| < 1\}$, where $\operatorname{Im}(z)$ denotes
+the imaginary part of $z$. Let $S$ be the set of all bijective analytic functions
+$f: U \to D$ such that $f(i) = 0$. Then, the value of $\sup\limits_{f \in S} |f(4i)|$ is
+- (a) $0$
+- (b) $\frac{1}{4}$
+- (c) $\frac{1}{2}$
+- (d) $\frac{3}{5}$
 
 
 ### 43
 answer: c
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=C. Check figures and OCR against source.
 
-Let Ω be a non-empty open connected subset of ℂ and 𝑓: Ω → ℂ be a non-constant
-function. Let the functions 𝑓 2 : Ω → ℂ and 𝑓 3 : Ω → ℂ be defined by
-2                       3
-𝑓 2 (𝑧) = (𝑓(𝑧)) and 𝑓 3 (𝑧) = (𝑓(𝑧)) , 𝑧 ∈ Ω.
+Let $\Omega$ be a non-empty open connected subset of $\mathbb{C}$ and $f: \Omega \to \mathbb{C}$ be a non-constant
+function. Let the functions $f^2: \Omega \to \mathbb{C}$ and $f^3: \Omega \to \mathbb{C}$ be defined by
+$$f^2(z) = (f(z))^2 \quad \text{and} \quad f^3(z) = (f(z))^3, \quad z \in \Omega.$$
 Consider the following two statements:
-S1: If 𝑓 is continuous in Ω and 𝑓 2 is analytic in Ω, then 𝑓 is analytic in Ω.
-S2: If 𝑓 2 and 𝑓 3 are analytic in Ω, then 𝑓 is analytic in Ω.
+S1: If $f$ is continuous in $\Omega$ and $f^2$ is analytic in $\Omega$, then $f$ is analytic in $\Omega$.
+S2: If $f^2$ and $f^3$ are analytic in $\Omega$, then $f$ is analytic in $\Omega$.
 Then, which one of the following is correct?
 - (a) S1 is TRUE and S2 is FALSE
 - (b) S2 is TRUE and S1 is FALSE
@@ -825,74 +794,76 @@ Then, which one of the following is correct?
 answer: a
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=A. Check figures and OCR against source.
 
 In the following, all subsets of Euclidean spaces are considered with the respective
 subspace topologies.
-Define an equivalence relation ~ on the sphere
-𝑆 = {(𝑥1 , 𝑥2 , 𝑥3 ) ∈ ℝ3 ∶ 𝑥12 + 𝑥22 + 𝑥32 = 1}
-by (𝑥1 , 𝑥2 , 𝑥3 ) ~ (𝑦1 , 𝑦2 , 𝑦3 ) if 𝑥3 = 𝑦3 , for (𝑥1 , 𝑥2 , 𝑥3 ), (𝑦1 , 𝑦2 , 𝑦3 ) ∈ 𝑆.
-Let [𝑥1 , 𝑥2 , 𝑥3 ] denote the equivalence class of (𝑥1 , 𝑥2 , 𝑥3 ), and let 𝑋 denote the set
-of all such equivalence classes. Let ℒ ∶ 𝑆 → 𝑋 be given by
-ℒ((𝑥1 , 𝑥2 , 𝑥3 )) = [𝑥1 , 𝑥2 , 𝑥3 ]. If 𝑋 is provided with the quotient topology induced
-by the map ℒ, then which one of the following is TRUE?
-- (a) 𝑋 is homeomorphic to {𝑥 ∈ ℝ ∶ −1 ≤ 𝑥 ≤ 1}
-- (b) 𝑋 is homeomorphic to {(𝑥1 , 𝑥2 ) ∈ ℝ2 ∶ 𝑥12 + 𝑥22 = 1}
-- (c) 𝑋 is homeomorphic to {(𝑥1 , 𝑥2 ) ∈ ℝ2 ∶ 𝑥12 + 𝑥22 ≤ 1}
-- (d) 𝑋 is homeomorphic to {(𝑥1 , 𝑥2 , 𝑥3 ) ∈ ℝ3 ∶ 𝑥12 + 𝑥22 = 1 and − 1 ≤ 𝑥3 ≤ 1}
+Define an equivalence relation $\sim$ on the sphere
+$$S = \{(x_1, x_2, x_3) \in \mathbb{R}^3 : x_1^2 + x_2^2 + x_3^2 = 1\}$$
+by $(x_1, x_2, x_3) \sim (y_1, y_2, y_3)$ if $x_3 = y_3$, for $(x_1, x_2, x_3), (y_1, y_2, y_3) \in S$.
+Let $[x_1, x_2, x_3]$ denote the equivalence class of $(x_1, x_2, x_3)$, and let $X$ denote the set
+of all such equivalence classes. Let $\mathcal{L}: S \to X$ be given by
+$\mathcal{L}((x_1, x_2, x_3)) = [x_1, x_2, x_3]$. If $X$ is provided with the quotient topology induced
+by the map $\mathcal{L}$, then which one of the following is TRUE?
+- (a) $X$ is homeomorphic to $\{x \in \mathbb{R} : -1 \le x \le 1\}$
+- (b) $X$ is homeomorphic to $\{(x_1, x_2) \in \mathbb{R}^2 : x_1^2 + x_2^2 = 1\}$
+- (c) $X$ is homeomorphic to $\{(x_1, x_2) \in \mathbb{R}^2 : x_1^2 + x_2^2 \le 1\}$
+- (d) $X$ is homeomorphic to $\{(x_1, x_2, x_3) \in \mathbb{R}^3 : x_1^2 + x_2^2 = 1 \text{ and } -1 \le x_3 \le 1\}$
 
 
 ### 45
 answer: c
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=C. Check figures and OCR against source.
 
 Consider the following two spaces:
-𝑋 = (𝐶[−1, 1], ∥⋅∥∞ ), the space of all real-valued continuous functions defined on
-[−1, 1] equipped with the norm ∥ 𝑓 ∥∞ = sup |𝑓(𝑡)|.
-𝑡∈[−1,1]
-𝑌 = (𝐶[−1, 1], ∥⋅∥2 ), the space of all real-valued continuous functions defined on
-1            1/2
-[−1, 1] equipped with the norm ∥ 𝑓 ∥2 = (∫−1|𝑓(𝑡)|2 𝑑𝑡)         .
-Let 𝑊 be the linear span over ℝ of all the Legendre polynomials. Then, which one
+$X = (C[-1, 1], \|\cdot\|_\infty)$, the space of all real-valued continuous functions defined on
+$[-1, 1]$ equipped with the norm $\|f\|_\infty = \sup\limits_{t \in [-1,1]} |f(t)|$.
+$Y = (C[-1, 1], \|\cdot\|_2)$, the space of all real-valued continuous functions defined on
+$[-1, 1]$ equipped with the norm $\|f\|_2 = \left(\int_{-1}^{1} |f(t)|^2 dt\right)^{1/2}$.
+Let $W$ be the linear span over $\mathbb{R}$ of all the Legendre polynomials. Then, which one
 of the following is correct?
-- (a) 𝑊 is dense in 𝑋 but not in 𝑌
-- (b) 𝑊 is dense in 𝑌 but not in 𝑋
-- (c) 𝑊 is dense in both 𝑋 and 𝑌
-- (d) 𝑊 is dense neither in 𝑋 nor in 𝑌
+- (a) $W$ is dense in $X$ but not in $Y$
+- (b) $W$ is dense in $Y$ but not in $X$
+- (c) $W$ is dense in both $X$ and $Y$
+- (d) $W$ is dense neither in $X$ nor in $Y$
 
 
 ### 46
 answer: b
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=B. Check figures and OCR against source.
 
-Consider the metric spaces 𝑋 = (ℝ, 𝑑1 ) and 𝑌 = ([0, 1], 𝑑2 ) with the metrics
-defined by 𝑑1 (𝑥, 𝑦) = |𝑥 − 𝑦|, 𝑥, 𝑦 ∈ ℝ and 𝑑2 (𝑥, 𝑦) = |𝑥 − 𝑦|, 𝑥, 𝑦 ∈ [0,1],
+Consider the metric spaces $X = (\mathbb{R}, d_1)$ and $Y = ([0, 1], d_2)$ with the metrics
+defined by $d_1(x, y) = |x - y|$, $x, y \in \mathbb{R}$ and $d_2(x, y) = |x - y|$, $x, y \in [0,1]$,
 respectively. Then, which one of the following is TRUE?
-- (a) 1
-[0, 4) is open in 𝑋 but not in 𝑌
-- (b) 1
-[0, 4) is open in 𝑌 but not in 𝑋
-- (c) 1
-[0, 4) is open in both 𝑋 and 𝑌
-- (d) 1
-[0, 4) is open neither in 𝑋 nor in 𝑌
+- (a) $\left[0, \frac{1}{4}\right)$ is open in $X$ but not in $Y$
+- (b) $\left[0, \frac{1}{4}\right)$ is open in $Y$ but not in $X$
+- (c) $\left[0, \frac{1}{4}\right)$ is open in both $X$ and $Y$
+- (d) $\left[0, \frac{1}{4}\right)$ is open neither in $X$ nor in $Y$
 
 
 ### 47
 answer: c
 type: MCQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=1; key=C. Check figures and OCR against source.
 
-Let 𝐾 be an algebraically closed field containing a finite field 𝐹. Let 𝐿 be the
-subfield of 𝐾 consisting of elements of 𝐾 that are algebraic over 𝐹.
+Let $K$ be an algebraically closed field containing a finite field $F$. Let $L$ be the
+subfield of $K$ consisting of elements of $K$ that are algebraic over $F$.
 Consider the following statements:
-S1: 𝐿 is algebraically closed.
-S2: 𝐿 is infinite.
+S1: $L$ is algebraically closed.
+S2: $L$ is infinite.
 Then, which one of the following is correct?
 - (a) S1 is TRUE and S2 is FALSE
 - (b) S2 is TRUE and S1 is FALSE
@@ -904,266 +875,255 @@ Then, which one of the following is correct?
 answer: a, b
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;B. Check figures and OCR against source.
 
-Let 𝑀2 (ℝ) be the vector space (over ℝ) of all 2 × 2 matrices with entries in ℝ.
-Consider the linear transformation 𝑇: 𝑀2 (ℝ) → 𝑀2 (ℝ) defined by 𝑇(𝑋) = 𝐴𝑋𝐵,
-1 −2                  6      5
-where 𝐴 = [          ] and 𝐵 = [            ]. If 𝑃 is the matrix representation of
-1      4             −2 −1
-𝑇 with respect to the standard basis of 𝑀2 (ℝ), then which of the following is/are
+Let $M_2(\mathbb{R})$ be the vector space (over $\mathbb{R}$) of all $2 \times 2$ matrices with entries in $\mathbb{R}$.
+Consider the linear transformation $T: M_2(\mathbb{R}) \to M_2(\mathbb{R})$ defined by $T(X) = AXB$,
+where $A = \begin{bmatrix} 1 & -2 \\ 1 & 4 \end{bmatrix}$ and $B = \begin{bmatrix} 6 & 5 \\ -2 & -1 \end{bmatrix}$. If $P$ is the matrix representation of
+$T$ with respect to the standard basis of $M_2(\mathbb{R})$, then which of the following is/are
 TRUE?
-- (a) 𝑃 is an invertible matrix
-- (b) The trace of 𝑃 is 25
-- (c) The rank of (𝑃2 − 4𝐼4 ) is 4, where 𝐼4 is the 4 × 4 identity matrix
-- (d) The nullity of (𝑃 − 2𝐼4 ) is 0, where 𝐼4 is the 4 × 4 identity matrix
+- (a) $P$ is an invertible matrix
+- (b) The trace of $P$ is 25
+- (c) The rank of $(P^2 - 4I_4)$ is 4, where $I_4$ is the $4 \times 4$ identity matrix
+- (d) The nullity of $(P - 2I_4)$ is 0, where $I_4$ is the $4 \times 4$ identity matrix
 
 
 ### 49
 answer: a, c
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;C. Check figures and OCR against source.
 
 Consider the linear programming problem (LPP):
-Maximize 𝑍 = 3𝑥1 + 5𝑥2
-Subject to 𝑥1 + 𝑥3 = 4 ,
-2𝑥2 + 𝑥4 = 12,
-3𝑥1 + 2𝑥2 + 𝑥5 = 18,
-𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 , 𝑥5 ≥ 0.
-Given that 𝑥𝐵 = (𝑥3 , 𝑥2 , 𝑥1 )𝑇 forms the optimal basis of the LPP with basis matrix
-𝛼     𝛽 −𝛽
-−1
-𝐵 and respective 𝐵 = [ 0          𝛾     0 ] . If ( 𝑝, 𝑞, 𝑟) is the optimal solution of the
-0 −𝛽       𝛽
+$$\begin{aligned} \text{Maximize} \quad & Z = 3x_1 + 5x_2 \\ \text{Subject to} \quad & x_1 + x_3 = 4, \\ & 2x_2 + x_4 = 12, \\ & 3x_1 + 2x_2 + x_5 = 18, \\ & x_1, x_2, x_3, x_4, x_5 \ge 0. \end{aligned}$$
+Given that $x_B = (x_3, x_2, x_1)^T$ forms the optimal basis of the LPP with basis matrix
+$B$ and respective $B^{-1} = \begin{bmatrix} \alpha & \beta & -\beta \\ 0 & \gamma & 0 \\ 0 & -\beta & \beta \end{bmatrix}$. If $(p, q, r)$ is the optimal solution of the
 dual of the LPP, then which of the following is/are TRUE?
-- (a) 𝛼 + 3𝛽 + 2𝛾 = 3
-- (b) 𝛼 − 3𝛽 + 4𝛾 = 1
-- (c) 5
-𝑝+𝑞+𝑟 =2
-- (d) 17
-𝑝2 + 𝑞 2 + 𝑟 2 = 4
+- (a) $\alpha + 3\beta + 2\gamma = 3$
+- (b) $\alpha - 3\beta + 4\gamma = 1$
+- (c) $p + q + r = \frac{5}{2}$
+- (d) $p^2 + q^2 + r^2 = \frac{17}{4}$
 
 
 ### 50
 answer: a, c
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;C. Check figures and OCR against source.
 
-Let 0 < 𝛼 < 1. Define
-|𝑓(𝑡) − 𝑓(𝑠)|
-𝐶 𝛼 [0, 1] = {𝑓: [0, 1] → ℝ ∶    sup                      < ∞}.
-𝑠≠𝑡          |𝑡 − 𝑠|𝛼
-𝑠,𝑡∈[0,1]
-It is given that 𝐶 𝛼 [0, 1] is a Banach space with respect to the norm ‖⋅‖𝛼 given by
-|𝑓(𝑡) − 𝑓(𝑠)|
-‖𝑓‖𝛼 = |𝑓(0)| + sup                       .
-𝑠≠𝑡          |𝑡 − 𝑠|𝛼
-𝑠,𝑡∈[0,1]
-Let 𝐶[0, 1] be the space of all real-valued continuous functions on [0, 1] with the
-norm ‖𝑓‖∞ = sup |𝑓(𝑡)|. If 𝑇: 𝐶 𝛼 [0, 1] → 𝐶[0,1] is the map 𝑇𝑓 = 𝑓,
-0≤𝑡≤1
-𝑓 ∈ 𝐶 𝛼 [0, 1], then which of the following is/are TRUE?
-- (a) 𝑇 is a compact linear map
-- (b) Image of 𝑇 is closed in 𝐶[0, 1]
-- (c) Image of 𝑇 is dense in 𝐶[0, 1]
-- (d) 𝑇 is not a bounded linear map
+Let $0 < \alpha < 1$. Define
+$$C^\alpha[0, 1] = \left\{f: [0, 1] \to \mathbb{R} : \sup_{\substack{s \ne t \\ s,t \in [0,1]}} \frac{|f(t) - f(s)|}{|t - s|^\alpha} < \infty\right\}.$$
+It is given that $C^\alpha[0, 1]$ is a Banach space with respect to the norm $\|\cdot\|_\alpha$ given by
+$$\|f\|_\alpha = |f(0)| + \sup_{\substack{s \ne t \\ s,t \in [0,1]}} \frac{|f(t) - f(s)|}{|t - s|^\alpha}.$$
+Let $C[0, 1]$ be the space of all real-valued continuous functions on $[0, 1]$ with the
+norm $\|f\|_\infty = \sup\limits_{0 \le t \le 1} |f(t)|$. If $T: C^\alpha[0, 1] \to C[0,1]$ is the map $Tf = f$,
+$f \in C^\alpha[0, 1]$, then which of the following is/are TRUE?
+- (a) $T$ is a compact linear map
+- (b) Image of $T$ is closed in $C[0, 1]$
+- (c) Image of $T$ is dense in $C[0, 1]$
+- (d) $T$ is not a bounded linear map
 
 
 ### 51
 answer: a, b, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;B;D. Check figures and OCR against source.
 
-Let 𝑢(𝑥, 𝑡) be the solution of the initial value problem
-𝜕𝑢        𝜕𝑢
-+3        = 𝑢, 𝑥 ∈ ℝ,       𝑡 > 0,    𝑢(𝑥, 0) = cos 𝑥,
-𝜕𝑡        𝜕𝑥
-and let 𝑣(𝑥, 𝑡) be the solution of the initial value problem
-𝜕𝑣         𝜕𝑣
-+3        = 𝑣 2 , 𝑥 ∈ ℝ,    𝑡 > 0,    𝑣(𝑥, 0) = cos 𝑥.
-𝜕𝑡         𝜕𝑥
+Let $u(x, t)$ be the solution of the initial value problem
+$$\frac{\partial u}{\partial t} + 3\frac{\partial u}{\partial x} = u, \quad x \in \mathbb{R}, \quad t > 0, \quad u(x, 0) = \cos x,$$
+and let $v(x, t)$ be the solution of the initial value problem
+$$\frac{\partial v}{\partial t} + 3\frac{\partial v}{\partial x} = v^2, \quad x \in \mathbb{R}, \quad t > 0, \quad v(x, 0) = \cos x.$$
 Then, which of the following is/are TRUE?
-- (a) |𝑢(𝑥, 𝑡)| ≤ 𝑒 𝑡 for all 𝑥 ∈ ℝ and for all 𝑡 > 0
-- (b) 𝑣(𝑥, 1) is not defined for certain values of 𝑥 ∈ ℝ
-- (c) 𝑣(𝑥, 1) is not defined for any 𝑥 ∈ ℝ
-- (d) 𝑢(2𝜋, 𝜋) = −𝑒 𝜋
+- (a) $|u(x, t)| \le e^t$ for all $x \in \mathbb{R}$ and for all $t > 0$
+- (b) $v(x, 1)$ is not defined for certain values of $x \in \mathbb{R}$
+- (c) $v(x, 1)$ is not defined for any $x \in \mathbb{R}$
+- (d) $u(2\pi, \pi) = -e^{\pi}$
 
 
 ### 52
 answer: b, c
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=B;C. Check figures and OCR against source.
 
-Let 𝑢(𝑥, 𝑡) be the solution of the initial-boundary value problem
-𝜕𝑢        𝜕2 𝑢
-=2          ,    0 < 𝑥 < 1,   𝑡 > 0,
-𝜕𝑡        𝜕𝑥2
-𝑢(0, 𝑡) = 𝑢(1, 𝑡) = 0, 𝑢(𝑥, 0) = 2𝑥(1 − 𝑥).
+Let $u(x, t)$ be the solution of the initial-boundary value problem
+$$\frac{\partial u}{\partial t} = 2\frac{\partial^2 u}{\partial x^2}, \quad 0 < x < 1, \quad t > 0,$$
+$$u(0, t) = u(1, t) = 0, \quad u(x, 0) = 2x(1 - x).$$
 Then, which of the following is/are TRUE?
-- (a) 1
-0 ≤ 𝑢(𝑥, 𝑡) ≤ 4 for all 𝑡 ≥ 0 and 𝑥 ∈ [0, 1]
-- (b) 𝑢(𝑥, 𝑡) = 𝑢(1 − 𝑥, 𝑡) for all 𝑡 ≥ 0 and 𝑥 ∈ [0, 1]
-- (c) 1          2
-∫0 (𝑢(𝑥, 𝑡)) 𝑑𝑥 is a decreasing function of 𝑡
-- (d) 1          2
-∫0 (𝑢(𝑥, 𝑡)) 𝑑𝑥 is not a decreasing function of 𝑡
+- (a) $0 \le u(x, t) \le \frac{1}{4}$ for all $t \ge 0$ and $x \in [0, 1]$
+- (b) $u(x, t) = u(1 - x, t)$ for all $t \ge 0$ and $x \in [0, 1]$
+- (c) $\int_0^1 (u(x, t))^2\, dx$ is a decreasing function of $t$
+- (d) $\int_0^1 (u(x, t))^2\, dx$ is not a decreasing function of $t$
 
 
 ### 53
 answer: a, c
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;C. Check figures and OCR against source.
 
-Consider the function 𝑓: ℝ2 → ℝ2 given by
-𝑓(𝑥, 𝑦) = (𝑒 2𝜋𝑥 cos 2𝜋𝑦, 𝑒 2𝜋𝑥 sin 2𝜋𝑦).
+Consider the function $f: \mathbb{R}^2 \to \mathbb{R}^2$ given by
+$$f(x, y) = (e^{2\pi x}\cos 2\pi y,\; e^{2\pi x}\sin 2\pi y).$$
 Then, which of the following is/are TRUE?
-- (a) If 𝐺 is open in ℝ2 , then 𝑓(𝐺) is open in ℝ2
-- (b) If 𝐺 is closed in ℝ2 , then 𝑓(𝐺) is closed in ℝ2
-- (c) If 𝐺 is dense in ℝ2 , then 𝑓(𝐺) is dense in ℝ2
-- (d) 𝑓 is surjective
+- (a) If $G$ is open in $\mathbb{R}^2$, then $f(G)$ is open in $\mathbb{R}^2$
+- (b) If $G$ is closed in $\mathbb{R}^2$, then $f(G)$ is closed in $\mathbb{R}^2$
+- (c) If $G$ is dense in $\mathbb{R}^2$, then $f(G)$ is dense in $\mathbb{R}^2$
+- (d) $f$ is surjective
 
 
 ### 54
 answer: a, c
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;C. Check figures and OCR against source.
 
-Let {𝑥𝑘 }∞
-𝑘=1 be an orthonormal set of vectors in a real Hilbert space 𝑋 with inner
-product <⋅ , ⋅>. Let 𝑛 ∈ ℕ, and let 𝑌 be the linear span of {𝑥𝑘 }𝑛𝑘=1 over ℝ.
-For 𝑥 ∈ 𝑋, let 𝑆𝑛 (𝑥) = ∑𝑛𝑘=1 < 𝑥, 𝑥𝑘 > 𝑥𝑘 . Then, which of the following is/are
+Let $\{x_k\}_{k=1}^\infty$ be an orthonormal set of vectors in a real Hilbert space $X$ with inner
+product $\langle \cdot, \cdot \rangle$. Let $n \in \mathbb{N}$, and let $Y$ be the linear span of $\{x_k\}_{k=1}^n$ over $\mathbb{R}$.
+For $x \in X$, let $S_n(x) = \sum_{k=1}^n \langle x, x_k \rangle x_k$. Then, which of the following is/are
 TRUE?
-- (a) 𝑆𝑛 (𝑥) is the orthogonal projection of 𝑥 onto 𝑌
-- (b) 𝑆𝑛 (𝑥) is the orthogonal projection of 𝑥 onto 𝑌 ⊥
-- (c) (𝑥 − 𝑆𝑛 (𝑥)) is orthogonal to 𝑆𝑛 (𝑥) for all 𝑥 in 𝑋
-- (d) ∑𝑛𝑘=1|< 𝑥, 𝑥𝑘 >|2 = ‖𝑥‖2 for all 𝑥 in 𝑋
+- (a) $S_n(x)$ is the orthogonal projection of $x$ onto $Y$
+- (b) $S_n(x)$ is the orthogonal projection of $x$ onto $Y^\perp$
+- (c) $(x - S_n(x))$ is orthogonal to $S_n(x)$ for all $x$ in $X$
+- (d) $\sum_{k=1}^n |\langle x, x_k \rangle|^2 = \|x\|^2$ for all $x$ in $X$
 
 
 ### 55
 answer: b, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=B;D. Check figures and OCR against source.
 
-Consider the sequence { 𝑓𝑛 } of continuous functions on [0, 1] defined by
-𝑥                          1          2
-𝑓1 (𝑥) =     ,     𝑓𝑛+1 (𝑥) = 𝑓𝑛 (𝑥) − ( (𝑓𝑛 (𝑥)) − 𝑥) ,   𝑛 = 1, 2, 3, … .
-2                          2
+Consider the sequence $\{f_n\}$ of continuous functions on $[0, 1]$ defined by
+$$f_1(x) = \frac{x}{2}, \quad f_{n+1}(x) = f_n(x) - \frac{1}{2}\left((f_n(x))^2 - x\right), \quad n = 1, 2, 3, \ldots .$$
 Then, which of the following is/are TRUE?
-- (a) The sequence { 𝑓𝑛 } converges pointwise but not uniformly on [0, 1]
-- (b) The sequence { 𝑓𝑛 } converges uniformly on [0, 1]
-- (c) 2√𝑥
-√𝑥 − 𝑓𝑛 (𝑥) > 2+𝑛√𝑥 for all 𝑥 ∈ [0, 1] and 𝑛 = 1, 2, 3, …
-- (d) 0 ≤ 𝑓𝑛 (𝑥) ≤ √𝑥 for all 𝑥 ∈ [0, 1] and 𝑛 = 1, 2, 3, …
+- (a) The sequence $\{f_n\}$ converges pointwise but not uniformly on $[0, 1]$
+- (b) The sequence $\{f_n\}$ converges uniformly on $[0, 1]$
+- (c) $\sqrt{x} - f_n(x) > \frac{2\sqrt{x}}{2 + n\sqrt{x}}$ for all $x \in [0, 1]$ and $n = 1, 2, 3, \ldots$
+- (d) $0 \le f_n(x) \le \sqrt{x}$ for all $x \in [0, 1]$ and $n = 1, 2, 3, \ldots$
 
 
 ### 56
 answer: c, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=C;D. Check figures and OCR against source.
 
-sin 𝑛𝑥
-For 𝑥 ∈ (0, 𝜋), let 𝑢𝑛 (𝑥) =                  , 𝑛 = 1, 2, 3, … . Then, which of the
-√𝑛
+For $x \in (0, \pi)$, let $u_n(x) = \frac{\sin nx}{\sqrt{n}}$, $n = 1, 2, 3, \ldots$. Then, which of the
 following is/are TRUE?
-- (a) ∑∞
-𝑛=1 𝑢𝑛 (𝑥) converges uniformly on (0, 𝜋)
-- (b) ∑∞    ′
-𝑛=1 𝑢𝑛 (𝑥) converges uniformly on (0, 𝜋)
-- (c) ∑∞
-𝑛=1 𝑢𝑛 (𝑥) converges pointwise but not uniformly on (0, 𝜋)
-- (d) ∑∞
-𝑛=1 𝑢𝑛 (𝑥) converges uniformly on every compact subset of (0, 𝜋)
+- (a) $\sum_{n=1}^\infty u_n(x)$ converges uniformly on $(0, \pi)$
+- (b) $\sum_{n=1}^\infty u_n'(x)$ converges uniformly on $(0, \pi)$
+- (c) $\sum_{n=1}^\infty u_n(x)$ converges pointwise but not uniformly on $(0, \pi)$
+- (d) $\sum_{n=1}^\infty u_n(x)$ converges uniformly on every compact subset of $(0, \pi)$
 
 
 ### 57
 answer: a, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;D. Check figures and OCR against source.
 
-Let ℝ1 and ℝ2 be provided with the respective Euclidean topologies, and let
-𝑆 1 = {(𝑥1 , 𝑥2 ) ∈ ℝ2 ∶ 𝑥12 + 𝑥22 = 1}
-be assigned the subspace topology induced from ℝ2 . If 𝑓: 𝑆 1 → ℝ1 is a non-constant
+Let $\mathbb{R}^1$ and $\mathbb{R}^2$ be provided with the respective Euclidean topologies, and let
+$$S^1 = \{(x_1, x_2) \in \mathbb{R}^2 : x_1^2 + x_2^2 = 1\}$$
+be assigned the subspace topology induced from $\mathbb{R}^2$. If $f: S^1 \to \mathbb{R}^1$ is a non-constant
 continuous function, then which of the following is/are TRUE?
-- (a) 𝑓 maps closed sets to closed sets
-- (b) 𝑓 is injective
-- (c) 𝑓 is surjective
-- (d) There exists 𝜆 ∈ ℝ such that 𝑓(cos 𝜆, sin 𝜆) = 𝑓(− cos 𝜆, − sin 𝜆)
+- (a) $f$ maps closed sets to closed sets
+- (b) $f$ is injective
+- (c) $f$ is surjective
+- (d) There exists $\lambda \in \mathbb{R}$ such that $f(\cos \lambda, \sin \lambda) = f(-\cos \lambda, -\sin \lambda)$
 
 
 ### 58
 answer: a, c
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;C. Check figures and OCR against source.
 
-Let 𝑋 be an uncountable set. Let the topology on 𝑋 be defined by declaring a subset
-𝑈 ⊆ 𝑋 to be open if 𝑋 − 𝑈 is either empty or finite or countable, and the empty set
+Let $X$ be an uncountable set. Let the topology on $X$ be defined by declaring a subset
+$U \subseteq X$ to be open if $X - U$ is either empty or finite or countable, and the empty set
 to be open. Then, which of the following is/are TRUE?
-- (a) Every compact subset of 𝑋 is closed
-- (b) Every closed subset of 𝑋 is compact
-- (c) 𝑋 is 𝑇1 (singleton subsets are closed) but not 𝑇2 (Hausdorff)
-- (d) 𝑋 is 𝑇2 (Hausdorff)
+- (a) Every compact subset of $X$ is closed
+- (b) Every closed subset of $X$ is compact
+- (c) $X$ is $T_1$ (singleton subsets are closed) but not $T_2$ (Hausdorff)
+- (d) $X$ is $T_2$ (Hausdorff)
 
 
 ### 59
 answer: a, b, c
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;B;C. Check figures and OCR against source.
 
 All rings considered below are assumed to be associative and commutative with
-1 ≠ 0. Further, all ring homomorphisms map 1 to 1.
-Consider the following statements about such a ring 𝑅:
-P1: 𝑅 is isomorphic to the product of two rings 𝑅1 and 𝑅2 .
-P2: ∃ 𝑟1 , 𝑟2 ∈ 𝑅 such that 𝑟12 = 𝑟1 ≠ 0 ≠ 𝑟2 = 𝑟22 , 𝑟1 𝑟2 = 0 and 𝑟1 + 𝑟2 = 1.
-P3: ∃ ideals 𝐼1 , 𝐼2 ⊆ 𝑅 with 𝑅 ≠ 𝐼1 ≠ (0) ≠ 𝐼2 ≠ 𝑅 such that 𝑅 = 𝐼1 + 𝐼2 and
-𝐼1 ⋂ 𝐼2 = (0).
-P4: ∃ 𝑎, 𝑏 ∈ 𝑅 with 𝑎 ≠ 0 ≠ 𝑏 such that 𝑎𝑏 = 0.
+$1 \ne 0$. Further, all ring homomorphisms map 1 to 1.
+Consider the following statements about such a ring $R$:
+P1: $R$ is isomorphic to the product of two rings $R_1$ and $R_2$.
+P2: $\exists\, r_1, r_2 \in R$ such that $r_1^2 = r_1 \ne 0 \ne r_2 = r_2^2$, $r_1 r_2 = 0$ and $r_1 + r_2 = 1$.
+P3: $\exists$ ideals $I_1, I_2 \subseteq R$ with $R \ne I_1 \ne (0) \ne I_2 \ne R$ such that $R = I_1 + I_2$ and
+$I_1 \cap I_2 = (0)$.
+P4: $\exists\, a, b \in R$ with $a \ne 0 \ne b$ such that $ab = 0$.
 Then, which of the following is/are TRUE?
-- (a) 𝑃1 ⟹ 𝑃2
-- (b) 𝑃2 ⟹ 𝑃3
-- (c) 𝑃3 ⟹ 𝑃4
-- (d) 𝑃4 ⟹ 𝑃1
+- (a) $P_1 \implies P_2$
+- (b) $P_2 \implies P_3$
+- (c) $P_3 \implies P_4$
+- (d) $P_4 \implies P_1$
 
 
 ### 60
 answer: a, d
 type: MSQ
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=1; key=A;D. Check figures and OCR against source.
 
-Let 𝐸 ⊂ 𝐹 and 𝐹 ⊂ 𝐾 be field extensions which are not algebraic. Let 𝛼 ∈ 𝐾 be
-algebraic over 𝐹 and 𝛼 ∉ 𝐹. Let 𝐿 be the subfield of 𝐾 generated over 𝐸 by the
-coefficients of the monic polynomial of minimal degree over 𝐹 which has 𝛼 as a
+Let $E \subset F$ and $F \subset K$ be field extensions which are not algebraic. Let $\alpha \in K$ be
+algebraic over $F$ and $\alpha \notin F$. Let $L$ be the subfield of $K$ generated over $E$ by the
+coefficients of the monic polynomial of minimal degree over $F$ which has $\alpha$ as a
 zero. Then, which of the following is/are TRUE?
-- (a) 𝐹(𝛼) ⊃ 𝐿(𝛼) is a finite extension if and only if 𝐹 ⊃ 𝐿 is a finite extension
-- (b) The dimension of 𝐿(𝛼) over 𝐿 is greater than the dimension of 𝐹(𝛼) over 𝐹
-- (c) The dimension of 𝐿(𝛼) over 𝐿 is smaller than the dimension of 𝐹(𝛼) over 𝐹
-- (d) 𝐹(𝛼) ⊃ 𝐿(𝛼) is an algebraic extension if and only if 𝐹 ⊃ 𝐿 is an algebraic
-extension
+- (a) $F(\alpha) \supset L(\alpha)$ is a finite extension if and only if $F \supset L$ is a finite extension
+- (b) The dimension of $L(\alpha)$ over $L$ is greater than the dimension of $F(\alpha)$ over $F$
+- (c) The dimension of $L(\alpha)$ over $L$ is smaller than the dimension of $F(\alpha)$ over $F$
+- (d) $F(\alpha) \supset L(\alpha)$ is an algebraic extension if and only if $F \supset L$ is an algebraic extension
 
 
 ### 61
 answer: 126 to 126
 type: NAT
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=1; key=126 to 126. Check figures and OCR against source.
 
 Consider the inner product space of all real-valued continuous functions defined on
-[−1, 1] with the inner product
-〈𝑓, 𝑔〉 = ∫ 𝑓(𝑥)𝑔(𝑥) 𝑑𝑥.
-−1
-If 𝑝(𝑥) = 𝛼 + 𝛽𝑥 2 − 30𝑥 4 , 𝛼, 𝛽 ∈ ℝ is orthogonal to all the polynomials having
-degree less than or equal to 3, with respect to this inner product, then 𝛼 + 5 𝛽 is
+$[-1, 1]$ with the inner product
+$$\langle f, g \rangle = \int_{-1}^{1} f(x)g(x)\, dx.$$
+If $p(x) = \alpha + \beta x^2 - 30x^4$, $\alpha, \beta \in \mathbb{R}$ is orthogonal to all the polynomials having
+degree less than or equal to 3, with respect to this inner product, then $\alpha + 5\beta$ is
 equal to _____ (in integer)
 
 
@@ -1171,18 +1131,17 @@ equal to _____ (in integer)
 answer: 6 to 6
 type: NAT
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=1; key=6 to 6. Check figures and OCR against source.
 
-For 𝑋 = (𝑥1 , 𝑥2 , 𝑥3 )𝑇 ∈ ℝ3 , consider the quadratic form:
-𝑄(𝑋) = 2𝑥12 + 2𝑥22 + 3𝑥32 + 4𝑥1 𝑥2 + 2𝑥1 𝑥3 + 2𝑥2 𝑥3 .
-Let 𝑀 be the symmetric matrix associated with the quadratic form 𝑄(𝑋) with
-respect to the standard basis of ℝ3 . Let 𝑌 = (𝑦1 , 𝑦2 , 𝑦3 )𝑇 ∈ ℝ3 be a non-zero vector,
+For $X = (x_1, x_2, x_3)^T \in \mathbb{R}^3$, consider the quadratic form:
+$$Q(X) = 2x_1^2 + 2x_2^2 + 3x_3^2 + 4x_1x_2 + 2x_1x_3 + 2x_2x_3.$$
+Let $M$ be the symmetric matrix associated with the quadratic form $Q(X)$ with
+respect to the standard basis of $\mathbb{R}^3$. Let $Y = (y_1, y_2, y_3)^T \in \mathbb{R}^3$ be a non-zero vector,
 and let
-𝑌 𝑇 (𝑀 + 𝐼3 )𝑛+1 𝑌
-𝑎𝑛 =                      ,     𝑛 = 1, 2, 3, … ,
-𝑌 𝑇 (𝑀 + 𝐼3 )𝑛 𝑌
-where 𝐼3 is the 3 × 3 identity matrix. Then, the value of lim 𝑎𝑛 is _____
-𝑛→∞
+$$a_n = \frac{Y^T(M + I_3)^{n+1}Y}{Y^T(M + I_3)^nY}, \quad n = 1, 2, 3, \ldots ,$$
+where $I_3$ is the $3 \times 3$ identity matrix. Then, the value of $\lim\limits_{n \to \infty} a_n$ is _____
 (in integer)
 
 
@@ -1190,16 +1149,14 @@ where 𝐼3 is the 3 × 3 identity matrix. Then, the value of lim 𝑎𝑛 is __
 answer: 8 to 8
 type: NAT
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=1; key=8 to 8. Check figures and OCR against source.
 
-Let 𝛼, 𝛽 be distinct non-zero real numbers, and let 𝑄(𝑧) be a polynomial of degree
+Let $\alpha, \beta$ be distinct non-zero real numbers, and let $Q(z)$ be a polynomial of degree
 less than 5. If the function
-𝛼 6 sin 𝛽𝑧 − 𝛽 6 (𝑒 2𝛼𝑧 − 𝑄(𝑧))
-𝑓(𝑧) =
-𝑧6
-𝛼
-satisfies Morera’s theorem in ℂ\{0}, then the value of                       is equal to
-4𝛽
+$$f(z) = \frac{\alpha^6 \sin \beta z - \beta^6(e^{2\alpha z} - Q(z))}{z^6}$$
+satisfies Morera’s theorem in $\mathbb{C} \setminus \{0\}$, then the value of $\frac{\alpha}{4\beta}$ is equal to
 ____ (in integer)
 
 
@@ -1207,29 +1164,30 @@ ____ (in integer)
 answer: 3 to 3
 type: NAT
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=1; key=3 to 3. Check figures and OCR against source.
 
-Let 𝐺 be a group with identity element 𝑒, and let 𝑔, ℎ ∈ 𝐺 be such that the following
+Let $G$ be a group with identity element $e$, and let $g, h \in G$ be such that the following
 hold:
-(i)       𝑔 ≠ 𝑒, 𝑔2 = 𝑒,
-(ii)      ℎ ≠ 𝑒, ℎ2 ≠ 𝑒, and 𝑔ℎ𝑔−1 = ℎ2 .
-Then, the least positive integer 𝑛 for which ℎ𝑛 = 𝑒 is _____ (in integer)
+(i) $g \ne e$, $g^2 = e$,
+(ii) $h \ne e$, $h^2 \ne e$, and $ghg^{-1} = h^2$.
+Then, the least positive integer $n$ for which $h^n = e$ is _____ (in integer)
 
 
 ### 65
 answer: 8 to 8
 type: NAT
 topics: gate/2025/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=1; key=8 to 8. Check figures and OCR against source.
 
-Let (ℝ2 , 𝑑1 ) and (ℝ2 , 𝑑2 ) be two metric spaces with
-𝑑1 ((𝑥1 , 𝑥2 ), (𝑦1 , 𝑦2 )) = |𝑥1 − 𝑦1 | + |𝑥2 − 𝑦2 |
+Let $(\mathbb{R}^2, d_1)$ and $(\mathbb{R}^2, d_2)$ be two metric spaces with
+$$d_1((x_1, x_2), (y_1, y_2)) = |x_1 - y_1| + |x_2 - y_2|$$
 and
-𝑑1 ((𝑥1 , 𝑥2 ), (𝑦1 , 𝑦2 ))
-𝑑2 ((𝑥1 , 𝑥2 ), (𝑦1 , 𝑦2 )) =                                   .
-1 + 𝑑1 ((𝑥1 , 𝑥2 ), (𝑦1 , 𝑦2 ))
-If the open ball centred at (0,0) with radius             in (ℝ2 , 𝑑1 ) is equal to the open ball
-centred at (0,0)            with     radius               in   (ℝ2 , 𝑑2 ), then the value of 𝛼
-𝛼
+$$d_2((x_1, x_2), (y_1, y_2)) = \frac{d_1((x_1, x_2), (y_1, y_2))}{1 + d_1((x_1, x_2), (y_1, y_2))}.$$
+If the open ball centred at $(0,0)$ with radius $\frac{1}{7}$ in $(\mathbb{R}^2, d_1)$ is equal to the open ball
+centred at $(0,0)$ with radius $\frac{1}{\alpha}$ in $(\mathbb{R}^2, d_2)$, then the value of $\alpha$
 is _____ (in integer)
 

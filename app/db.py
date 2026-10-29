@@ -6,6 +6,7 @@ decoded. One connection per request lives on flask.g (see get_db).
 """
 
 import json
+import os
 import re
 import shutil
 import sqlite3
@@ -71,7 +72,26 @@ CREATE TABLE IF NOT EXISTS @problem (
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS @problem_status ON problem(status);
+-- Typeset maths, pre-rendered with KaTeX when the papers are synced (see app/mathrender.py), so the
+-- browser doesn't have to typeset the questions itself. Keyed by a hash of the TeX and display mode.
+CREATE TABLE IF NOT EXISTS @math_html (
+    key TEXT PRIMARY KEY,
+    html TEXT NOT NULL
+);
+-- version goes up whenever a paper, topic, question or rendered formula changes; the in-memory caches
+-- in app/cache.py rebuild when it does. Bumped by the triggers below, so every writer is covered.
+CREATE TABLE IF NOT EXISTS @meta (
+    key TEXT PRIMARY KEY,
+    value INTEGER NOT NULL
+);
+INSERT OR IGNORE INTO @meta (key, value) VALUES ('version', 0);
 """
+
+# Created after the tables (and after _allow_short_answers, which rebuilds problem and would drop them).
+PAPERS_TRIGGERS = "".join(
+    f"CREATE TRIGGER IF NOT EXISTS @{table}_{event.lower()}_bumps_version AFTER {event} ON {table} "
+    "BEGIN UPDATE meta SET value = value + 1 WHERE key = 'version'; END;\n"
+    for table in ("paper", "topic", "problem", "math_html") for event in ("INSERT", "UPDATE", "DELETE"))
 
 APP_SCHEMA = """
 CREATE TABLE IF NOT EXISTS user (
@@ -92,7 +112,8 @@ CREATE TABLE IF NOT EXISTS user_topic_stats (
     total_time_sec REAL NOT NULL DEFAULT 0,
     recent_attempted REAL NOT NULL DEFAULT 0,   -- decayed recent window, for trend
     recent_correct REAL NOT NULL DEFAULT 0,
-    timed_attempts INTEGER NOT NULL DEFAULT 0,  -- attempts with a recorded time; total_time_sec / this = average time
+    timed_attempts INTEGER NOT NULL DEFAULT 0,  -- attempts with a recorded time (raw totals; the average
+                                                -- time per problem comes from the answers, analytics.problem_times)
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, topic_id)
 );
@@ -158,6 +179,20 @@ CREATE TABLE IF NOT EXISTS bookmark (
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, problem_id)
 );
+-- A student's report of a problem with a question, handled on Review (see app/reports.py).
+CREATE TABLE IF NOT EXISTS problem_report (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    kind TEXT NOT NULL CHECK (kind IN ('mistake', 'answer', 'tags')),
+    message TEXT NOT NULL DEFAULT '',
+    suggested_tags TEXT NOT NULL DEFAULT '',        -- free text, for kind 'tags'
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    closed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS problem_report_open ON problem_report(status, problem_id);
 CREATE TABLE IF NOT EXISTS thread_post (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     problem_id TEXT NOT NULL,
@@ -175,6 +210,13 @@ CREATE TABLE IF NOT EXISTS thread_vote (
     value INTEGER NOT NULL CHECK (value IN (-1, 1)),
     PRIMARY KEY (post_id, user_id)
 );
+-- The problem bank's list as it was when a progress or bookmark filter was applied, so Previous/Next
+-- keep walking it while solving changes what the filter would match now (see queries.save_nav_list).
+CREATE TABLE IF NOT EXISTS nav_list (
+    id TEXT PRIMARY KEY,                            -- hash of problem_ids: the same list shares a row
+    problem_ids TEXT NOT NULL,                      -- JSON list, in the bank's order
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 JSON_COLUMNS = {
@@ -189,7 +231,9 @@ JSON_COLUMNS = {
     "note_image": (),
     "bookmark": (),
     "thread_post": (),
+    "problem_report": (),
     "thread_vote": (),
+    "nav_list": ("problem_ids",),
 }
 
 PAPERS_TABLES = ("paper", "topic", "problem")
@@ -206,6 +250,7 @@ MIGRATIONS = [
     ("main", "attempt", "user_id", "INTEGER"),
     ("main", "mock", "user_id", "INTEGER"),
     ("main", "user", "settings", "TEXT"),               # JSON, see app/settings.py
+    ("main", "note_page", "from_problem_id", "TEXT"),   # where a running note was started, see app/notes.py
 ]
 
 # User tables that once declared REFERENCES problem(id) / topic(id), now impossible across two files.
@@ -213,7 +258,7 @@ CROSS_FILE_TABLES = ("attempt", "note_page", "bookmark", "thread_post", "user_to
 
 
 def papers_schema(prefix=""):
-    return PAPERS_SCHEMA.replace("@", prefix)
+    return (PAPERS_SCHEMA + PAPERS_TRIGGERS).replace("@", prefix)
 
 
 def default_papers_path(path):
@@ -263,22 +308,40 @@ def _allow_short_answers(conn):
     conn.commit()
 
 
+# Database files whose schema and migrations this process has already run, so a request's
+# connection doesn't redo them. Keyed by the files' identity: a deleted or replaced file
+# (e.g. a freshly uploaded papers.db) is set up again.
+_ready = set()
+
+
+def _identity(path, papers_path):
+    try:
+        return tuple((str(p), os.stat(p).st_ino) for p in (path, papers_path))
+    except FileNotFoundError:
+        return None
+
+
 def connect(path, papers_path=None):
     path = Path(path)
     papers_path = Path(papers_path) if papers_path else default_papers_path(path)
     for p in (path, papers_path):
         p.parent.mkdir(parents=True, exist_ok=True)
+    known = _identity(path, papers_path)
     conn = sqlite3.connect(path, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("ATTACH DATABASE ? AS papers", (str(papers_path),))
+    if known and known in _ready:
+        conn.execute("PRAGMA foreign_keys = ON")
+        return conn                                     # schema and migrations already done this process
     conn.execute("PRAGMA foreign_keys = OFF")          # off while tables are created, moved and rebuilt
     legacy = conn.execute("SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = 'problem'").fetchone()
     if legacy:
         backup = path.with_name(path.name + ".before-papers-split")
         if not backup.exists():
             shutil.copy2(path, backup)
-    conn.executescript(papers_schema("papers."))
+    conn.executescript(PAPERS_SCHEMA.replace("@", "papers."))
     _allow_short_answers(conn)
+    conn.executescript(PAPERS_TRIGGERS.replace("@", "papers."))
     if legacy:
         _split_legacy(conn)
     conn.executescript(APP_SCHEMA)
@@ -303,6 +366,7 @@ def connect(path, papers_path=None):
     conn.execute("CREATE INDEX IF NOT EXISTS attempt_user ON attempt(user_id, problem_id)")
     conn.commit()
     conn.execute("PRAGMA foreign_keys = ON")
+    _ready.add(_identity(path, papers_path))
     return conn
 
 

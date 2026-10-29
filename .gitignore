@@ -21,6 +21,9 @@ data/.secret_key
 .env.*
 *.local
 
+# The promo video tooling and its output (see ad-video/make.py)
+ad-video/
+
 # Editors and OS files
 .vscode/
 .idea/

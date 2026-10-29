@@ -2,12 +2,25 @@
 {% from "_macros.html" import printed_options, filter_selects %}
 {% block title %}{{ heading }} · GS Practice{% endblock %}
 {% block header %}{% endblock %}
+{% block footer %}{% endblock %}
 {% block main_class %}page print-page{% endblock %}
 {% block content %}
 <div class="page-head no-print">
   <a href="{{ url_for('notes.index') }}">← Notebook</a>
   <span class="spacer"></span>
-  <span class="muted small">{{ items|length }} problem{{ 's' if items|length != 1 }}</span>
+  {% if source == 'running' and not ids %}
+    {% if note_ids %}
+      <a class="small" href="{{ url_for('notes.print_view', source='running') }}">All running notes</a>
+    {% else %}
+      <span class="muted small">{{ running|length }} note{{ 's' if running|length != 1 }}</span>
+    {% endif %}
+    {% if running %}
+      <a class="button secondary" href="{{ url_for('notes.running_tex', id=note_ids) }}">Download LaTeX</a>
+      <a class="button secondary" href="{{ url_for('notes.running_overleaf', id=note_ids) }}" target="_blank" rel="noopener">Open in Overleaf</a>
+    {% endif %}
+  {% else %}
+    <span class="muted small">{{ items|length }} problem{{ 's' if items|length != 1 }}</span>
+  {% endif %}
   <button type="button" class="primary" onclick="window.print()">Print or save as PDF</button>
 </div>
 
@@ -23,18 +36,36 @@
         {% for value, label in sources.items() %}<option value="{{ value }}" {{ 'selected' if source == value }}>{{ label }}</option>{% endfor %}
       </select>
     </label>
-    {{ filter_selects(f, fv) }}
+    {% if source != 'running' %}{{ filter_selects(f, fv) }}{% endif %}
   {% endif %}
-  <label>Include
-    <select name="show" data-autosubmit>
-      {% for value, label in shows.items() %}<option value="{{ value }}" {{ 'selected' if show == value }}>{{ label }}</option>{% endfor %}
-    </select>
-  </label>
+  {% if source != 'running' or ids %}
+    <label>Include
+      <select name="show" data-autosubmit>
+        {% for value, label in shows.items() %}<option value="{{ value }}" {{ 'selected' if show == value }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+  {% endif %}
 </form>
 
 <h1>{{ heading }}</h1>
 
-{% if not items %}
+{% if source == 'running' and not ids %}
+  {% if not running %}
+    <p class="empty">No running notes yet. Open the notebook beside any problem and switch to <strong>Running notes</strong>.</p>
+  {% endif %}
+  {% for pg in running %}
+    <article class="print-problem">
+      {% if note_ids and running|length == 1 %}
+        {% if pg.src %}<p><span class="topic">from {{ pg.src.label }}</span></p>{% endif %}
+      {% else %}
+        <h2>{{ pg.title }}{% if pg.src %} <span class="topic">from {{ pg.src.label }}</span>{% endif %}</h2>
+      {% endif %}
+      {% if pg.body.strip() %}<div class="print-body">{{ pg.body|tex }}</div>{% endif %}
+      {{ pg.svg }}
+      {% for im in pg.images %}<img class="print-image" src="{{ im.url }}" alt="Attached image {{ loop.index }}">{% endfor %}
+    </article>
+  {% endfor %}
+{% elif not items %}
   <p class="empty">Nothing matches. Try other filters, or choose “Problems I've attempted”.</p>
 {% endif %}
 
@@ -59,7 +90,7 @@
 {% endfor %}
 {% endblock %}
 {% block scripts %}
-{% if autoprint and items %}
+{% if autoprint and (items or running) %}
 <script>
   // "Download PDF" from the Notebook: open the print dialog once maths and images are in.
   window.addEventListener("load", function () { setTimeout(function () { window.print(); }, 300); });

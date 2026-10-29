@@ -1,0 +1,19 @@
+{% from "_macros.html" import meta_chips %}
+{# One <li> per problem; shared by the Problem bank page and its "View more" fragment. #}
+{% for p in items %}
+  <li>
+    <a href="{{ url_for('main.solve', pid=p.id) }}{{ '?' ~ qs if qs }}" class="problem-card">
+      <div class="card-meta">
+        <span class="source">{{ source_label(p) }}</span>
+        {{ meta_chips(p, names) }}
+        {% if p.bookmarked %}<span class="chip bookmarked" title="Bookmarked">★ Bookmarked</span>{% endif %}
+        {% if p.solved is sameas true %}<span class="chip solved">Solved</span>{% endif %}
+        {% if p.solved is sameas false %}<span class="chip tried">Tried</span>{% endif %}
+      </div>
+      <div class="card-statement">{{ p.statement_latex|tex }}</div>
+      <div class="card-topics">
+        {% for t in p.topic_ids %}<span class="topic">{{ names.get(t, t) }}</span>{% endfor %}
+      </div>
+    </a>
+  </li>
+{% endfor %}

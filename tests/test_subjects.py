@@ -158,7 +158,7 @@ def test_unknown_subject_and_topics_are_created_with_warnings(app, tmp_path):
 # ---------------------------------------------------------------- choosing a subject
 
 def test_default_subject_until_one_is_chosen(client):
-    page = html(client.get("/"))
+    page = html(client.get("/browse?shown=1000"))
     assert "Choose your subject" in page                        # not chosen yet: say what's shown
     assert len(cards(page)) == 60 and "phys-test-2030-a1" not in page
     subjects_page = html(client.get("/subjects"))
@@ -170,18 +170,18 @@ def test_default_subject_until_one_is_chosen(client):
 
 def test_choosing_a_subject_scopes_browse_and_filters(client):
     resp = choose(client, "physics")
-    assert resp.status_code == 302 and resp.headers["Location"] == "/"
-    page = html(client.get("/"))
+    assert resp.status_code == 302 and resp.headers["Location"] == "/browse"
+    page = html(client.get("/browse"))
     assert "Choose your subject" not in page
     assert sorted(cards(page)) == ["phys-test-2030-a1", "phys-test-2030-a2"]
     assert "Classical Mechanics" in page and "Linear Algebra" not in page       # its own topic tree
     assert "TIFR GS Physics" in page and "TIFR GS Mathematics" not in page      # its own exams
-    assert len(cards(html(client.get("/?topic=classical-mechanics")))) == 1
+    assert len(cards(html(client.get("/browse?topic=classical-mechanics")))) == 1
 
 
 def test_next_is_kept_only_when_it_is_local(client):
     assert choose(client, "physics", next="/mock").headers["Location"] == "/mock"
-    assert choose(client, "physics", next="//evil.example").headers["Location"] == "/"
+    assert choose(client, "physics", next="//evil.example").headers["Location"] == "/browse"
 
 
 def test_unknown_subject_is_refused(client):
@@ -192,7 +192,7 @@ def test_unknown_subject_is_refused(client):
 
 def test_empty_subject_says_so(client):
     choose(client, "chemistry")
-    page = html(client.get("/"))
+    page = html(client.get("/browse"))
     assert not cards(page) and "No Chemistry questions are published yet" in page
     assert "No Chemistry papers yet" in html(client.get("/mock"))
 
@@ -214,7 +214,7 @@ def test_opening_a_question_from_another_subject_switches_to_it(client):
     choose(client, "physics")
     page = html(client.get("/problem/tifr-gs-2026-math-a1"))
     assert 'class="subject-label">Mathematics<' in page
-    assert len(cards(html(client.get("/")))) == 60
+    assert len(cards(html(client.get("/browse?shown=1000")))) == 60
 
 
 def test_settings_page_keeps_the_subject(client):

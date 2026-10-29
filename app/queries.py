@@ -1,5 +1,7 @@
 """Read/write helpers shared by the views: problem lists, mocks, review validation."""
 
+import copy
+import hashlib
 import json
 import random
 import secrets
@@ -8,9 +10,10 @@ from pathlib import Path
 
 import yaml
 
-from . import analytics, db, scoring
+from . import analytics, cache, db, scoring
 
 SUBMIT_GRACE_SEC = 30          # network slack after a mock's deadline
+NAV_LIST_DAYS = 7              # a saved problem bank list (see save_nav_list) is kept this long
 TYPES = ("MCQ", "MSQ", "NAT", "TF", "SA")
 STATUSES = ("draft", "needs_review", "published")
 
@@ -20,15 +23,22 @@ def sort_key(p):
     return (p["paper_id"] or "", src.get("section") or "", src.get("number") or 0)
 
 
-def published(conn, subject=None):
-    """Live questions: published, in an active paper; only subject's papers when given."""
-    if subject is None:
+def _published_rows(conn, subject=None):
+    def build():
+        if subject is None:
+            return db.query(conn, "problem",
+                            "WHERE status = 'published' AND paper_id IN (SELECT id FROM paper WHERE active = 1) "
+                            "ORDER BY id")
         return db.query(conn, "problem",
-                        "WHERE status = 'published' AND paper_id IN (SELECT id FROM paper WHERE active = 1) "
-                        "ORDER BY id")
-    return db.query(conn, "problem",
-                    "WHERE status = 'published' AND paper_id IN "
-                    "(SELECT id FROM paper WHERE active = 1 AND subject_id = ?) ORDER BY id", (subject,))
+                        "WHERE status = 'published' AND paper_id IN "
+                        "(SELECT id FROM paper WHERE active = 1 AND subject_id = ?) ORDER BY id", (subject,))
+    return cache.memo(conn, f"published:{subject}", build)
+
+
+def published(conn, subject=None):
+    """Live questions: published, in an active paper; only subject's papers when given.
+    Cached until the papers change (app/cache.py); each call gets its own dicts."""
+    return [dict(p) for p in _published_rows(conn, subject)]
 
  
 # Branches the GATE papers tag their questions with (gate/2022/mathematics, ...). The questions keep
@@ -36,8 +46,7 @@ def published(conn, subject=None):
 HIDDEN_FILTER_TOPICS = {"gate"}
 
 
-def topic_tree(conn, subject=None):
-    """Top-level topics with their children; only subject's tree when given."""
+def _topic_tree(conn, subject):
     rows = db.query(conn, "topic", "ORDER BY rowid")
     if subject is not None:
         rows = [t for t in rows if t["subject_id"] == subject]
@@ -49,15 +58,31 @@ def topic_tree(conn, subject=None):
     return tops
 
 
+def topic_tree(conn, subject=None):
+    """Top-level topics with their children; only subject's tree when given."""
+    return copy.deepcopy(cache.memo(conn, f"topic_tree:{subject}", lambda: _topic_tree(conn, subject)))
+
+
 def topic_names(conn):
-    return {t["id"]: t["name"] for t in db.query(conn, "topic")}
+    return dict(cache.memo(conn, "topic_names", lambda: {t["id"]: t["name"] for t in db.query(conn, "topic")}))
+
+
+_blueprints = {}       # blueprint folder -> (files' names and modified times, parsed blueprints)
 
 
 def load_blueprints(blueprint_dir):
+    """{blueprint id: blueprint}, parsed again only when a file in the folder changes. Shared between
+    requests, so callers must not modify it."""
+    paths = sorted(Path(blueprint_dir).glob("*.yaml"))
+    stamp = tuple((p.name, p.stat().st_mtime_ns) for p in paths)
+    hit = _blueprints.get(str(blueprint_dir))
+    if hit and hit[0] == stamp:
+        return hit[1]
     out = {}
-    for path in sorted(Path(blueprint_dir).glob("*.yaml")):
+    for path in paths:
         bp = yaml.safe_load(path.read_text(encoding="utf-8"))
         out[bp["id"]] = bp
+    _blueprints[str(blueprint_dir)] = (stamp, out)
     return out
 
 
@@ -65,14 +90,15 @@ def papers_summary(conn, subject=None):
     pub = {}
     for p in published(conn, subject):
         pub[p["paper_id"]] = pub.get(p["paper_id"], 0) + 1
+    counts = {r["paper_id"]: r for r in conn.execute(
+        "SELECT paper_id, SUM(status != 'draft') AS total, SUM(status = 'published' AND aptitude = 1) AS aptitude "
+        "FROM problem GROUP BY paper_id")}
     out = []
     for paper in db.query(conn, "paper", "WHERE active = 1 ORDER BY exam, year"):
         if subject is not None and paper["subject_id"] != subject:
             continue
-        total = conn.execute("SELECT COUNT(*) FROM problem WHERE paper_id = ? AND status != 'draft'",
-                             (paper["id"],)).fetchone()[0]
-        aptitude = conn.execute("SELECT COUNT(*) FROM problem WHERE paper_id = ? AND status = 'published' "
-                                "AND aptitude = 1", (paper["id"],)).fetchone()[0]
+        c = counts.get(paper["id"])
+        total, aptitude = (c["total"], c["aptitude"]) if c else (0, 0)
         out.append({**paper, "published": pub.get(paper["id"], 0), "total": total, "aptitude": aptitude,
                     "rules_verified": bool((paper["scoring_rules"] or {}).get("verified"))})
     return out
@@ -92,7 +118,12 @@ def filter_values(conn, aptitude=None, subject=None):
     """Choices for the filter drop-downs. aptitude=False/True limits them to the subject /
     aptitude questions (so the two never share a drop-down); None means all. subject limits
     them to one subject's questions: its own topic tree, plus any other topic its questions use."""
-    allp = published(conn, subject)
+    return dict(cache.memo(conn, f"filter_values:{aptitude}:{subject}",
+                           lambda: _filter_values(conn, aptitude, subject)))
+
+
+def _filter_values(conn, aptitude, subject):
+    allp = _published_rows(conn, subject)
     probs = allp if aptitude is None else [p for p in allp if bool(p["aptitude"]) == aptitude]
     used = {t for p in probs for t in p["topic_ids"]} | {t.split("/")[0] for p in probs for t in p["topic_ids"]}
     topics = [t for t in topic_tree(conn) if t["id"] not in HIDDEN_FILTER_TOPICS]
@@ -176,7 +207,9 @@ def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
     exams, years, papers, types, levels, topics = (
         filter_set(f.get(k)) for k in ("exam", "year", "paper", "type", "difficulty", "topic"))
     out = []
-    for p in sorted(published(conn, subject), key=sort_key):
+    rows = cache.memo(conn, f"published_sorted:{subject}",
+                      lambda: sorted(_published_rows(conn, subject), key=sort_key))
+    for p in rows:
         if bool(p["aptitude"]) != aptitude:
             continue
         src = p["source"] or {}
@@ -206,6 +239,25 @@ def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
             continue
         out.append({**p, "solved": st, "bookmarked": p["id"] in marked})
     return out
+
+
+def save_nav_list(conn, ids):
+    """Keep a filtered list's problem ids for Previous/Next and return its token. The token is a
+    hash of the list, so loading the same list again reuses its row; old lists are dropped."""
+    data = json.dumps(ids)
+    token = hashlib.sha256(data.encode()).hexdigest()[:16]
+    added = conn.execute("INSERT OR IGNORE INTO nav_list (id, problem_ids) VALUES (?, ?)",
+                         (token, data)).rowcount
+    if added:
+        conn.execute("DELETE FROM nav_list WHERE created_at < datetime('now', ?)", (f"-{NAV_LIST_DAYS} days",))
+    conn.commit()
+    return token
+
+
+def nav_list(conn, token):
+    """The problem ids saved under token, or None once it has expired (or never existed)."""
+    row = db.get(conn, "nav_list", token) if token else None
+    return row["problem_ids"] if row else None
 
 
 def get_published_problem(conn, problem_id):

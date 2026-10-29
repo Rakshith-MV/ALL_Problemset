@@ -14,6 +14,8 @@ File format:
     topics: linear-algebra/eigenvalues, algebra/groups
     difficulty: 2
     status: needs_review      optional; also tolerance, type, note and hint (both repeatable)
+    marks: 2                  optional per-question marks, with negative: 1/3 for a penalty
+                              (override the section's scoring_rules.by_section)
     hint: nudge toward the method, without giving the answer away
 
     Statement, any number of lines, $inline$ and $$display$$ math.
@@ -48,6 +50,7 @@ ingest/csv_to_paper.py for converting a spreadsheet of questions into it.
 
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import yaml
@@ -97,6 +100,13 @@ def _parse_answer(raw, qtype, n_options, where):
     if qtype == "MCQ" and len(idx) != 1:
         raise PaperFormatError(f"{where}: MCQ needs exactly one answer")
     return sorted(idx)
+
+
+def _parse_marks(raw, where):
+    try:
+        return float(Fraction(raw.strip()))
+    except (ValueError, ZeroDivisionError):
+        raise PaperFormatError(f"{where}: marks must be a number or fraction like 1/3, got {raw!r}")
 
 
 def _parse_nat_range(raw, where):
@@ -186,6 +196,11 @@ def _parse_question(lines, paper, section, number, raw_block):
         answer = _parse_answer(meta["answer"], qtype, len(options), where)
 
     rules = (paper.get("scoring_rules") or {}).get("by_section", {}).get(section, {})
+    marks = _parse_marks(meta["marks"], where) if "marks" in meta else rules.get("correct")
+    if "negative" in meta:
+        negative = _parse_marks(meta["negative"], where)
+    else:
+        negative = -rules["wrong"] if "wrong" in rules else None
     topics = [t.strip() for t in meta.get("topics", "").split(",") if t.strip()]
     return {
         "id": f"{paper['id']}-{section.lower()}{number}",
@@ -195,8 +210,8 @@ def _parse_question(lines, paper, section, number, raw_block):
         "options": options if qtype in ("MCQ", "MSQ") else (["True", "False"] if qtype == "TF" else []),
         "answer": answer,
         "tolerance": tolerance,
-        "marks": rules.get("correct"),
-        "negative_marks": -rules["wrong"] if "wrong" in rules else None,
+        "marks": marks,
+        "negative_marks": negative,
         "topic_ids": topics,
         "difficulty": int(meta["difficulty"]) if meta.get("difficulty") else None,
         "source": {"exam": paper["exam"], "year": paper["year"],

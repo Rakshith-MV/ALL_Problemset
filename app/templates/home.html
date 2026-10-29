@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block main_class %}home-main{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+{# Without JavaScript the quotes sit in a grid under the button; home.js sets them floating. #}
+<div class="quote-field" id="quote-field">
+  <div class="solve-wrap">
+    <a href="{{ url_for('main.browse') }}" class="button primary solve-button">Solve</a>
+  </div>
+  {% for text, who in quotes %}
+    <figure class="quote">
+      <blockquote>“{{ text }}”</blockquote>
+      <figcaption>{{ who }}</figcaption>
+    </figure>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

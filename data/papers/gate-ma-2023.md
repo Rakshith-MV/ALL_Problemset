@@ -13,10 +13,7 @@ sections:
   B: {name: Mathematics (MA), type: MCQ}
 scoring_rules:
   verified: false
-  note: Official questions mix 1-mark and 2-mark items and MCQ/MSQ/NAT penalty rules; the template scoring schema is section-level only, so verify scoring implementation before using mock scores.
-  by_section:
-    A: {correct: 1, wrong: 0, blank: 0}
-    B: {correct: 1, wrong: 0, blank: 0}
+  note: 'Marks are set per question (1 or 2) from the official paper. Wrong MCQ answers lose 1/3 of the marks (2/3 for a 2-mark question); MSQ and NAT have no negative marking. Check against the official scheme.'
 notation: |
   Mathematical notation is transcribed from PDF text extraction; inspect source figures where referenced.
 ---
@@ -27,6 +24,8 @@ notation: |
 answer: d
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=5; key=D. Check figures and OCR against source.
 
 The village was nestled in a green spot, _______ the ocean and the hills.
@@ -41,6 +40,8 @@ The village was nestled in a green spot, _______ the ocean and the hills.
 answer: c
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=5; key=C. Check figures and OCR against source.
 
 Disagree : Protest : : Agree : _______
@@ -56,6 +57,8 @@ Disagree : Protest : : Agree : _______
 answer: d
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=5; key=D. Check figures and OCR against source.
 
 A ‘frabjous’ number is defined as a 3 digit number with all digits odd, and no two
@@ -72,6 +75,8 @@ not. How many such frabjous numbers exist?
 answer: c
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=5; key=C. Check figures and OCR against source.
 
 Which one among the following statements must be TRUE about the mean and the
@@ -87,6 +92,8 @@ median of the scores of all candidates appearing for GATE 2023?
 answer: b
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=GA; marks=1; session=5; key=B. Check figures and OCR against source.
 
 In the given diagram, ovals are marked at different heights (h) of a hill. Which one
@@ -96,15 +103,15 @@ of the following options P, Q, R, and S depicts the top view of the hill?
 - (b) Q
 - (c) R
 - (d) S
-  Q.6 – Q.10 Carry TWO marks Each
 
 ### 6
 
 answer: a
-
 type: MCQ
 topics: gate/2023/general-aptitude
-note: Official key type=MCQ; section=GA; marks=2; session=5; key=MTA. Check figures and OCR against source.
+marks: 2
+negative: 2/3
+note: Official key type=MCQ; section=GA; marks=2; session=5; key=MTA (Marks to All, question dropped). Check figures and OCR against source.
 
 Residency is a famous housing complex with many well-established individuals
 among its residents. A recent survey conducted among the residents of the complex
@@ -114,11 +121,9 @@ academicians are authors of some best-selling books.
 Based only on the information provided above, which one of the following
 statements can be logically inferred with certainty?
 
-- (a) Some residents of the complex who are well established in their fields are also
-  authors of some best-selling books.
+- (a) Some residents of the complex who are well established in their fields are also authors of some best-selling books.
 - (b) All academicians residing in the complex are well established in their fields.
-- (c) Some authors of best-selling books are residents of the complex who are well
-  established in their fields.
+- (c) Some authors of best-selling books are residents of the complex who are well established in their fields.
 - (d) Some academicians residing in the complex are well established in their fields.
 
 ### 7
@@ -126,6 +131,8 @@ statements can be logically inferred with certainty?
 answer: a
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=5; key=A. Check figures and OCR against source.
 
 Ankita has to climb 5 stairs starting at the ground, while respecting the following
@@ -133,9 +140,11 @@ rules:
 
 1. At any stage, Ankita can move either one or two stairs up.
 2. At any stage, Ankita cannot move to a lower step.
-   Let 𝐹(𝑁) denote the number of possible ways in which Ankita can reach the 𝑁 𝑡ℎ
-   stair. For example, 𝐹(1) = 1, 𝐹(2) = 2, 𝐹(3) = 3.
-   The value of 𝐹(5) is _______.
+
+Let $F(N)$ denote the number of possible ways in which Ankita can reach the $N$th
+stair. For example, $F(1) = 1$, $F(2) = 2$, $F(3) = 3$.
+
+The value of $F(5)$ is _______.
 
 - (a) 8
 - (b) 7
@@ -147,6 +156,8 @@ rules:
 answer: d
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=5; key=D. Check figures and OCR against source.
 
 The information contained in DNA is used to synthesize proteins that are necessary
@@ -173,11 +184,13 @@ can be logically inferred with certainty?
 answer: a
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=5; key=A. Check figures and OCR against source.
 
 Which one of the given figures P, Q, R and S represents the graph of the following
 function?
-𝑓(𝑥) = | |𝑥 + 2| − |𝑥 − 1| |
+$$f(x) = \bigl|\, |x+2| - |x-1| \,\bigr|$$
 
 - (a) P
 - (b) Q
@@ -189,6 +202,8 @@ function?
 answer: d
 type: MCQ
 topics: gate/2023/general-aptitude
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=GA; marks=2; session=5; key=D. Check figures and OCR against source.
 
 An opaque cylinder (shown below) is suspended in the path of a parallel beam of
@@ -201,273 +216,279 @@ possible?
 - (b) Q
 - (c) R
 - (d) S
-  USEFUL DATA
-  ℕ              Set of all positive integers
-  ℤ              Set of all integers
-  ℚ              Set of all rational numbers
-  ℝ              Set of all real numbers
-  ℂ              Set of all complex numbers
-  ℝ𝑛              {(𝑥1 , 𝑥2 , … , 𝑥𝑛 ) ∶ 𝑥𝑖 ∈ ℝ, 𝑖 = 1,2, … , 𝑛}
-  ℝ×ℝ               Cartesian product of ℝ with ℝ
-  Q.11 – Q.35 Carry ONE mark Each
 
 ## Mathematics (MA)
+
+Useful data: $\mathbb{N}$ = set of all positive integers; $\mathbb{Z}$ = set of all integers; $\mathbb{Q}$ = set of all rational numbers; $\mathbb{R}$ = set of all real numbers; $\mathbb{C}$ = set of all complex numbers; $\mathbb{R}^n = \{(x_1, x_2, \ldots, x_n) : x_i \in \mathbb{R},\ i = 1, 2, \ldots, n\}$; $\mathbb{R} \times \mathbb{R}$ = Cartesian product of $\mathbb{R}$ with $\mathbb{R}$.
 
 ### 11
 
 answer: a
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=A. Check figures and OCR against source.
 
-Let 𝑓, 𝑔 ∶ ℝ2 → ℝ be defined by
-𝑓(𝑥, 𝑦) = 𝑥 2 − 2 𝑥𝑦 2 and 𝑔(𝑥, 𝑦) = 4𝑥 4 − 5𝑥 2 𝑦 + 𝑦 2
-for all (𝑥, 𝑦) ∈ ℝ2 .
+Let $f, g : \mathbb{R}^2 \to \mathbb{R}$ be defined by
+$$f(x, y) = x^2 - \tfrac{3}{2}xy^2 \quad \text{and} \quad g(x, y) = 4x^4 - 5x^2y + y^2$$
+for all $(x, y) \in \mathbb{R}^2$.
 Consider the following statements:
-𝑃: 𝑓 has a saddle point at (0,0).
-𝑄: 𝑔 has a saddle point at (0,0).
+$P$: $f$ has a saddle point at $(0,0)$.
+$Q$: $g$ has a saddle point at $(0,0)$.
 Then
 
-- (a) both 𝑃 and 𝑄 are TRUE
-- (b) 𝑃 is FALSE but 𝑄 is TRUE
-- (c) 𝑃 is TRUE but 𝑄 is FALSE
-- (d) both 𝑃 and 𝑄 are FALSE
+- (a) both $P$ and $Q$ are TRUE
+- (b) $P$ is FALSE but $Q$ is TRUE
+- (c) $P$ is TRUE but $Q$ is FALSE
+- (d) both $P$ and $Q$ are FALSE
 
 ### 12
 
 answer: d
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=D. Check figures and OCR against source.
 
-Let ℝ3 be a topological space with the usual topology and ℚ denote the set of
-rational numbers. Define the subspaces 𝑋, 𝑌, 𝑍 and 𝑊 of ℝ3 as follows:
-𝑋 = {(𝑥, 𝑦, 𝑧) ∈ ℝ3 ∶ |𝑥| + |𝑦| + |𝑧| ∈ ℚ}
-𝑌 = {(𝑥, 𝑦, 𝑧) ∈ ℝ3 ∶ 𝑥𝑦𝑧 = 1}
-𝑍 = {(𝑥, 𝑦, 𝑧) ∈ ℝ3 ∶ 𝑥 2 + 𝑦 2 + 𝑧 2 = 1}
-𝑊 = {(𝑥, 𝑦, 𝑧) ∈ ℝ3 ∶ 𝑥𝑦𝑧 = 0 }
+Let $\mathbb{R}^3$ be a topological space with the usual topology and $\mathbb{Q}$ denote the set of
+rational numbers. Define the subspaces $X$, $Y$, $Z$ and $W$ of $\mathbb{R}^3$ as follows:
+$$X = \{(x, y, z) \in \mathbb{R}^3 : |x| + |y| + |z| \in \mathbb{Q}\}$$
+$$Y = \{(x, y, z) \in \mathbb{R}^3 : xyz = 1\}$$
+$$Z = \{(x, y, z) \in \mathbb{R}^3 : x^2 + y^2 + z^2 = 1\}$$
+$$W = \{(x, y, z) \in \mathbb{R}^3 : xyz = 0\}$$
 Which of the following statements is correct?
 
-- (a) 𝑋 is homeomorphic to 𝑌
-- (b) 𝑍 is homeomorphic to 𝑊
-- (c) 𝑌 is homeomorphic to 𝑊
-- (d) 𝑋 is NOT homeomorphic to 𝑊
+- (a) $X$ is homeomorphic to $Y$
+- (b) $Z$ is homeomorphic to $W$
+- (c) $Y$ is homeomorphic to $W$
+- (d) $X$ is NOT homeomorphic to $W$
 
 ### 13
 
 answer: b
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=B. Check figures and OCR against source.
 
-Let 𝑃(𝑥) = 1 + 𝑒 2𝜋𝑖𝑥 + 2 𝑒 3𝜋𝑖𝑥 , 𝑥 ∈ ℝ, 𝑖 = √−1. Then
-𝑁−1
-lim   ∑ 𝑃( 𝑘√2 )
-𝑁→∞ 𝑁
-𝑘=0
+Let $P(x) = 1 + e^{2\pi ix} + 2e^{3\pi ix}$, $x \in \mathbb{R}$, $i = \sqrt{-1}$. Then
+$$\lim_{N \to \infty} \frac{1}{N} \sum_{k=0}^{N-1} P(k\sqrt{2})$$
 is equal to
 
-- (a) 0
-- (b) 1
-- (c) 3
-- (d) 4
+- (a) $0$
+- (b) $1$
+- (c) $3$
+- (d) $4$
 
 ### 14
 
 answer: c
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=C. Check figures and OCR against source.
 
-Let 𝑇 ∶ ℝ3 → ℝ3 be a linear transformation satisfying
-𝑇(1, 0, 0) = (0, 1, 1), 𝑇(1, 1, 0) = (1, 0, 1) and 𝑇(1, 1, 1) = (1, 1, 2).
+Let $T : \mathbb{R}^3 \to \mathbb{R}^3$ be a linear transformation satisfying
+$$T(1, 0, 0) = (0, 1, 1), \quad T(1, 1, 0) = (1, 0, 1) \quad \text{and} \quad T(1, 1, 1) = (1, 1, 2).$$
 Then
 
-- (a) 𝑇 is one-one but 𝑇 is NOT onto
-- (b) 𝑇 is one-one and onto
-- (c) 𝑇 is NEITHER one-one NOR onto
-- (d) 𝑇 is NOT one-one but 𝑇 is onto
+- (a) $T$ is one-one but $T$ is NOT onto
+- (b) $T$ is one-one and onto
+- (c) $T$ is NEITHER one-one NOR onto
+- (d) $T$ is NOT one-one but $T$ is onto
 
 ### 15
 
 answer: a
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=A. Check figures and OCR against source.
 
-Let 𝔻 = { 𝑧 ∈ ℂ ∶ |𝑧| < 1} and 𝑓: 𝔻 → ℂ be defined by
-𝑧 5 𝑧 7 𝑧 9 𝑧11
-𝑓(𝑧) = 𝑧 – 25𝑧 3 +      − + −
-5! 7! 9! 11!
+Let $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ and $f: \mathbb{D} \to \mathbb{C}$ be defined by
+$$f(z) = z - 25z^3 + \frac{z^5}{5!} - \frac{z^7}{7!} + \frac{z^9}{9!} - \frac{z^{11}}{11!}$$
 Consider the following statements:
-𝑃: 𝑓 has three zeros (counting multiplicity) in 𝔻 .
-𝑄: 𝑓 has one zero in 𝕌 = { 𝑧 ∈ ℂ ∶ 2 < |𝑧| < 1}.
+$P$: $f$ has three zeros (counting multiplicity) in $\mathbb{D}$.
+$Q$: $f$ has one zero in $\mathbb{U} = \left\{z \in \mathbb{C} : \frac{1}{2} < |z| < 1\right\}$.
 Then
 
-- (a) 𝑃 is TRUE but 𝑄 is FALSE
-- (b) 𝑃 is FALSE but 𝑄 is TRUE
-- (c) both 𝑃 and 𝑄 are TRUE
-- (d) both 𝑃 and 𝑄 are FALSE
+- (a) $P$ is TRUE but $Q$ is FALSE
+- (b) $P$ is FALSE but $Q$ is TRUE
+- (c) both $P$ and $Q$ are TRUE
+- (d) both $P$ and $Q$ are FALSE
 
 ### 16
 
 answer: b
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=B. Check figures and OCR against source.
 
-Let 𝒩 ⊆ ℝ be a non-measurable set with respect to the Lebesgue measure on ℝ.
+Let $\mathcal{N} \subseteq \mathbb{R}$ be a non-measurable set with respect to the Lebesgue measure on $\mathbb{R}$.
 Consider the following statements:
-𝑃: If 𝑀 = { 𝑥 ∈ 𝒩 ∶ 𝑥 is irrational }, then 𝑀 is Lebesgue measurable.
-𝑄: The boundary of 𝒩 has positive Lebesgue outer measure.
+$P$: If $M = \{x \in \mathcal{N} : x \text{ is irrational}\}$, then $M$ is Lebesgue measurable.
+$Q$: The boundary of $\mathcal{N}$ has positive Lebesgue outer measure.
 Then
 
-- (a) both 𝑃 and 𝑄 are TRUE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) 𝑃 is TRUE and 𝑄 is FALSE
-- (d) both 𝑃 and 𝑄 are FALSE
+- (a) both $P$ and $Q$ are TRUE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) $P$ is TRUE and $Q$ is FALSE
+- (d) both $P$ and $Q$ are FALSE
 
 ### 17
 
 answer: a
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=A. Check figures and OCR against source.
 
-For 𝑘 ∈ ℕ, let 𝐸𝑘 be a measurable subset of [0,1] with Lebesgue measure 𝑘 2 .
+For $k \in \mathbb{N}$, let $E_k$ be a measurable subset of $[0,1]$ with Lebesgue measure $\frac{1}{k^2}$.
 Define
-∞                    ∞
-𝐸 = ∩∞                    ∞
-𝑛=1 ∪𝑘=𝑛 𝐸𝑘 and 𝐹 = ∪𝑛=1 ∩𝑘=𝑛 𝐸𝑘
+$$E = \bigcap_{n=1}^{\infty}\bigcup_{k=n}^{\infty} E_k \quad \text{and} \quad F = \bigcup_{n=1}^{\infty}\bigcap_{k=n}^{\infty} E_k$$
 Consider the following statements:
-𝑃: Lebesgue measure of 𝐸 is equal to zero.
-𝑄: Lebesgue measure of 𝐹 is equal to zero.
+$P$: Lebesgue measure of $E$ is equal to zero.
+$Q$: Lebesgue measure of $F$ is equal to zero.
 Then
 
-- (a) both 𝑃 and 𝑄 are TRUE
-- (b) both 𝑃 and 𝑄 are FALSE
-- (c) 𝑃 is TRUE but 𝑄 is FALSE
-- (d) 𝑄 is TRUE but 𝑃 is FALSE
+- (a) both $P$ and $Q$ are TRUE
+- (b) both $P$ and $Q$ are FALSE
+- (c) $P$ is TRUE but $Q$ is FALSE
+- (d) $Q$ is TRUE but $P$ is FALSE
 
 ### 18
 
 answer: a
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=A. Check figures and OCR against source.
 
-Consider ℝ2 with the usual Euclidean metric. Let
-𝑋 = {(𝑥, 𝑥 sin 𝑥) ∈ ℝ2 ∶ 𝑥 ∈ (0,1]} ⋃ {(0, 𝑦) ∈ ℝ2 : −∞ < 𝑦 < ∞} and
-𝑌 = {(𝑥, sin 𝑥) ∈ ℝ2 : 𝑥 ∈ (0,1]} ⋃ {(0, 𝑦) ∈ ℝ2 : −∞ < 𝑦 < ∞}.
+Consider $\mathbb{R}^2$ with the usual Euclidean metric. Let
+$$X = \left\{\left(x, x\sin\frac{1}{x}\right) \in \mathbb{R}^2 : x \in (0,1]\right\} \cup \left\{(0, y) \in \mathbb{R}^2 : -\infty < y < \infty\right\} \quad \text{and}$$
+$$Y = \left\{\left(x, \sin\frac{1}{x}\right) \in \mathbb{R}^2 : x \in (0,1]\right\} \cup \left\{(0, y) \in \mathbb{R}^2 : -\infty < y < \infty\right\}.$$
 Consider the following statements:
-𝑃: 𝑋 is a connected subset of ℝ2 .
-𝑄: 𝑌 is a connected subset of ℝ2 .
+$P$: $X$ is a connected subset of $\mathbb{R}^2$.
+$Q$: $Y$ is a connected subset of $\mathbb{R}^2$.
 Then
 
-- (a) both 𝑃 and 𝑄 are TRUE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) 𝑃 is TRUE and 𝑄 is FALSE
-- (d) both 𝑃 and 𝑄 are FALSE
+- (a) both $P$ and $Q$ are TRUE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) $P$ is TRUE and $Q$ is FALSE
+- (d) both $P$ and $Q$ are FALSE
 
 ### 19
 
 answer: d
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=D. Check figures and OCR against source.
 
-4 −3
-Let 𝑀 = [       ].
-1 0
+Let $M = \begin{bmatrix} 4 & -3 \\ 1 & 0 \end{bmatrix}$.
 Consider the following statements:
-𝑃: 𝑀8 + 𝑀12 is diagonalizable.
-𝑄: 𝑀7 + 𝑀9 is diagonalizable.
+$P$: $M^8 + M^{12}$ is diagonalizable.
+$Q$: $M^7 + M^9$ is diagonalizable.
 Which of the following statements is correct?
 
-- (a) 𝑃 is TRUE and 𝑄 is FALSE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) Both 𝑃 and 𝑄 are FALSE
-- (d) Both 𝑃 and 𝑄 are TRUE
+- (a) $P$ is TRUE and $Q$ is FALSE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) Both $P$ and $Q$ are FALSE
+- (d) Both $P$ and $Q$ are TRUE
 
 ### 20
 
 answer: d
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=D. Check figures and OCR against source.
 
-Let 𝐶[0, 1] = { 𝑓 ∶ [0, 1] → ℝ ∶ 𝑓 is continuous}.
-Consider the metric space (𝐶[0,1], 𝑑∞ ), where
-𝑑∞ (𝑓, 𝑔) = sup{ |𝑓(𝑥) − 𝑔(𝑥)| ∶ 𝑥 ∈ [0, 1] } for 𝑓, 𝑔 ∈ 𝐶[0,1].
-Let 𝑓0 (𝑥) = 0 for all 𝑥 ∈ [0,1] and
-𝑋 = {𝑓 ∈ (𝐶[0, 1], 𝑑∞ ) ∶ 𝑑∞ (𝑓0 , 𝑓) ≥ } .
-Let 𝑓1 , 𝑓2 ∈ 𝐶[0, 1] be defined by 𝑓1 (𝑥) = 𝑥 and 𝑓2 (𝑥) = 1 − 𝑥 for all 𝑥 ∈ [0,1].
+Let $C[0, 1] = \{f : [0, 1] \to \mathbb{R} : f \text{ is continuous}\}$.
+Consider the metric space $(C[0,1], d_\infty)$, where
+$$d_\infty(f, g) = \sup\{|f(x) - g(x)| : x \in [0, 1]\} \quad \text{for } f, g \in C[0,1].$$
+Let $f_0(x) = 0$ for all $x \in [0,1]$ and
+$$X = \left\{f \in (C[0, 1], d_\infty) : d_\infty(f_0, f) \ge \frac{1}{2}\right\}.$$
+Let $f_1, f_2 \in C[0, 1]$ be defined by $f_1(x) = x$ and $f_2(x) = 1 - x$ for all $x \in [0,1]$.
 Consider the following statements:
-𝑃: 𝑓1 is in the interior of 𝑋.
-𝑄: 𝑓2 is in the interior of 𝑋.
+$P$: $f_1$ is in the interior of $X$.
+$Q$: $f_2$ is in the interior of $X$.
 Which of the following statements is correct?
 
-- (a) 𝑃 is TRUE and 𝑄 is FALSE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) Both 𝑃 and 𝑄 are FALSE
-- (d) Both 𝑃 and 𝑄 are TRUE
+- (a) $P$ is TRUE and $Q$ is FALSE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) Both $P$ and $Q$ are FALSE
+- (d) Both $P$ and $Q$ are TRUE
 
 ### 21
 
 answer: b
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=B. Check figures and OCR against source.
 
-Consider the metrics 𝜌1 and 𝜌2 on ℝ, defined by
-0, 𝑖𝑓 𝑥 = 𝑦
-𝜌1 (𝑥, 𝑦) = |𝑥 − 𝑦| and 𝜌2 (𝑥, 𝑦) = {
-1, 𝑖𝑓 𝑥 ≠ 𝑦
-Let 𝑋 = {𝑛 ∈ ℕ ∶ 𝑛 ≥ 3} and 𝑌 = { 𝑛 + 𝑛 ∶ 𝑛 ∈ ℕ}.
-2, 𝑖𝑓 𝑥 ∈ 𝑋
-Define 𝑓: 𝑋 ∪ 𝑌 → ℝ by 𝑓(𝑥) = {
-3, 𝑖𝑓 𝑥 ∈ 𝑌
+Consider the metrics $\rho_1$ and $\rho_2$ on $\mathbb{R}$, defined by
+$$\rho_1(x, y) = |x - y| \quad \text{and} \quad \rho_2(x, y) = \begin{cases} 0, & \text{if } x = y \\ 1, & \text{if } x \ne y \end{cases}$$
+Let $X = \{n \in \mathbb{N} : n \ge 3\}$ and $Y = \left\{n + \frac{1}{n} : n \in \mathbb{N}\right\}$.
+Define $f: X \cup Y \to \mathbb{R}$ by $f(x) = \begin{cases} 2, & \text{if } x \in X \\ 3, & \text{if } x \in Y \end{cases}$
 Consider the following statements:
-𝑃: The function 𝑓: (𝑋 ∪ 𝑌, 𝜌1 ) → (ℝ, 𝜌1 ) is uniformly continuous.
-𝑄: The function 𝑓: (𝑋 ∪ 𝑌, 𝜌2 ) → (ℝ, 𝜌1 ) is uniformly continuous.
+$P$: The function $f: (X \cup Y, \rho_1) \to (\mathbb{R}, \rho_1)$ is uniformly continuous.
+$Q$: The function $f: (X \cup Y, \rho_2) \to (\mathbb{R}, \rho_1)$ is uniformly continuous.
 Then
 
-- (a) 𝑃 is TRUE and 𝑄 is FALSE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) both 𝑃 and 𝑄 are FALSE
-- (d) both 𝑃 and 𝑄 are TRUE
+- (a) $P$ is TRUE and $Q$ is FALSE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) both $P$ and $Q$ are FALSE
+- (d) both $P$ and $Q$ are TRUE
 
 ### 22
 
 answer: a
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=A. Check figures and OCR against source.
 
-Let 𝑇 ∶ ℝ4 → ℝ4 be a linear transformation and the null space of 𝑇 be the
-subspace of ℝ4 given by
-{ (𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 ) ∈ ℝ4 ∶ 4𝑥1 + 3𝑥2 + 2𝑥3 + 𝑥4 = 0}.
-If 𝑅𝑎𝑛𝑘(𝑇 − 3𝐼) = 3, where 𝐼 is the identity map on ℝ4 , then the minimal
-polynomial of 𝑇 is
+Let $T : \mathbb{R}^4 \to \mathbb{R}^4$ be a linear transformation and the null space of $T$ be the
+subspace of $\mathbb{R}^4$ given by
+$$\{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 : 4x_1 + 3x_2 + 2x_3 + x_4 = 0\}.$$
+If $\operatorname{Rank}(T - 3I) = 3$, where $I$ is the identity map on $\mathbb{R}^4$, then the minimal
+polynomial of $T$ is
 
-- (a) 𝑥(𝑥 − 3)
-- (b) 𝑥(𝑥 − 3)3
-- (c) 𝑥 3 (𝑥 − 3)
-- (d) 𝑥 2 (𝑥 − 3)2
-  Let 𝐶[0,1] denote the set of all real valued continuous functions defined on [0,1]
+- (a) $x(x - 3)$
+- (b) $x(x - 3)^3$
+- (c) $x^3(x - 3)$
+- (d) $x^2(x - 3)^2$
 
 ### 23
 
 answer: a
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=A. Check figures and OCR against source.
 
-and ‖𝑓‖∞ = sup{|𝑓(𝑥)| ∶ 𝑥 ∈ [0,1]} for all 𝑓 ∈ 𝐶[0,1]. Let
-𝑋 = { 𝑓 ∈ 𝐶[0,1] ∶ 𝑓(0) = 𝑓(1) = 0 }.
-Define 𝐹 ∶ (𝐶[0,1], ‖⋅‖∞ ) → ℝ by 𝐹(𝑓) = ∫0 𝑓(𝑡)𝑑𝑡 for all 𝑓 ∈ 𝐶[0,1].
-Denote 𝑆𝑋 = {𝑓 ∈ 𝑋 ∶ ‖𝑓‖∞ = 1}.
-Then the set {𝑓 ∈ 𝑋 ∶ 𝐹(𝑓) = ‖𝐹‖} ∩ 𝑆𝑋 has
+Let $C[0,1]$ denote the set of all real valued continuous functions defined on $[0,1]$
+and $\|f\|_\infty = \sup\{|f(x)| : x \in [0,1]\}$ for all $f \in C[0,1]$. Let
+$$X = \{f \in C[0,1] : f(0) = f(1) = 0\}.$$
+Define $F : (C[0,1], \|\cdot\|_\infty) \to \mathbb{R}$ by $F(f) = \int_0^1 f(t)\,dt$ for all $f \in C[0,1]$.
+Denote $S_X = \{f \in X : \|f\|_\infty = 1\}$.
+Then the set $\{f \in X : F(f) = \|F\|\} \cap S_X$ has
 
 - (a) NO element
 - (b) exactly one element
@@ -479,124 +500,118 @@ Then the set {𝑓 ∈ 𝑋 ∶ 𝐹(𝑓) = ‖𝐹‖} ∩ 𝑆𝑋 has
 answer: b
 type: MCQ
 topics: gate/2023/mathematics
+marks: 1
+negative: 1/3
 note: Official key type=MCQ; section=MA; marks=1; session=5; key=B. Check figures and OCR against source.
 
-Let 𝑋 and 𝑌 be two topological spaces. A continuous map 𝑓 ∶ 𝑋 → 𝑌 is said to be
-proper if 𝑓 −1 (𝐾) is compact in 𝑋 for every compact subset 𝐾 of 𝑌, where 𝑓 −1 (𝐾)
-is defined by 𝑓 −1 (𝐾) = {𝑥 ∈ 𝑋 ∶ 𝑓(𝑥) ∈ 𝐾} .
-Consider ℝ with the usual topology. If ℝ ∖ {0} has the subspace topology induced
-from ℝ and ℝ × ℝ has the product topology, then which of the following maps is
+Let $X$ and $Y$ be two topological spaces. A continuous map $f : X \to Y$ is said to be
+proper if $f^{-1}(K)$ is compact in $X$ for every compact subset $K$ of $Y$, where $f^{-1}(K)$
+is defined by $f^{-1}(K) = \{x \in X : f(x) \in K\}$.
+Consider $\mathbb{R}$ with the usual topology. If $\mathbb{R} \setminus \{0\}$ has the subspace topology induced
+from $\mathbb{R}$ and $\mathbb{R} \times \mathbb{R}$ has the product topology, then which of the following maps is
 proper?
 
-- (a) 𝑓: ℝ ∖ {0} → ℝ defined by 𝑓(𝑥) = 𝑥
-- (b) 𝑓: ℝ × ℝ → ℝ × ℝ defined by 𝑓(𝑥, 𝑦) = (𝑥 + 𝑦, 𝑦)
-- (c) 𝑓: ℝ × ℝ → ℝ defined by 𝑓(𝑥, 𝑦) = 𝑥
-- (d) 𝑓: ℝ × ℝ → ℝ defined by 𝑓(𝑥, 𝑦) = 𝑥 2 − 𝑦 2
+- (a) $f: \mathbb{R} \setminus \{0\} \to \mathbb{R}$ defined by $f(x) = x$
+- (b) $f: \mathbb{R} \times \mathbb{R} \to \mathbb{R} \times \mathbb{R}$ defined by $f(x, y) = (x + y, y)$
+- (c) $f: \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ defined by $f(x, y) = x$
+- (d) $f: \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ defined by $f(x, y) = x^2 - y^2$
 
 ### 25
 
 answer: 10 to 10
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=10 to 10. Check figures and OCR against source.
 
-Consider the following Linear Programming Problem P:
-Minimize 3𝑥1 + 4𝑥2
-subject to      𝑥1 − 𝑥2 ≤ 1,
-𝑥1 + 𝑥2 ≥ 3,
-𝑥1 ≥ 0, 𝑥2 ≥ 0.
-The optimal value of the problem P is _____________.
+Consider the following Linear Programming Problem $\mathbf{P}$:
+$$\begin{aligned} \text{Minimize} \quad & 3x_1 + 4x_2 \\ \text{subject to} \quad & x_1 - x_2 \le 1, \\ & x_1 + x_2 \ge 3, \\ & x_1 \ge 0, \ x_2 \ge 0. \end{aligned}$$
+The optimal value of the problem $\mathbf{P}$ is _____________.
 
 ### 26
 
 answer: 4 to 4
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=4 to 4. Check figures and OCR against source.
 
-Let 𝑢(𝑥, 𝑡) be the solution of
-𝜕 2𝑢    1 𝜕 2𝑢
-−         = 0, 𝑥 ∈ (−∞, ∞), 𝑡 > 0,
-𝜕𝑥 2 𝑐 2 𝜕𝑡 2
-𝑢(𝑥, 0) = sin 𝑥, 𝑥 ∈ (−∞, ∞),
-𝜕𝑢
-(𝑥, 0) = cos 𝑥, 𝑥 ∈ (−∞, ∞),
-𝜕𝑡
-for some positive real number 𝑐.
-Let the domain of dependence of the solution 𝑢 at the point 𝑃(3,2) be the line
-segment on the 𝑥-axis with end points 𝑄 and 𝑅.
-If the area of the triangle 𝑃𝑄𝑅 is 8 square units, then the value of 𝑐 2 is ___________.
+Let $u(x, t)$ be the solution of
+$$\frac{\partial^2 u}{\partial x^2} - \frac{1}{c^2}\frac{\partial^2 u}{\partial t^2} = 0, \quad x \in (-\infty, \infty), \ t > 0,$$
+$$u(x, 0) = \sin x, \quad x \in (-\infty, \infty),$$
+$$\frac{\partial u}{\partial t}(x, 0) = \cos x, \quad x \in (-\infty, \infty),$$
+for some positive real number $c$.
+Let the domain of dependence of the solution $u$ at the point $P(3,2)$ be the line
+segment on the $x$-axis with end points $Q$ and $R$.
+If the area of the triangle $PQR$ is $8$ square units, then the value of $c^2$ is ___________.
 
 ### 27
 
 answer: 13 to 13
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=13 to 13. Check figures and OCR against source.
 
 Let
-∞
-𝑧
-= ∑ 𝑎𝑛 𝑧 𝑛 , 𝑎𝑛 ∈ ℝ
-1 − 𝑧 − 𝑧2
-𝑛=0
-for all 𝑧 in some neighbourhood of 0 in ℂ.
-Then the value of 𝑎6 + 𝑎5 is equal to _________.
+$$\frac{z}{1 - z - z^2} = \sum_{n=0}^{\infty} a_n z^n, \quad a_n \in \mathbb{R}$$
+for all $z$ in some neighbourhood of $0$ in $\mathbb{C}$.
+Then the value of $a_6 + a_5$ is equal to _________.
 
 ### 28
 
 answer: 2 to 2
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=2 to 2. Check figures and OCR against source.
 
-Let 𝑝(𝑥) = 𝑥 3 − 2𝑥 + 2. If 𝑞(𝑥) is the interpolating polynomial of degree less than
-or equal to 4 for the data
-𝑥      −2          −1        0   1   3
-,
-𝑞(𝑥) 𝑝(−2) 𝑝(−1) 2.5 𝑝(1) 𝑝(3)
-𝑑4𝑞
-then the value of            at 𝑥 = 0 is ______________.
-𝑑𝑥 4
+Let $p(x) = x^3 - 2x + 2$. If $q(x)$ is the interpolating polynomial of degree less than
+or equal to $4$ for the data
+$$\begin{array}{c|ccccc} x & -2 & -1 & 0 & 1 & 3 \\ \hline q(x) & p(-2) & p(-1) & 2.5 & p(1) & p(3) \end{array},$$
+then the value of $\dfrac{d^4 q}{dx^4}$ at $x = 0$ is ______________.
 
 ### 29
 
 answer: 0.24 to 0.26
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=0.24 to 0.26. Check figures and OCR against source.
 
-For a fixed 𝑐 ∈ ℝ, let 𝛼 = ∫0 (9𝑥 2 − 5𝑐𝑥 4 )𝑑𝑥.
-If the value of ∫0 (9𝑥 2 − 5𝑐𝑥 4 )𝑑𝑥 obtained by using the Trapezoidal rule is equal
-to 𝛼, then the value of 𝑐 is __________ (rounded off to 2 decimal places).
+For a fixed $c \in \mathbb{R}$, let $\alpha = \int_0^2 (9x^2 - 5cx^4)\,dx$.
+If the value of $\int_0^2 (9x^2 - 5cx^4)\,dx$ obtained by using the Trapezoidal rule is equal
+to $\alpha$, then the value of $c$ is __________ (rounded off to 2 decimal places).
 
 ### 30
 
 answer: 4 to 4
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=4 to 4. Check figures and OCR against source.
 
-If for some 𝛼 ∈ ℝ,
-𝜋
-4   𝑥                  𝛼 sec 𝜃
-1              4            1
-∫ ∫ 2       2
-𝑑𝑦𝑑𝑥 = ∫    ∫           𝑑𝑟𝑑𝜃,
-1 −𝑥 𝑥 + 𝑦                         𝑟
-𝜋
-−    sec 𝜃
-then the value of 𝛼 equals _______.
+If for some $\alpha \in \mathbb{R}$,
+$$\int_1^4 \int_{-x}^{x} \frac{1}{x^2 + y^2}\, dy\, dx = \int_{-\frac{\pi}{4}}^{\frac{\pi}{4}} \int_{\sec\theta}^{\alpha\sec\theta} \frac{1}{r}\, dr\, d\theta,$$
+then the value of $\alpha$ equals _______.
 
 ### 31
 
 answer: 3 to 3
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=3 to 3. Check figures and OCR against source.
 
-Let 𝑆 be the portion of the plane 𝑧 = 2𝑥 + 2𝑦 − 100 which lies inside the cylinder
-𝑥 2 + 𝑦 2 = 1. If the surface area of 𝑆 is 𝛼𝜋, then the value of 𝛼 is equal to
+Let $S$ be the portion of the plane $z = 2x + 2y - 100$ which lies inside the cylinder
+$x^2 + y^2 = 1$. If the surface area of $S$ is $\alpha\pi$, then the value of $\alpha$ is equal to
 ___________.
 
 ### 32
@@ -604,15 +619,16 @@ ___________.
 answer: 2 to 2
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=2 to 2. Check figures and OCR against source.
 
 Let
-𝐿2 [−1, 1] = {𝑓: [−1, 1] → ℝ ∶ 𝑓 is Lebesgue measurable and ∫−1|𝑓(𝑥)|2 𝑑𝑥 < ∞}
-1             2
-and the norm ‖𝑓‖2 = (∫−1|𝑓(𝑥)|2 𝑑𝑥)            for 𝑓 ∈ 𝐿2 [−1,1].
-Let 𝐹: (𝐿2 [−1, 1], ‖⋅‖2 ) → ℝ be defined by
-𝐹(𝑓) = ∫−1 𝑓(𝑥)𝑥 2 𝑑𝑥 for all 𝑓 ∈ 𝐿2 [−1,1] .
-If ‖𝐹‖ denotes the norm of the linear functional 𝐹, then 5‖𝐹‖2 is equal to
+$$L^2[-1, 1] = \left\{f: [-1, 1] \to \mathbb{R} : f \text{ is Lebesgue measurable and } \int_{-1}^{1} |f(x)|^2\, dx < \infty\right\}$$
+and the norm $\|f\|_2 = \left(\int_{-1}^{1} |f(x)|^2\, dx\right)^{\frac{1}{2}}$ for $f \in L^2[-1,1]$.
+Let $F: (L^2[-1, 1], \|\cdot\|_2) \to \mathbb{R}$ be defined by
+$$F(f) = \int_{-1}^{1} f(x)x^2\, dx \quad \text{for all } f \in L^2[-1,1].$$
+If $\|F\|$ denotes the norm of the linear functional $F$, then $5\|F\|^2$ is equal to
 _________.
 
 ### 33
@@ -620,529 +636,503 @@ _________.
 answer: 0.49 to 0.51
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=0.49 to 0.51. Check figures and OCR against source.
 
-Let 𝑦(𝑡) be the solution of the initial value problem
-𝑡, 0 ≤ 𝑡 ≤ 2,
-𝑦 ′′ + 4𝑦 = {                 and 𝑦(0) = 𝑦 ′ (0) = 0.
-2, 2 < 𝑡 < ∞,
-𝜋                        4
-If 𝛼 = 𝑦 ( 2 ), then the value of 𝜋 𝛼 is ________(rounded off to 2 decimal places).
+Let $y(t)$ be the solution of the initial value problem
+$$y'' + 4y = \begin{cases} t, & 0 \le t \le 2, \\ 2, & 2 < t < \infty, \end{cases} \quad \text{and} \quad y(0) = y'(0) = 0.$$
+If $\alpha = y\left(\frac{\pi}{2}\right)$, then the value of $\frac{4}{\pi}\alpha$ is ________ (rounded off to 2 decimal places).
 
 ### 34
 
 answer: 1 to 1
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=1 to 1. Check figures and OCR against source.
 
-Consider ℝ4 with the inner product < 𝑥, 𝑦 > = ∑4𝑖=1 𝑥𝑖 𝑦𝑖 , for 𝑥 = (𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 )
-and 𝑦 = (𝑦1 , 𝑦2 , 𝑦3 , 𝑦4 ).
-Let 𝑀 = {(𝑥1 , 𝑥2 , 𝑥3 , 𝑥4 ) ∈ ℝ4 ∶ 𝑥1 = 𝑥3 } and 𝑀⊥ denote the orthogonal
-complement of 𝑀. The dimension of 𝑀⊥ is equal to ________.
+Consider $\mathbb{R}^4$ with the inner product $\langle x, y \rangle = \sum_{i=1}^{4} x_i y_i$, for $x = (x_1, x_2, x_3, x_4)$
+and $y = (y_1, y_2, y_3, y_4)$.
+Let $M = \{(x_1, x_2, x_3, x_4) \in \mathbb{R}^4 : x_1 = x_3\}$ and $M^\perp$ denote the orthogonal
+complement of $M$. The dimension of $M^\perp$ is equal to ________.
 
 ### 35
 
 answer: 11 to 11
 type: NAT
 topics: gate/2023/mathematics
+marks: 1
+negative: 0
 note: Official key type=NAT; section=MA; marks=1; session=5; key=11 to 11. Check figures and OCR against source.
 
-3         −1 −2            1 0         0
-Let 𝑀 = [ 0         2  4 ] and 𝐼 = [0 1         0]. If 6𝑀 −1 = 𝑀2 − 6𝑀 + 𝛼𝐼 for
-0        0   1            0 0         1
-some 𝛼 ∈ ℝ, then the value of 𝛼 is equal to ___________.
-Q.36 – Q.65 Carry TWO marks Each
+Let $M = \begin{bmatrix} 3 & -1 & -2 \\ 0 & 2 & 4 \\ 0 & 0 & 1 \end{bmatrix}$ and $I = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$. If $6M^{-1} = M^2 - 6M + \alpha I$ for
+some $\alpha \in \mathbb{R}$, then the value of $\alpha$ is equal to ___________.
 
 ### 36
 
 answer: d
 type: MCQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=5; key=D. Check figures and OCR against source.
 
-Let 𝐺𝐿2 (ℂ) denote the group of 2 × 2 invertible complex matrices with usual
-matrix multiplication. For 𝑆, 𝑇 ∈ 𝐺𝐿2 (ℂ), < 𝑆, 𝑇 > denotes the subgroup
-0 −1
-generated by 𝑆 and 𝑇. Let 𝑆 = [           ] ∈ 𝐺𝐿2 (ℂ) and 𝐺1 , 𝐺2 , 𝐺3 be three
-1 0
-subgroups of 𝐺𝐿2 (ℂ) given by
-𝑖     0
-𝐺1 = < 𝑆, 𝑇1 >, where 𝑇1 = [         ],
-0     𝑖
-𝑖     0
-𝐺2 = < 𝑆, 𝑇2 >, where 𝑇2 = [          ],
-0     −𝑖
-0     1
-𝐺3 = < 𝑆, 𝑇3 >, where 𝑇3 = [         ].
-1     0
-Let 𝑍(𝐺𝑖 ) denote the center of 𝐺𝑖 for 𝑖 = 1, 2, 3.
+Let $GL_2(\mathbb{C})$ denote the group of $2 \times 2$ invertible complex matrices with usual
+matrix multiplication. For $S, T \in GL_2(\mathbb{C})$, $\langle S, T \rangle$ denotes the subgroup
+generated by $S$ and $T$. Let $S = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} \in GL_2(\mathbb{C})$ and $G_1$, $G_2$, $G_3$ be three
+subgroups of $GL_2(\mathbb{C})$ given by
+$$G_1 = \langle S, T_1 \rangle, \text{ where } T_1 = \begin{bmatrix} i & 0 \\ 0 & i \end{bmatrix},$$
+$$G_2 = \langle S, T_2 \rangle, \text{ where } T_2 = \begin{bmatrix} i & 0 \\ 0 & -i \end{bmatrix},$$
+$$G_3 = \langle S, T_3 \rangle, \text{ where } T_3 = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}.$$
+Let $Z(G_i)$ denote the center of $G_i$ for $i = 1, 2, 3$.
 Which of the following statements is correct?
 
-- (a) 𝐺1 is isomorphic to 𝐺3
-- (b) 𝑍(𝐺1 ) is isomorphic to 𝑍(𝐺2 )
-- (c) 1 0
-  𝑍(𝐺3 ) = { [    ] }
-  0 1
-- (d) 𝑍(𝐺2 ) is isomorphic to 𝑍(𝐺3 )
+- (a) $G_1$ is isomorphic to $G_3$
+- (b) $Z(G_1)$ is isomorphic to $Z(G_2)$
+- (c) $Z(G_3) = \left\{\begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\right\}$
+- (d) $Z(G_2)$ is isomorphic to $Z(G_3)$
 
 ### 37
 
 answer: d
 type: MCQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=5; key=D. Check figures and OCR against source.
 
-Let ℓ2 = {(𝑥1 , 𝑥2 , 𝑥3 , … ) ∶ 𝑥𝑛 ∈ ℝ for all 𝑛 ∈ ℕ and ∑∞    2
-𝑛=1 𝑥𝑛 < ∞}.
-For a sequence (𝑥1 , 𝑥2 , 𝑥3 , … ) ∈ ℓ2 , define ‖(𝑥1 , 𝑥2 , 𝑥3 , … )‖2 = (∑∞    2
-𝑛=1 𝑥𝑛 )2 .
-Let 𝑆 ∶ (ℓ2 , ‖⋅‖2 ) → (ℓ2 , ‖⋅‖2 ) and 𝑇 ∶ (ℓ2 , ‖⋅‖2 ) → (ℓ2 , ‖⋅‖2 ) be defined by
-0, 𝑛 = 1
-𝑆(𝑥1 , 𝑥2 , 𝑥3 , … ) = (𝑦1 , 𝑦2 , 𝑦3 , … ), where 𝑦𝑛 = {
-𝑥𝑛−1 , 𝑛 ≥ 2
-0, 𝑛 𝑖𝑠 𝑜𝑑𝑑
-𝑇(𝑥1 , 𝑥2 , 𝑥3 , … ) = (𝑦1 , 𝑦2 , 𝑦3 , … ), where 𝑦𝑛 = {
-𝑥𝑛 , 𝑛 𝑖𝑠 𝑒𝑣𝑒𝑛
+Let $\ell^2 = \{(x_1, x_2, x_3, \ldots) : x_n \in \mathbb{R} \text{ for all } n \in \mathbb{N} \text{ and } \sum_{n=1}^{\infty} x_n^2 < \infty\}$.
+For a sequence $(x_1, x_2, x_3, \ldots) \in \ell^2$, define $\|(x_1, x_2, x_3, \ldots)\|_2 = \left(\sum_{n=1}^{\infty} x_n^2\right)^{\frac{1}{2}}$.
+Let $S : (\ell^2, \|\cdot\|_2) \to (\ell^2, \|\cdot\|_2)$ and $T : (\ell^2, \|\cdot\|_2) \to (\ell^2, \|\cdot\|_2)$ be defined by
+$$S(x_1, x_2, x_3, \ldots) = (y_1, y_2, y_3, \ldots), \text{ where } y_n = \begin{cases} 0, & n = 1 \\ x_{n-1}, & n \ge 2 \end{cases}$$
+$$T(x_1, x_2, x_3, \ldots) = (y_1, y_2, y_3, \ldots), \text{ where } y_n = \begin{cases} 0, & n \text{ is odd} \\ x_n, & n \text{ is even} \end{cases}$$
 Then
 
-- (a) 𝑆 is a compact linear map and 𝑇 is NOT a compact linear map
-- (b) 𝑆 is NOT a compact linear map and 𝑇 is a compact linear map
-- (c) both 𝑆 and 𝑇 are compact linear maps
-- (d) NEITHER 𝑆 NOR 𝑇 is a compact linear map
+- (a) $S$ is a compact linear map and $T$ is NOT a compact linear map
+- (b) $S$ is NOT a compact linear map and $T$ is a compact linear map
+- (c) both $S$ and $T$ are compact linear maps
+- (d) NEITHER $S$ NOR $T$ is a compact linear map
 
 ### 38
 
 answer: b
 type: MCQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=5; key=B. Check figures and OCR against source.
 
 Let
-𝑐00 = {(𝑥1 , 𝑥2 , 𝑥3 , … ) ∶ 𝑥𝑖 ∈ ℝ, 𝑖 ∈ ℕ, 𝑥𝑖 ≠ 0 only for finitely many indices 𝑖}.
-For (𝑥1 , 𝑥2 , 𝑥3 , … ) ∈ 𝑐00 , let ‖(𝑥1 , 𝑥2 , 𝑥3 , … )‖∞ = sup{|𝑥𝑖 | ∶ 𝑖 ∈ ℕ}.
-Define 𝐹, 𝐺 ∶ (𝑐00 , ‖⋅‖∞ ) → (𝑐00 , ‖⋅‖∞ ) by
-1                1
-𝐹((𝑥1 , 𝑥2 , … , 𝑥𝑛 , … )) = ((1 + 1)𝑥1 , (2 + 2) 𝑥2 , …, (𝑛 + 𝑛) 𝑥𝑛 , … ),
-𝑥1     𝑥2          𝑥𝑛
-𝐺((𝑥1 , 𝑥2 , … , 𝑥𝑛 , … )) = (          ,      , …,        ,… ),
-1+1 2+1            𝑛 +
-2           𝑛
-for all (𝑥1 , 𝑥2 , … , 𝑥𝑛 , … ) ∈ 𝑐00 .
+$$c_{00} = \{(x_1, x_2, x_3, \ldots) : x_i \in \mathbb{R}, \ i \in \mathbb{N}, \ x_i \ne 0 \text{ only for finitely many indices } i\}.$$
+For $(x_1, x_2, x_3, \ldots) \in c_{00}$, let $\|(x_1, x_2, x_3, \ldots)\|_\infty = \sup\{|x_i| : i \in \mathbb{N}\}$.
+Define $F, G : (c_{00}, \|\cdot\|_\infty) \to (c_{00}, \|\cdot\|_\infty)$ by
+$$F((x_1, x_2, \ldots, x_n, \ldots)) = \left((1 + 1)x_1, \left(2 + \frac{1}{2}\right)x_2, \ldots, \left(n + \frac{1}{n}\right)x_n, \ldots\right),$$
+$$G((x_1, x_2, \ldots, x_n, \ldots)) = \left(\frac{x_1}{1 + 1}, \frac{x_2}{2 + \frac{1}{2}}, \ldots, \frac{x_n}{n + \frac{1}{n}}, \ldots\right),$$
+for all $(x_1, x_2, \ldots, x_n, \ldots) \in c_{00}$.
 Then
 
-- (a) 𝐹 is continuous but 𝐺 is NOT continuous
-- (b) 𝐹 is NOT continuous but 𝐺 is continuous
-- (c) both 𝐹 and 𝐺 are continuous
-- (d) NEITHER 𝐹 NOR 𝐺 is continuous
+- (a) $F$ is continuous but $G$ is NOT continuous
+- (b) $F$ is NOT continuous but $G$ is continuous
+- (c) both $F$ and $G$ are continuous
+- (d) NEITHER $F$ NOR $G$ is continuous
 
 ### 39
 
 answer: d
 type: MCQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=5; key=D. Check figures and OCR against source.
 
 Consider the Cauchy problem
-𝜕𝑢    𝜕𝑢
-𝑥      +𝑦    = 𝑢;
-𝜕𝑥    𝜕𝑦
-𝑢 = 𝑓(𝑡) on the initial curve Γ = (𝑡, 𝑡); 𝑡 > 0.
+$$x\frac{\partial u}{\partial x} + y\frac{\partial u}{\partial y} = u;$$
+$u = f(t)$ on the initial curve $\Gamma = (t, t)$; $t > 0$.
 Consider the following statements:
-𝑃: If 𝑓(𝑡) = 2𝑡 + 1, then there exists a unique solution to the Cauchy problem
-in a neighbourhood of Γ.
-𝑄: If 𝑓(𝑡) = 2𝑡 − 1, then there exist infinitely many solutions to the Cauchy
-problem in a neighbourhood of Γ.
+$P$: If $f(t) = 2t + 1$, then there exists a unique solution to the Cauchy problem in a neighbourhood of $\Gamma$.
+$Q$: If $f(t) = 2t - 1$, then there exist infinitely many solutions to the Cauchy problem in a neighbourhood of $\Gamma$.
 Then
 
-- (a) both 𝑃 and 𝑄 are TRUE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) 𝑃 is TRUE and 𝑄 is FALSE
-- (d) both 𝑃 and 𝑄 are FALSE
+- (a) both $P$ and $Q$ are TRUE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) $P$ is TRUE and $Q$ is FALSE
+- (d) both $P$ and $Q$ are FALSE
 
 ### 40
 
 answer: a
 type: MCQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=5; key=A. Check figures and OCR against source.
 
-2 −1           −2
-Consider the linear system 𝑀𝑥 = 𝑏, where 𝑀 = [     ] and 𝑏 = [ ].
-−4 3            5
-Suppose 𝑀 = 𝐿𝑈, where 𝐿 and U are lower triangular and upper triangular square
+Consider the linear system $Mx = b$, where $M = \begin{bmatrix} 2 & -1 \\ -4 & 3 \end{bmatrix}$ and $b = \begin{bmatrix} -2 \\ 5 \end{bmatrix}$.
+Suppose $M = LU$, where $L$ and $U$ are lower triangular and upper triangular square
 matrices, respectively. Consider the following statements:
-𝑃: If each element of the main diagonal of 𝐿 is 1, then 𝑡𝑟𝑎𝑐𝑒(𝑈) = 3.
-𝑄: For any choice of the initial vector 𝑥 (0) , the Jacobi iterates 𝑥 (𝑘) , 𝑘 = 1,2,3 …
-converge to the unique solution of the linear system 𝑀𝑥 = 𝑏.
+$P$: If each element of the main diagonal of $L$ is $1$, then $\operatorname{trace}(U) = 3$.
+$Q$: For any choice of the initial vector $x^{(0)}$, the Jacobi iterates $x^{(k)}$, $k = 1, 2, 3 \ldots$
+converge to the unique solution of the linear system $Mx = b$.
 Then
 
-- (a) both 𝑃 and 𝑄 are TRUE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) 𝑃 is TRUE and 𝑄 is FALSE
-- (d) both 𝑃 and 𝑄 are FALSE
+- (a) both $P$ and $Q$ are TRUE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) $P$ is TRUE and $Q$ is FALSE
+- (d) both $P$ and $Q$ are FALSE
 
 ### 41
 
 answer: c
 type: MCQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 2/3
 note: Official key type=MCQ; section=MA; marks=2; session=5; key=C. Check figures and OCR against source.
 
-Let 𝜙 and 𝜓 be two linearly independent solutions of the ordinary differential
+Let $\phi$ and $\psi$ be two linearly independent solutions of the ordinary differential
 equation
-𝑦 ′′ + (2 − cos 𝑥) 𝑦 = 0,   𝑥 ∈ℝ.
-Let 𝛼, 𝛽 ∈ ℝ be such that 𝛼 < 𝛽, 𝜙(𝛼) = 𝜙(𝛽) = 0 and 𝜙(𝑥) ≠ 0 for all
-𝑥 ∈ (𝛼, 𝛽).
+$$y'' + (2 - \cos x)\, y = 0, \quad x \in \mathbb{R}.$$
+Let $\alpha, \beta \in \mathbb{R}$ be such that $\alpha < \beta$, $\phi(\alpha) = \phi(\beta) = 0$ and $\phi(x) \ne 0$ for all
+$x \in (\alpha, \beta)$.
 Consider the following statements:
-𝑃: 𝜙 ′ (𝛼)𝜙 ′ (𝛽) > 0.
-𝑄: 𝜙(𝑥)𝜓(𝑥) ≠ 0 for all 𝑥 ∈ (𝛼, 𝛽).
+$P$: $\phi'(\alpha)\phi'(\beta) > 0$.
+$Q$: $\phi(x)\psi(x) \ne 0$ for all $x \in (\alpha, \beta)$.
 Then
 
-- (a) 𝑃 is TRUE and 𝑄 is FALSE
-- (b) 𝑃 is FALSE and 𝑄 is TRUE
-- (c) both 𝑃 and 𝑄 are FALSE
-- (d) both 𝑃 and 𝑄 are TRUE
+- (a) $P$ is TRUE and $Q$ is FALSE
+- (b) $P$ is FALSE and $Q$ is TRUE
+- (c) both $P$ and $Q$ are FALSE
+- (d) both $P$ and $Q$ are TRUE
 
 ### 42
 
 answer: a, b
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A, B. Check figures and OCR against source.
 
-Let 𝔻 = { 𝑧 ∈ ℂ ∶ |𝑧| < 1} and 𝑓: 𝔻 → ℂ be an analytic function given by the
-power series 𝑓(𝑧) = ∑∞       𝑛
-𝑛=0 𝑎𝑛 𝑧 , where 𝑎0 = 𝑎1 = 1 and 𝑎𝑛 = 22𝑛 for 𝑛 ≥ 2.
+Let $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ and $f: \mathbb{D} \to \mathbb{C}$ be an analytic function given by the
+power series $f(z) = \sum_{n=0}^{\infty} a_n z^n$, where $a_0 = a_1 = 1$ and $a_n = \frac{1}{2^{2n}}$ for $n \ge 2$.
 Consider the following statements:
-𝑃: If 𝑧0 ∈ 𝔻, then 𝑓 is one-one in some neighbourhood of 𝑧0 .
-𝑄: If 𝐸 = { 𝑧 ∈ ℂ ∶ |𝑧| ≤ 2}, then 𝑓(𝐸) is a closed subset of ℂ.
+$P$: If $z_0 \in \mathbb{D}$, then $f$ is one-one in some neighbourhood of $z_0$.
+$Q$: If $E = \left\{z \in \mathbb{C} : |z| \le \frac{1}{2}\right\}$, then $f(E)$ is a closed subset of $\mathbb{C}$.
 Which of the following statements is/are correct?
 
-- (a) 𝑃 is TRUE
-- (b) 𝑄 is TRUE
-- (c) 𝑄 is FALSE
-- (d) 𝑃 is FALSE
+- (a) $P$ is TRUE
+- (b) $Q$ is TRUE
+- (c) $Q$ is FALSE
+- (d) $P$ is FALSE
 
 ### 43
 
 answer: c, d
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=C, D. Check figures and OCR against source.
 
-Let Ω be an open connected subset of ℂ containing 𝑈 = { 𝑧 ∈ ℂ ∶ |𝑧| ≤ 2}.
-Let 𝔍 = { 𝑓 ∶ Ω → ℂ ∶ 𝑓 is analytic and sup |𝑓(𝑧) − 𝑓(𝑤)| = 1 }.
-𝑧,𝑤 ∈ 𝑈
+Let $\Omega$ be an open connected subset of $\mathbb{C}$ containing $U = \left\{z \in \mathbb{C} : |z| \le \frac{1}{2}\right\}$.
+Let $\mathfrak{J} = \left\{f : \Omega \to \mathbb{C} : f \text{ is analytic and } \sup_{z, w \in U} |f(z) - f(w)| = 1\right\}$.
 Consider the following statements:
-𝑃: There exists 𝑓 ∈ ℑ such that |𝑓 ′ (0)| ≥ 2.
-𝑄: |𝑓 (3) (0)| ≤ 48 for all 𝑓 ∈ ℑ, where 𝑓 (3) denotes the third derivative of 𝑓.
+$P$: There exists $f \in \mathfrak{J}$ such that $|f'(0)| \ge 2$.
+$Q$: $|f^{(3)}(0)| \le 48$ for all $f \in \mathfrak{J}$, where $f^{(3)}$ denotes the third derivative of $f$.
 Then
 
-- (a) 𝑃 is TRUE
-- (b) 𝑄 is FALSE
-- (c) 𝑃 is FALSE
-- (d) 𝑄 is TRUE
+- (a) $P$ is TRUE
+- (b) $Q$ is FALSE
+- (c) $P$ is FALSE
+- (d) $Q$ is TRUE
 
 ### 44
 
 answer: a, c
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A, C. Check figures and OCR against source.
 
-Let (ℝ, 𝜏) be a topological space, where the topology 𝜏 is defined as
-𝜏 = {𝑈 ⊆ ℝ ∶ 𝑈 = ∅ 𝑜𝑟 1 ∈ 𝑈}.
+Let $(\mathbb{R}, \tau)$ be a topological space, where the topology $\tau$ is defined as
+$$\tau = \{U \subseteq \mathbb{R} : U = \emptyset \text{ or } 1 \in U\}.$$
 Which of the following statements is/are correct?
 
-- (a) (ℝ, 𝜏) is first countable
-- (b) (ℝ, 𝜏) is Hausdorff
-- (c) (ℝ, 𝜏) is separable
-- (d) The closure of (1,5) is [1,5]
+- (a) $(\mathbb{R}, \tau)$ is first countable
+- (b) $(\mathbb{R}, \tau)$ is Hausdorff
+- (c) $(\mathbb{R}, \tau)$ is separable
+- (d) The closure of $(1,5)$ is $[1,5]$
 
 ### 45
 
 answer: a
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A. Check figures and OCR against source.
 
-Let ℛ = {𝑝(𝑥) ∈ ℚ[𝑥] ∶ 𝑝(0) ∈ ℤ}, where ℚ denotes the set of rational numbers
-and ℤ denotes the set of integers. For 𝑎 ∈ ℛ, let ⟨𝑎⟩ denote the ideal generated by
-𝑎 in ℛ.
+Let $\mathcal{R} = \{p(x) \in \mathbb{Q}[x] : p(0) \in \mathbb{Z}\}$, where $\mathbb{Q}$ denotes the set of rational numbers
+and $\mathbb{Z}$ denotes the set of integers. For $a \in \mathcal{R}$, let $\langle a \rangle$ denote the ideal generated by
+$a$ in $\mathcal{R}$.
 Which of the following statements is/are correct?
 
-- (a) If 𝑝(𝑥) is an irreducible element in ℛ, then ⟨𝑝(𝑥)⟩ is a prime ideal in ℛ
-- (b) ℛ is a unique factorization domain
-- (c) ⟨𝑥⟩ is a prime ideal in ℛ
-- (d) ℛ is NOT a principal ideal domain
+- (a) If $p(x)$ is an irreducible element in $\mathcal{R}$, then $\langle p(x) \rangle$ is a prime ideal in $\mathcal{R}$
+- (b) $\mathcal{R}$ is a unique factorization domain
+- (c) $\langle x \rangle$ is a prime ideal in $\mathcal{R}$
+- (d) $\mathcal{R}$ is NOT a principal ideal domain
 
 ### 46
 
 answer: a, b, c
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A, B, C. Check figures and OCR against source.
 
 Consider the rings
-ℤ2 [𝑥]
-𝒮1 = ℤ[𝑥]⁄⟨2, 𝑥 3 ⟩ and   𝒮2 =        ⁄⟨𝑥 2 ⟩
-where ⟨2, 𝑥 3 ⟩ denotes the ideal generated by {2, 𝑥 3 } in ℤ[𝑥] and ⟨𝑥 2 ⟩ denotes the
-ideal generated by 𝑥 2 in ℤ2 [𝑥].
+$$\mathcal{S}_1 = \mathbb{Z}[x]/\langle 2, x^3 \rangle \quad \text{and} \quad \mathcal{S}_2 = \mathbb{Z}_2[x]/\langle x^2 \rangle$$
+where $\langle 2, x^3 \rangle$ denotes the ideal generated by $\{2, x^3\}$ in $\mathbb{Z}[x]$ and $\langle x^2 \rangle$ denotes the
+ideal generated by $x^2$ in $\mathbb{Z}_2[x]$.
 Which of the following statements is/are correct?
 
-- (a) Every prime ideal of 𝒮1 is a maximal ideal
-- (b) 𝒮2 has exactly one maximal ideal
-- (c) Every element of 𝒮1 is either nilpotent or a unit
-- (d) There exists an element in 𝒮2 which is NEITHER nilpotent NOR a unit
+- (a) Every prime ideal of $\mathcal{S}_1$ is a maximal ideal
+- (b) $\mathcal{S}_2$ has exactly one maximal ideal
+- (c) Every element of $\mathcal{S}_1$ is either nilpotent or a unit
+- (d) There exists an element in $\mathcal{S}_2$ which is NEITHER nilpotent NOR a unit
 
 ### 47
 
 answer: b, c, d
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=B, C, D. Check figures and OCR against source.
 
-Consider the sequence of Lebesgue measurable functions 𝑓𝑛 : ℝ → ℝ given by
-2 (𝑥
-𝑓𝑛 (𝑥) = {𝑛          − 𝑛),   𝑖𝑓 𝑥 ∈ [𝑛, 𝑛 +      ]
-𝑛2
-0,    𝑜𝑡ℎ𝑒𝑟𝑤𝑖𝑠𝑒
-For a measurable subset 𝐸 of ℝ, denote 𝑚(𝐸) to be the Lebesgue measure of 𝐸.
+Consider the sequence of Lebesgue measurable functions $f_n : \mathbb{R} \to \mathbb{R}$ given by
+$$f_n(x) = \begin{cases} n^2(x - n), & \text{if } x \in \left[n, n + \frac{1}{n^2}\right] \\ 0, & \text{otherwise} \end{cases}$$
+For a measurable subset $E$ of $\mathbb{R}$, denote $m(E)$ to be the Lebesgue measure of $E$.
 Which of the following statements is/are correct?
 
-- (a) sup |𝑓𝑛 (𝑥)| → 0 𝑎𝑠 𝑛 → ∞
-  𝑥∈ℝ
-- (b) ∫ℝ|𝑓𝑛 (𝑥)|𝑑𝑥 → 0 𝑎𝑠 𝑛 → ∞
-- (c) 1
-  𝑚({𝑥 ∈ ℝ ∶ |𝑓𝑛 (𝑥)| > 2}) → 0 𝑎𝑠 𝑛 → ∞
-- (d) 𝑚({𝑥 ∈ ℝ ∶ |𝑓𝑛 (𝑥)| > 0}) → 0 𝑎𝑠 𝑛 → ∞
+- (a) $\sup_{x \in \mathbb{R}} |f_n(x)| \to 0$ as $n \to \infty$
+- (b) $\int_{\mathbb{R}} |f_n(x)|\, dx \to 0$ as $n \to \infty$
+- (c) $m\left(\left\{x \in \mathbb{R} : |f_n(x)| > \frac{1}{2}\right\}\right) \to 0$ as $n \to \infty$
+- (d) $m(\{x \in \mathbb{R} : |f_n(x)| > 0\}) \to 0$ as $n \to \infty$
 
 ### 48
 
 answer: b, d
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=B, D. Check figures and OCR against source.
 
-Define the characteristic function 𝜒𝐸 of a subset 𝐸 in ℝ by
-1,   𝑖𝑓 𝑥 ∈ 𝐸
-𝜒𝐸 (𝑥) = {
-0,   𝑖𝑓 𝑥 ∉ 𝐸
-For 1 ≤ 𝑝 < 2, let
-𝐿𝑝 [0, 1] = {𝑓: [0, 1] → ℝ ∶ 𝑓 is Lebesgue measurable and ∫0 |𝑓(𝑥)|𝑝 𝑑𝑥 < ∞}.
-Let 𝑓: [0, 1] → ℝ be defined by
-∞
-2𝑛
-𝑓(𝑥) = ∑ 3 𝜒[ 1 , 1 ] (𝑥).
-𝑛    2𝑛+1 2𝑛
-𝑛=1
+Define the characteristic function $\chi_E$ of a subset $E$ in $\mathbb{R}$ by
+$$\chi_E(x) = \begin{cases} 1, & \text{if } x \in E \\ 0, & \text{if } x \notin E \end{cases}$$
+For $1 \le p < 2$, let
+$$L^p[0, 1] = \left\{f: [0, 1] \to \mathbb{R} : f \text{ is Lebesgue measurable and } \int_0^1 |f(x)|^p\, dx < \infty\right\}.$$
+Let $f: [0, 1] \to \mathbb{R}$ be defined by
+$$f(x) = \sum_{n=1}^{\infty} \frac{2^n}{n^3} \chi_{\left[\frac{1}{2^{n+1}}, \frac{1}{2^n}\right]}(x).$$
 Consider the following two statements:
-𝑃: 𝑓 ∈ 𝐿𝑝 [0, 1] for every 𝑝 ∈ (1, 2).
-𝑄: 𝑓 ∈ 𝐿1 [0, 1].
+$P$: $f \in L^p[0, 1]$ for every $p \in (1, 2)$.
+$Q$: $f \in L^1[0, 1]$.
 Then
 
-- (a) 𝑃 is TRUE
-- (b) 𝑄 is TRUE
-- (c) 𝑄 is FALSE
-- (d) 𝑃 is FALSE
+- (a) $P$ is TRUE
+- (b) $Q$ is TRUE
+- (c) $Q$ is FALSE
+- (d) $P$ is FALSE
 
 ### 49
 
 answer: a
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A. Check figures and OCR against source.
 
-Let 𝑥(𝑡), 𝑦(𝑡), 𝑡 ∈ ℝ, be two functions satisfying the following system of
+Let $x(t)$, $y(t)$, $t \in \mathbb{R}$, be two functions satisfying the following system of
 differential equations:
-𝑥 ′ (𝑡) = 𝑦(𝑡),
-𝑦 ′ (𝑡) = 𝑥(𝑡),
-and 𝑥(0) = 𝛼, 𝑦(0) = 𝛽, where 𝛼, 𝛽 are real numbers.
+$$x'(t) = y(t),$$
+$$y'(t) = x(t),$$
+and $x(0) = \alpha$, $y(0) = \beta$, where $\alpha, \beta$ are real numbers.
 Which of the following statements is/are correct?
 
-- (a) If 𝛼 = 1, 𝛽 = −1, then |𝑥(𝑡)| + |𝑦(𝑡)| → 0 𝑎𝑠 𝑡 → ∞
-- (b) If 𝛼 = 1, 𝛽 = 1, then |𝑥(𝑡)| + |𝑦(𝑡)| → 0 𝑎𝑠 𝑡 → ∞
-- (c) If 𝛼 = 1.01, 𝛽 = −1, then |𝑥(𝑡)| + |𝑦(𝑡)| → 0 𝑎𝑠 𝑡 → ∞
-- (d) If 𝛼 = 1, 𝛽 = 1.01, then |𝑥(𝑡)| + |𝑦(𝑡)| → 0 𝑎𝑠 𝑡 → ∞
+- (a) If $\alpha = 1$, $\beta = -1$, then $|x(t)| + |y(t)| \to 0$ as $t \to \infty$
+- (b) If $\alpha = 1$, $\beta = 1$, then $|x(t)| + |y(t)| \to 0$ as $t \to \infty$
+- (c) If $\alpha = 1.01$, $\beta = -1$, then $|x(t)| + |y(t)| \to 0$ as $t \to \infty$
+- (d) If $\alpha = 1$, $\beta = 1.01$, then $|x(t)| + |y(t)| \to 0$ as $t \to \infty$
 
 ### 50
 
 answer: a, b
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A, B. Check figures and OCR against source.
 
-For ℎ > 0, and 𝛼, 𝛽, 𝛾 ∈ ℝ, let
-𝛼 𝑓(𝑎 − ℎ) + 𝛽𝑓(𝑎) + 𝛾𝑓(𝑎 + 2ℎ)
-𝐷ℎ 𝑓(𝑎) =
-6ℎ
-be a three-point formula to approximate 𝑓 ′ (𝑎) for any differentiable function
-𝑓: ℝ → ℝ and 𝑎 ∈ ℝ.
-If 𝐷ℎ 𝑓(𝑎) = 𝑓 ′ (𝑎) for every polynomial 𝑓 of degree less than or equal to 2 and
-for all 𝑎 ∈ ℝ, then
+For $h > 0$, and $\alpha, \beta, \gamma \in \mathbb{R}$, let
+$$D_h f(a) = \frac{\alpha f(a - h) + \beta f(a) + \gamma f(a + 2h)}{6h}$$
+be a three-point formula to approximate $f'(a)$ for any differentiable function
+$f: \mathbb{R} \to \mathbb{R}$ and $a \in \mathbb{R}$.
+If $D_h f(a) = f'(a)$ for every polynomial $f$ of degree less than or equal to $2$ and
+for all $a \in \mathbb{R}$, then
 
-- (a) 𝛼 + 2𝛾 = −2
-- (b) 𝛼 + 2𝛽 − 2𝛾 = 0
-- (c) 𝛼 + 2𝛾 = 2
-- (d) 𝛼 + 2𝛽 − 2𝛾 = 1
+- (a) $\alpha + 2\gamma = -2$
+- (b) $\alpha + 2\beta - 2\gamma = 0$
+- (c) $\alpha + 2\gamma = 2$
+- (d) $\alpha + 2\beta - 2\gamma = 1$
 
 ### 51
 
 answer: a, c
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A, C. Check figures and OCR against source.
 
-Let 𝑓 be a twice continuously differentiable function on [𝑎, 𝑏] such that 𝑓 ′ (𝑥) < 0
-and 𝑓 ′′ (𝑥) < 0 for all 𝑥 ∈ (𝑎, 𝑏). Let 𝑓(𝜁) = 0 for some 𝜁 ∈ (𝑎, 𝑏). The Newton-
-Raphson method to compute 𝜁 is given by
-𝑓(𝑥𝑘 )
-𝑥𝑘+1 = 𝑥𝑘 −              , 𝑘 = 0, 1, 2, …
-𝑓 ′ (𝑥𝑘 )
-for an initial guess 𝑥0 .
-If 𝑥𝑘 ∈ (𝜁, 𝑏) for some 𝑘 ≥ 0, then which of the following statements is/are
-correct?
+Let $f$ be a twice continuously differentiable function on $[a, b]$ such that $f'(x) < 0$
+and $f''(x) < 0$ for all $x \in (a, b)$. Let $f(\zeta) = 0$ for some $\zeta \in (a, b)$. The Newton-Raphson method to compute $\zeta$ is given by
+$$x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}, \quad k = 0, 1, 2, \ldots$$
+for an initial guess $x_0$.
+If $x_k \in (\zeta, b)$ for some $k \ge 0$, then which of the following statements is/are correct?
 
-- (a) 𝑥𝑘+1 > 𝜁
-- (b) 𝑥𝑘+1 < 𝜁
-- (c) 𝑥𝑘+1 < 𝑥𝑘
-- (d) 𝑓 ′ (𝜂)
-  For every 𝜂 ∈ (𝜁, 𝑥𝑘 ), 𝑓′ (𝑥 ) > 1
-  𝑘
+- (a) $x_{k+1} > \zeta$
+- (b) $x_{k+1} < \zeta$
+- (c) $x_{k+1} < x_k$
+- (d) For every $\eta \in (\zeta, x_k)$, $\dfrac{f'(\eta)}{f'(x_k)} > 1$
 
 ### 52
 
 answer: a, c, d
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A, C, D. Check figures and OCR against source.
 
-Let 𝑓: ℝ2 → ℝ be defined by
-2𝑥 2 𝑦
-,    (𝑥, 𝑦) ≠ (0, 0)
-𝑓(𝑥, 𝑦) = { 𝑥 2 + 𝑦 2
-0,    (𝑥, 𝑦) = (0, 0)
+Let $f: \mathbb{R}^2 \to \mathbb{R}$ be defined by
+$$f(x, y) = \begin{cases} \dfrac{2x^2y}{x^2 + y^2}, & (x, y) \ne (0, 0) \\ 0, & (x, y) = (0, 0) \end{cases}$$
 Then
 
-- (a) 1       1          1
-  the directional derivative of 𝑓 at (0,0) in the direction of (       ,       ) is
-  √2 √2                 √2
-- (b) the directional derivative of 𝑓 at (0,0) in the direction of (0, 1 ) is 1
-- (c) the directional derivative of 𝑓 at (0,0) in the direction of (1, 0) is 0
-- (d) 𝑓 is NOT differentiable at (0,0)
+- (a) the directional derivative of $f$ at $(0,0)$ in the direction of $\left(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}\right)$ is $\frac{1}{\sqrt{2}}$
+- (b) the directional derivative of $f$ at $(0,0)$ in the direction of $\left(0, \frac{1}{\sqrt{2}}\right)$ is $1$
+- (c) the directional derivative of $f$ at $(0,0)$ in the direction of $(1, 0)$ is $0$
+- (d) $f$ is NOT differentiable at $(0,0)$
 
 ### 53
 
 answer: b, c
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=B, C. Check figures and OCR against source.
 
-Let 𝐶[0,1] = { 𝑓: [0, 1] → ℝ ∶ 𝑓 is continuous} and
-𝑑∞ (𝑓, 𝑔) = sup{ |𝑓(𝑥) − 𝑔(𝑥)|: 𝑥 ∈ [0, 1]} for 𝑓, 𝑔 ∈ 𝐶[0,1].
-For each 𝑛 ∈ ℕ, define 𝑓𝑛 : [0,1] → ℝ by 𝑓𝑛 (𝑥) = 𝑥 𝑛 for all 𝑥 ∈ [0, 1].
-Let 𝑃 = {𝑓𝑛 : 𝑛 ∈ ℕ}.
+Let $C[0,1] = \{f: [0, 1] \to \mathbb{R} : f \text{ is continuous}\}$ and
+$$d_\infty(f, g) = \sup\{|f(x) - g(x)| : x \in [0, 1]\} \text{ for } f, g \in C[0,1].$$
+For each $n \in \mathbb{N}$, define $f_n : [0,1] \to \mathbb{R}$ by $f_n(x) = x^n$ for all $x \in [0, 1]$.
+Let $P = \{f_n : n \in \mathbb{N}\}$.
 Which of the following statements is/are correct?
 
-- (a) 𝑃 is totally bounded in (𝐶[0, 1], 𝑑∞ )
-- (b) 𝑃 is bounded in (𝐶[0, 1], 𝑑∞ )
-- (c) 𝑃 is closed in (𝐶[0, 1], 𝑑∞ )
-- (d) 𝑃 is open in (𝐶[0, 1], 𝑑∞ )
+- (a) $P$ is totally bounded in $(C[0, 1], d_\infty)$
+- (b) $P$ is bounded in $(C[0, 1], d_\infty)$
+- (c) $P$ is closed in $(C[0, 1], d_\infty)$
+- (d) $P$ is open in $(C[0, 1], d_\infty)$
 
 ### 54
 
 answer: a, c
 type: MSQ
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=MSQ; section=MA; marks=2; session=5; key=A, C. Check figures and OCR against source.
 
-Let G be an abelian group and Φ ∶ 𝐺 → (ℤ, +) be a surjective group
-homomorphism. Let 1 = Φ(𝑎) for some 𝑎 ∈ 𝐺.
+Let $G$ be an abelian group and $\Phi : G \to (\mathbb{Z}, +)$ be a surjective group
+homomorphism. Let $1 = \Phi(a)$ for some $a \in G$.
 Consider the following statements:
-𝑃: For every 𝑔 ∈ 𝐺, there exists an 𝑛 ∈ ℤ such that 𝑔𝑎𝑛 ∈ ker(Φ).
-𝑄: Let 𝑒 be the identity of 𝐺 and < 𝑎 > be the subgroup generated by 𝑎. Then
-𝐺 = ker(Φ) < 𝑎 > and ker(Φ) ∩ < 𝑎 > = {𝑒}.
+$P$: For every $g \in G$, there exists an $n \in \mathbb{Z}$ such that $ga^n \in \ker(\Phi)$.
+$Q$: Let $e$ be the identity of $G$ and $\langle a \rangle$ be the subgroup generated by $a$. Then
+$G = \ker(\Phi)\langle a \rangle$ and $\ker(\Phi) \cap \langle a \rangle = \{e\}$.
 Which of the following statements is/are correct?
 
-- (a) 𝑃 is TRUE
-- (b) 𝑃 is FALSE
-- (c) 𝑄 is TRUE
-- (d) 𝑄 is FALSE
+- (a) $P$ is TRUE
+- (b) $P$ is FALSE
+- (c) $Q$ is TRUE
+- (d) $Q$ is FALSE
 
 ### 55
 
 answer: 16 to 16
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=16 to 16. Check figures and OCR against source.
 
-Let 𝐶 be the curve of intersection of the cylinder 𝑥 2 + 𝑦 2 = 4 and the plane
-𝑧 − 2 = 0. Suppose 𝐶 is oriented in the counterclockwise direction around the
-𝑧-axis, when viewed from above. If
-|∫(sin 𝑥 + 𝑒 𝑥 ) 𝑑𝑥 + 4𝑥 𝑑𝑦 + 𝑒 𝑧 cos2 𝑧 𝑑𝑧| = 𝛼𝜋,
-𝐶
-then the value of 𝛼 equals ____________.
-Let ℓ2 = {(𝑥1 , 𝑥2 , 𝑥3 , … ) ∶ 𝑥𝑛 ∈ ℝ 𝑓𝑜𝑟 𝑎𝑙𝑙 𝑛 ∈ ℕ 𝑎𝑛𝑑 ∑∞    2
-𝑛=1 𝑥𝑛 < ∞}.
+Let $C$ be the curve of intersection of the cylinder $x^2 + y^2 = 4$ and the plane
+$z - 2 = 0$. Suppose $C$ is oriented in the counterclockwise direction around the
+$z$-axis, when viewed from above. If
+$$\left|\int_C (\sin x + e^x)\, dx + 4x\, dy + e^z\cos^2 z\, dz\right| = \alpha\pi,$$
+then the value of $\alpha$ equals ____________.
 
 ### 56
 
 answer: 15 to 15
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=15 to 15. Check figures and OCR against source.
 
-For a sequence (𝑥1 , 𝑥2 , 𝑥3 , … ) ∈ ℓ2 , define
-∞          2
-‖(𝑥1 , 𝑥2 , 𝑥3 , … )‖2 = ( ∑ 𝑥𝑛2 )
-𝑛=1
-𝑥
-Consider the subspace 𝑀 = {(𝑥1 , 𝑥2 , 𝑥3 , … ) ∈ ℓ2 ∶ ∑∞   𝑛
-𝑛=1 𝑛 = 0} .     4
-Let 𝑀 denote the orthogonal complement of 𝑀 in the Hilbert space (ℓ2 , ‖⋅‖2 ).
-⊥
-1       1   1
-Consider (1, 2 , 3 , 4 , … ) ∈ ℓ2 .
-1   1   1
-If the orthogonal projection of (1, 2 , 3 , 4 , … ) onto 𝑀⊥ is given by
-1       1   1   1
-𝛼 (∑∞
-𝑛=1 𝑛4𝑛 ) (4 , 42 , 43 , … ) for some 𝛼 ∈ ℝ, then 𝛼 equals _________.
+Let $\ell^2 = \{(x_1, x_2, x_3, \ldots) : x_n \in \mathbb{R} \text{ for all } n \in \mathbb{N} \text{ and } \sum_{n=1}^{\infty} x_n^2 < \infty\}$.
+For a sequence $(x_1, x_2, x_3, \ldots) \in \ell^2$, define
+$$\|(x_1, x_2, x_3, \ldots)\|_2 = \left(\sum_{n=1}^{\infty} x_n^2\right)^{\frac{1}{2}}$$
+Consider the subspace $M = \left\{(x_1, x_2, x_3, \ldots) \in \ell^2 : \sum_{n=1}^{\infty} \frac{x_n}{4^n} = 0\right\}$.
+Let $M^\perp$ denote the orthogonal complement of $M$ in the Hilbert space $(\ell^2, \|\cdot\|_2)$.
+Consider $\left(1, \frac{1}{2}, \frac{1}{3}, \frac{1}{4}, \ldots\right) \in \ell^2$.
+If the orthogonal projection of $\left(1, \frac{1}{2}, \frac{1}{3}, \frac{1}{4}, \ldots\right)$ onto $M^\perp$ is given by
+$\alpha\left(\sum_{n=1}^{\infty} \frac{1}{n4^n}\right)\left(\frac{1}{4}, \frac{1}{4^2}, \frac{1}{4^3}, \ldots\right)$ for some $\alpha \in \mathbb{R}$, then $\alpha$ equals _________.
 
 ### 57
 
 answer: 380 to 380
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=380 to 380. Check figures and OCR against source.
 
 Consider the transportation problem between five sources and four destinations as
 given in the cost table below. The supply and demand at each of the source and
 destination are also provided:
-DESTINATIONS Supply
-P       Q    R      S
-1     13      8     12       9   20
-SOURCES
-2     10      7      5   20      10
-3        3   19      5   12      50
-4        4    9      7   15      30
-5     14      0      1       7   40
-Demand 60              10   20     60
-Let 𝐶𝑁 and 𝐶𝐿 be the total cost of the initial basic feasible solution obtained from
+$$\begin{array}{c|cccc|c} & P & Q & R & S & \text{Supply} \\ \hline 1 & 13 & 8 & 12 & 9 & 20 \\ 2 & 10 & 7 & 5 & 20 & 10 \\ 3 & 3 & 19 & 5 & 12 & 50 \\ 4 & 4 & 9 & 7 & 15 & 30 \\ 5 & 14 & 0 & 1 & 7 & 40 \\ \hline \text{Demand} & 60 & 10 & 20 & 60 & \end{array}$$
+Let $C_N$ and $C_L$ be the total cost of the initial basic feasible solution obtained from
 the North-West corner method and the Least-Cost method, respectively. Then
-𝐶𝑁 − 𝐶𝐿 equals _________.
+$C_N - C_L$ equals _________.
 
 ### 58
 
 answer: 3360 to 3360
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=3360 to 3360. Check figures and OCR against source.
 
-Let 𝜎 ∈ 𝑆8 , where 𝑆8 is the permutation group on 8 elements. Suppose 𝜎 is the
-product of 𝜎1 and 𝜎2 , where 𝜎1 is a 4-cycle and 𝜎2 is a 3-cycle in 𝑆8 . If 𝜎1 and 𝜎2
-are disjoint cycles, then the number of elements in 𝑆8 which are conjugate to 𝜎 is
+Let $\sigma \in S_8$, where $S_8$ is the permutation group on $8$ elements. Suppose $\sigma$ is the
+product of $\sigma_1$ and $\sigma_2$, where $\sigma_1$ is a $4$-cycle and $\sigma_2$ is a $3$-cycle in $S_8$. If $\sigma_1$ and $\sigma_2$
+are disjoint cycles, then the number of elements in $S_8$ which are conjugate to $\sigma$ is
 _________.
 
 ### 59
@@ -1150,23 +1140,25 @@ _________.
 answer: 7 to 7
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=7 to 7. Check figures and OCR against source.
 
-Let 𝐴 be a 3 × 3 real matrix with det(𝐴 + 𝑖 𝐼) = 0, where 𝑖 = √−1 and 𝐼 is the
-3 × 3 identity matrix. If det(𝐴) = 3, then the trace of 𝐴2 is __________.
+Let $A$ be a $3 \times 3$ real matrix with $\det(A + iI) = 0$, where $i = \sqrt{-1}$ and $I$ is the
+$3 \times 3$ identity matrix. If $\det(A) = 3$, then the trace of $A^2$ is __________.
 
 ### 60
 
 answer: 4 to 4
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=4 to 4. Check figures and OCR against source.
 
-Let 𝐴 = [𝑎𝑖𝑗 ] be a 3 × 3 real matrix such that
-1       1       0       0         −1        −1
-𝐴 [2] = 2 [2] , 𝐴 [1] = 2 [1] and 𝐴 [ 1 ] = 4 [ 1 ] .
-1       1       1       1          0         0
-If 𝑚 is the degree of the minimal polynomial of 𝐴, then 𝑎11 + 𝑎21 + 𝑎31 + 𝑚
+Let $A = [a_{ij}]$ be a $3 \times 3$ real matrix such that
+$$A\begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix} = 2\begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix}, \quad A\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} = 2\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix} \quad \text{and} \quad A\begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix} = 4\begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix}.$$
+If $m$ is the degree of the minimal polynomial of $A$, then $a_{11} + a_{21} + a_{31} + m$
 equals __________.
 
 ### 61
@@ -1174,45 +1166,45 @@ equals __________.
 answer: 4 to 4
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=4 to 4. Check figures and OCR against source.
 
-Let Ω be the disk 𝑥 2 + 𝑦 2 < 4 in ℝ2 with boundary 𝜕Ω. If 𝑢(𝑥, 𝑦) is the solution
+Let $\Omega$ be the disk $x^2 + y^2 < 4$ in $\mathbb{R}^2$ with boundary $\partial\Omega$. If $u(x, y)$ is the solution
 of the Dirichlet problem
-𝜕 2𝑢 𝜕 2𝑢
-
-+ = 0,       (𝑥, 𝑦) ∈ Ω,
-  𝜕𝑥 2 𝜕𝑦 2
-  𝑢(𝑥, 𝑦) = 1 + 2 𝑥 2 , (𝑥, 𝑦) ∈ 𝜕Ω,
-  then the value of 𝑢(0,1) is _____________.
+$$\frac{\partial^2 u}{\partial x^2} + \frac{\partial^2 u}{\partial y^2} = 0, \quad (x, y) \in \Omega,$$
+$$u(x, y) = 1 + 2x^2, \quad (x, y) \in \partial\Omega,$$
+then the value of $u(0,1)$ is _____________.
 
 ### 62
 
 answer: 12 to 12
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=12 to 12. Check figures and OCR against source.
 
-For every 𝑘 ∈ ℕ ∪ {0}, let 𝑦𝑘 (𝑥) be a polynomial of degree 𝑘 with 𝑦𝑘 (1) = 5.
-Further, let 𝑦𝑘 (𝑥) satisfy the Legendre equation
-(1 − 𝑥 2 )𝑦 ′′ − 2𝑥𝑦 ′ + 𝑘(𝑘 + 1)𝑦 = 0.
+For every $k \in \mathbb{N} \cup \{0\}$, let $y_k(x)$ be a polynomial of degree $k$ with $y_k(1) = 5$.
+Further, let $y_k(x)$ satisfy the Legendre equation
+$$(1 - x^2)y'' - 2xy' + k(k+1)y = 0.$$
 If
-1 𝑛                                 1 𝑛
-1                       2                2
-∫ ∑(𝑦𝑘 (𝑥) − 𝑦𝑘−1 (𝑥)) 𝑑𝑥 − ∫ ∑(𝑦𝑘 (𝑥)) 𝑑𝑥 = 24,
-−1 𝑘=1                               −1 𝑘=1
-for some positive integer 𝑛, then the value of 𝑛 is ____________.
+$$\frac{1}{2}\int_{-1}^{1}\sum_{k=1}^{n} (y_k(x) - y_{k-1}(x))^2\, dx - \int_{-1}^{1}\sum_{k=1}^{n} (y_k(x))^2\, dx = 24,$$
+for some positive integer $n$, then the value of $n$ is ____________.
 
 ### 63
 
 answer: 0.24 to 0.26
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=0.24 to 0.26. Check figures and OCR against source.
 
 Consider the ordinary differential equation (ODE)
-4 (ln 𝑥) 𝑦 ′′ + 3 𝑦 ′ + 𝑦 = 0,     𝑥 > 1.
-If 𝑟1 and 𝑟2 are the roots of the indicial equation of the above ODE at the regular
-singular point 𝑥 = 1, then |𝑟1 − 𝑟2 | is equal to _________ (rounded off to 2 decimal
+$$4(\ln x)y'' + 3y' + y = 0, \quad x > 1.$$
+If $r_1$ and $r_2$ are the roots of the indicial equation of the above ODE at the regular
+singular point $x = 1$, then $|r_1 - r_2|$ is equal to _________ (rounded off to 2 decimal
 places).
 
 ### 64
@@ -1220,32 +1212,26 @@ places).
 answer: 0.64 to 0.70
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=0.64 to 0.70. Check figures and OCR against source.
 
-Let 𝑢(𝑥, 𝑡) be the solution of the non-homogeneous wave equation
-𝜕 2𝑢 𝜕 2𝑢
-−     = sin 𝑥 sin(2𝑡),           0 < 𝑥 < 𝜋, 𝑡 > 0
-𝜕𝑥 2 𝜕𝑡 2
-𝜕𝑢
-𝑢(𝑥, 0) = 0, 𝑎𝑛𝑑        (𝑥, 0) = 0,       𝑓𝑜𝑟 0 ≤ 𝑥 ≤ 𝜋,
-𝜕𝑡
-𝑢(0, 𝑡) = 0,       𝑢(𝜋, 𝑡) = 0,      𝑓𝑜𝑟 𝑡 ≥ 0.
-𝜋 3𝜋
-Then the value of 𝑢 ( 2 , 2 ) is ____________ (rounded off to 2 decimal places).
+Let $u(x, t)$ be the solution of the non-homogeneous wave equation
+$$\frac{\partial^2 u}{\partial x^2} - \frac{\partial^2 u}{\partial t^2} = \sin x \sin(2t), \quad 0 < x < \pi, \ t > 0$$
+$$u(x, 0) = 0, \quad \text{and} \quad \frac{\partial u}{\partial t}(x, 0) = 0, \quad \text{for } 0 \le x \le \pi,$$
+$$u(0, t) = 0, \quad u(\pi, t) = 0, \quad \text{for } t \ge 0.$$
+Then the value of $u\left(\frac{\pi}{2}, \frac{3\pi}{2}\right)$ is ____________ (rounded off to 2 decimal places).
 
 ### 65
 
 answer: 140 to 140
 type: NAT
 topics: gate/2023/mathematics
+marks: 2
+negative: 0
 note: Official key type=NAT; section=MA; marks=2; session=5; key=140 to 140. Check figures and OCR against source.
 
-Consider the Linear Programming Problem P:
-Maximize 3𝑥1 + 2𝑥2 + 5𝑥3
-subject to
-𝑥1 + 2𝑥2 + 𝑥3 ≤ 44,
-𝑥1 + 2𝑥3 ≤ 48,
-𝑥1 + 4𝑥2 ≤ 52,
-𝑥1 ≥ 0, 𝑥2 ≥ 0, 𝑥3 ≥ 0.
-The optimal value of the problem P is equal to ____________.
-END OF QUESTION PAPER
+Consider the Linear Programming Problem $\mathbf{P}$:
+$$\begin{aligned} \text{Maximize} \quad & 3x_1 + 2x_2 + 5x_3 \\ \text{subject to} \quad & x_1 + 2x_2 + x_3 \le 44, \\ & x_1 + 2x_3 \le 48, \\ & x_1 + 4x_2 \le 52, \\ & x_1 \ge 0, \ x_2 \ge 0, \ x_3 \ge 0. \end{aligned}$$
+The optimal value of the problem $\mathbf{P}$ is equal to ____________.
+

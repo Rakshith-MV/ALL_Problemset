@@ -1,4 +1,4 @@
-"""Start the site: .venv/Scripts/python run.py  ->  http://127.0.0.1:8000
+"""Start the site: .venv/Scripts/python flask_app.py  ->  http://127.0.0.1:8000
 
 Set ADMIN_TOKEN (Review screen password) and SECRET_KEY in the environment
 before letting anyone else reach the server.

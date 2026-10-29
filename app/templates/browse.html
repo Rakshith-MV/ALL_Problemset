@@ -5,7 +5,7 @@
 <div class="browse">
   <div class="page-head">
     <h1>{{ current_subject.name ~ ' · ' if current_subject }}Problem bank</h1>
-    <p class="muted">{{ items|length }} problem{{ '' if items|length == 1 else 's' }}</p>
+    <p class="muted">{{ total }} problem{{ '' if total == 1 else 's' }}</p>
   </div>
 
   {# General-aptitude questions (e.g. GATE GA) live on their own tab, never among the subject questions. #}
@@ -72,24 +72,17 @@
     {% endif %}
   {% endif %}
 
-  <ol class="problem-list">
-    {% for p in items %}
-      <li>
-        <a href="{{ url_for('main.solve', pid=p.id) }}{{ '?' ~ qs if qs }}" class="problem-card">
-          <div class="card-meta">
-            <span class="source">{{ source_label(p) }}</span>
-            {{ meta_chips(p, names) }}
-            {% if p.bookmarked %}<span class="chip bookmarked" title="Bookmarked">★ Bookmarked</span>{% endif %}
-            {% if p.solved is sameas true %}<span class="chip solved">Solved</span>{% endif %}
-            {% if p.solved is sameas false %}<span class="chip tried">Tried</span>{% endif %}
-          </div>
-          <div class="card-statement">{{ p.statement_latex|tex }}</div>
-          <div class="card-topics">
-            {% for t in p.topic_ids %}<span class="topic">{{ names.get(t, t) }}</span>{% endfor %}
-          </div>
-        </a>
-      </li>
-    {% endfor %}
+  <ol class="problem-list" id="problem-list">
+    {% include "_problem_cards.html" %}
   </ol>
+  {# The first page_size problems are rendered; the rest load page_size at a time. The link also works without JavaScript. #}
+  {% if remaining %}
+    <p class="load-more">
+      <a class="button" id="view-more" href="{{ url_for('main.browse', **more_args) }}"
+         data-url="{{ url_for('main.browse', **frag_args) }}" data-total="{{ total }}">
+        View more <span class="muted">({{ remaining }} left)</span>
+      </a>
+    </p>
+  {% endif %}
 </div>
 {% endblock %}

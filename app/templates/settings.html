@@ -38,6 +38,15 @@
       </div>
       <p class="muted small setting-help">Which side of a page shows first when you open the notebook on a problem. You can switch any time with Write / Sketch.</p>
       <div class="setting-row">
+        <span class="setting-name">Running notes open on</span>
+        <div class="choice-pills" role="radiogroup" aria-label="Running notes open on">
+          {% for value, label in choices.running_mode.items() %}
+            <label class="pill"><input type="radio" name="running_mode" value="{{ value }}" class="sr-only" {{ 'checked' if s.running_mode == value }}>{{ label }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <p class="muted small setting-help">The same for your running notes. A note that is only text opens on Text, and one that is only a sketch on Sketch pad, whatever you choose here.</p>
+      <div class="setting-row">
         <span class="setting-name">On a problem, the notebook is</span>
         <div class="choice-pills" role="radiogroup" aria-label="On a problem, the notebook is">
           {% for value, label in choices.notebook_open.items() %}
