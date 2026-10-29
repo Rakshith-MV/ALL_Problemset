@@ -19,8 +19,8 @@
 
 - id: mathematics
   name: Mathematics
-  description: TIFR GS Mathematics and PhD at CAM, plus GATE MA and the NBHM scholarship test.
-  aliases: [Maths, Math, "Mathematics (PhD at CAM)", PhD at CAM, Mathematics (CAM)]
+  description: TIFR GS Mathematics and PhD at CAM, plus GATE MA, CSIR-NET and the NBHM scholarship test.
+  aliases: [Maths, Math, "Mathematics (PhD at CAM)", PhD at CAM, Mathematics (CAM), Mathematical Sciences]
   topics:
       - id: real-analysis
         name: Real Analysis

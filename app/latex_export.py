@@ -291,7 +291,7 @@ def document(notes, title="Running notes", author=""):
     extra = list(dict.fromkeys(extra))          # two notes loading the same package load it once
     extra += environment_definitions(bodies, extra)
 
-    out = [f"% {title}, exported from Math Practice on {time.strftime('%Y-%m-%d')}.",
+    out = [f"% {title}, exported from GS Practice on {time.strftime('%Y-%m-%d')}.",
            "% Compile with pdfLaTeX, or upload this file to Overleaf. Pasted images are not included.",
            PREAMBLE + "".join(ln + "\n" for ln in extra),
            f"\\title{{{text_to_latex(title)}}}",
