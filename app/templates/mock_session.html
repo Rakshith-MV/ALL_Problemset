@@ -46,6 +46,7 @@
         <button type="button" class="secondary" id="btn-flag">Mark for review &amp; next</button>
         <button type="button" class="primary" id="btn-next">Save &amp; next</button>
         <a class="button secondary narrow-only" href="#palette">All questions</a>
+        <button type="button" class="link-button small muted shortcuts-hint" data-shortcuts title="Keyboard shortcuts (?)">Shortcuts <kbd>?</kbd></button>
       </div>
     </div>
 
@@ -53,6 +54,7 @@
       {% for sec in mock.sections %}
         <div class="palette-section">
           <h3>{{ sec.name }}</h3>
+          {% if limits.get(sec.id) %}<p class="small muted">Attempt any {{ limits[sec.id] }}: only the first {{ limits[sec.id] }} you answer are marked.</p>{% endif %}
           <div class="palette-grid">
             {% for pid in sec.problem_ids if pid in problems %}
               <button type="button" class="pal new" data-pid="{{ pid }}"
@@ -84,4 +86,5 @@
 </div>
 <script type="application/json" id="mock-state">{{ state|tojson }}</script>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/mock.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/mock.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shortcuts.js') }}"></script>{% endblock %}

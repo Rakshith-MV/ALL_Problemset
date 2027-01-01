@@ -3,19 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="settings-stamp" content="{{ settings.values()|join('|') }}">
   <title>{% block title %}GS Practice{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='katex/katex.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
-<body>
+<body{% if not session.admin %} data-beat="{{ url_for('sitestats.beat') }}"{% endif %}>
 {% block header %}
   {% set ep = request.endpoint or '' %}
   <header class="site-header">
     <div class="site-header-inner">
-      <a href="{{ url_for('main.home') }}" class="brand">GS Practice</a>
+      <a href="{{ url_for('main.home') }}" class="brand"><img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="30" height="30">GS Practice</a>
       <nav>
         <a href="{{ url_for('main.browse') }}" class="{{ 'active' if ep in ('main.browse', 'main.solve') }}">Browse</a>
         <a href="{{ url_for('main.mock_home') }}" class="{{ 'active' if ep.startswith('main.mock') }}">Mock<span class="wide-only"> exams</span></a>
+        <a href="{{ url_for('main.how_it_works') }}" class="{{ 'active' if ep == 'main.how_it_works' }}">How<span class="wide-only"> it works</span></a>
       </nav>
       {% if current_subject %}
         {# The subject everything is filtered to. A native <details>, like the account menu. #}
@@ -37,6 +40,18 @@
         </details>
       {% endif %}
       <span class="spacer"></span>
+      {% if current_user.is_authenticated %}
+        {% set unread = unread_notifications or 0 %}
+        <a href="{{ url_for('community.notifications_page') }}" class="bell{{ ' active' if ep == 'community.notifications_page' }}"
+           title="{{ (unread ~ ' new comment' ~ ('' if unread == 1 else 's') ~ ' for you') if unread else 'Notifications' }}"
+           aria-label="Notifications{{ (', ' ~ unread ~ ' unread') if unread }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          {% if unread %}<span class="bell-count">{{ unread if unread < 100 else '99+' }}</span>{% endif %}
+        </a>
+      {% endif %}
       {% if not current_user.is_authenticated %}
         <a href="{{ url_for('auth.login') }}" class="wide-only">Log in</a>
         <a href="{{ url_for('auth.signup') }}" class="button wide-only">Sign up</a>
@@ -97,7 +112,8 @@
 {% block footer %}
   <footer class="site-footer">
     {# Payment options (UPI, Ko-fi, ...) go here once they are set up. #}
-    <p>Finding this useful? Help me buy a GPU <span class="muted">(or a coffee is fine ;)</span></p>
+    <p>Finding this useful? Help me buy a GPU <span class="muted">(or a coffee is fine ;)</span>
+      <a class="support-button" href="https://razorpay.me/@venkateshrakshith" target="_blank" rel="noopener">Support ☕</a></p>
   </footer>
 {% endblock %}
 <script src="{{ url_for('static', filename='js/common.js') }}"

@@ -15,10 +15,32 @@
 </p>
 
 {% if items %}
+  {% set exams = items|map(attribute='problem.source.exam')|unique|sort %}
+  {% set topic_ids = items|map(attribute='problem.topic_ids')|sum(start=[])|unique|sort %}
+  {% set types = items|map(attribute='problem.type')|unique|sort %}
+  <div class="filters bm-filters" id="bm-filters" aria-label="Filter bookmarks">
+    <label>Exam
+      <select data-bm-filter="exam"><option value="">All exams</option>
+        {% for v in exams %}<option value="{{ v }}">{{ v }}</option>{% endfor %}</select>
+    </label>
+    <label>Topic
+      <select data-bm-filter="topic"><option value="">All topics</option>
+        {% for t in topic_ids %}<option value="{{ t }}">{{ names.get(t, t) }}</option>{% endfor %}</select>
+    </label>
+    <label>Type
+      <select data-bm-filter="type"><option value="">All types</option>
+        {% for v in types %}<option value="{{ v }}">{{ v }}</option>{% endfor %}</select>
+    </label>
+    <label>Search notes
+      <input type="search" data-bm-filter="q" placeholder="Words in your note">
+    </label>
+    <button type="button" class="link-button" id="bm-clear" hidden>Clear filters</button>
+  </div>
+  <p class="empty" id="bm-nomatch" hidden>No bookmarks match these filters.</p>
   <ol class="problem-list">
     {% for i in items %}
       {% set p = i.problem %}
-      <li class="bm-item">
+      <li class="bm-item" data-exam="{{ p.source.exam }}" data-topic="|{{ p.topic_ids|join('|') }}|" data-type="{{ p.type }}">
         <div class="bm-card">
           <a class="bm-link" href="{{ url_for('main.solve', pid=p.id) }}">
             <div class="card-meta">

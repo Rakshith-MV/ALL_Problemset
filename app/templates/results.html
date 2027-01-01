@@ -5,6 +5,7 @@
 {% set total = r.total %}
 {% set pct = ((100 * total.score / total.max)|round|int) if total.max else 0 %}
 {% set outcome_label = {'correct': 'Correct', 'wrong': 'Wrong', 'blank': 'Not answered'} %}
+{% set limited = r.by_section|selectattr('limit')|list %}
 <div class="results">
   <div class="page-head">
     <h1>{{ mock.title }}</h1>
@@ -13,7 +14,7 @@
 
   {% if mock.auto_submitted %}<div class="banner warn">Time ran out, so this mock was submitted automatically.</div>{% endif %}
   {% if not r.rules_verified %}
-    <div class="banner warn">Scores use placeholder marking rules{{ ': ' ~ r.rules_note if r.rules_note else '.' }}</div>
+    <div class="banner warn">The marking rules for this paper aren't confirmed against an official source{{ ': ' ~ r.rules_note if r.rules_note else '.' }}</div>
   {% endif %}
 
   <section class="score-row">
@@ -27,7 +28,7 @@
     <div class="stat"><span class="stat-value">{{ used|duration }}</span><span class="stat-label">Time used</span></div>
   </section>
 
-  {% if r.by_section|length > 1 %}
+  {% if r.by_section|length > 1 or limited %}
     <section>
       <h2>By section</h2>
       <div class="table-wrap">
@@ -41,6 +42,10 @@
           </tbody>
         </table>
       </div>
+      {% for s in limited %}
+        <p class="muted small">{{ s.name }}: attempt any {{ s.limit }}, and only the first {{ s.limit }} questions you answered are marked
+          (the paper's own rule){% if s.extra %}; {{ s.extra }} more {{ 'answer was' if s.extra == 1 else 'answers were' }} not counted{% endif %}.</p>
+      {% endfor %}
     </section>
   {% endif %}
 
@@ -92,7 +97,7 @@
               <span>{{ sec.name if sec else q.section }} · Q{{ n }}</span>
               <span class="muted small">{{ p.source.exam }} {{ p.source.year }} {{ p.source.section }}{{ p.source.number }}</span>
               <span class="spacer"></span>
-              <span class="small">{{ outcome_label[q.outcome] }}</span>
+              <span class="small">{{ 'Answered, not counted' if q.extra else outcome_label[q.outcome] }}</span>
               <span class="small marks">{{ ('+' if q.marks > 0 else '') ~ ('%g'|format(q.marks)) }}</span>
               <span class="small muted">{{ q.time_sec|duration }}</span>
             </summary>

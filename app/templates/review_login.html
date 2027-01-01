@@ -3,9 +3,9 @@
 {% block content %}
 <form class="token-gate" method="post">
   <h1>Review</h1>
-  <p>The Review screen is for the site owner. Enter the admin token (the <code>ADMIN_TOKEN</code> environment variable on the server; <code>dev</code> by default).</p>
+  <p>Enter passcode to login.</p>
   {% if error %}<div class="banner error">{{ error }}</div>{% endif %}
-  <input type="password" name="token" aria-label="Admin token" autofocus required>
+  <input type="password" name="token" aria-label="Passcode" placeholder="Passcode" autofocus required>
   <button class="primary" type="submit">Continue</button>
 </form>
 {% endblock %}

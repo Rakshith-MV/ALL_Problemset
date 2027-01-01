@@ -103,6 +103,41 @@
     });
   }
 
+  // Bookmarks screen: filter rows by exam, topic, type and words in the note.
+  var filterBar = document.getElementById("bm-filters");
+  function applyFilters() {
+    if (!filterBar) return;
+    var want = {};
+    filterBar.querySelectorAll("[data-bm-filter]").forEach(function (el) {
+      want[el.dataset.bmFilter] = el.value.trim().toLowerCase();
+    });
+    var shown = 0, rows = document.querySelectorAll(".bm-item");
+    rows.forEach(function (row) {
+      var ok = ["exam", "type"].every(function (k) {
+        return !want[k] || row.dataset[k].toLowerCase() === want[k];
+      });
+      if (ok && want.topic) ok = row.dataset.topic.toLowerCase().indexOf("|" + want.topic + "|") !== -1;
+      if (ok && want.q) {
+        var ta = row.querySelector("textarea");
+        ok = (ta ? ta.value : "").toLowerCase().indexOf(want.q) !== -1;
+      }
+      row.hidden = !ok;
+      if (ok) shown++;
+    });
+    var active = Object.keys(want).some(function (k) { return want[k]; });
+    document.getElementById("bm-clear").hidden = !active;
+    document.getElementById("bm-nomatch").hidden = shown > 0 || !rows.length;
+    var count = document.getElementById("bm-count");
+    if (count) count.textContent = active ? shown + " of " + rows.length : rows.length;
+  }
+  if (filterBar) {
+    filterBar.addEventListener("input", applyFilters);
+    document.getElementById("bm-clear").addEventListener("click", function () {
+      filterBar.querySelectorAll("[data-bm-filter]").forEach(function (el) { el.value = ""; });
+      applyFilters();
+    });
+  }
+
   // Bookmarks screen: remove a bookmark and its row.
   document.querySelectorAll("[data-bm-remove]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -121,7 +156,8 @@
           list.remove();
         }
         var count = document.getElementById("bm-count");
-        if (count) count.textContent = document.querySelectorAll(".bm-item").length;
+        applyFilters();
+        if (count && !filterBar) count.textContent = document.querySelectorAll(".bm-item").length;
       }).catch(function (err) {
         btn.disabled = false;
         window.alert(err.message);

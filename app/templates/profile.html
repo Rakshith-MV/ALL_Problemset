@@ -7,6 +7,13 @@
     <h1>{{ current_user.name or current_user.email }}</h1>
     {% if current_subject %}<p class="muted">{{ current_subject.name }}</p>{% endif %}
   </div>
+  {% if not current_user.password_hash %}
+    <p class="small muted">You sign in with Google.
+      <a href="{{ url_for('auth.setup', next=url_for('auth.profile')) }}">Set a password</a>
+      to also log in with your email.</p>
+  {% else %}
+    <p class="small muted"><a href="{{ url_for('auth.change_password') }}">Change password</a></p>
+  {% endif %}
 
   {% if not insights %}
     <p class="empty">No {{ current_subject.name ~ ' ' if current_subject }}practice yet while logged in. Solve some problems or take a mock to see your analysis here.
@@ -25,19 +32,30 @@
       </p>
     {% endif %}
 
+    {% if exams %}
+      <details class="fold" id="by-exam">
+        <summary><h2>By exam</h2></summary>
+        <div class="subject-grid">
+          {% for e in exams %}
+            {{ progress_card(e, e.name, url_for('main.browse', exam=e.id)) }}
+          {% endfor %}
+        </div>
+      </details>
+    {% endif %}
+
     {% if subjects %}
-      <section>
-        <h2>By area</h2>
+      <details class="fold" id="by-subject">
+        <summary><h2>By area</h2></summary>
         <div class="subject-grid">
           {% for s in subjects %}
             {{ progress_card(s, s.name, url_for('main.browse', part='aptitude') if s.id == 'aptitude' else url_for('main.browse', topic=s.id)) }}
           {% endfor %}
         </div>
-      </section>
+      </details>
     {% endif %}
 
-    <section>
-      <h2>By topic</h2>
+    <details class="fold" id="by-topic">
+      <summary><h2>By topic</h2></summary>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Topic</th><th>Accuracy <span class="muted small">(likely range)</span></th><th>Correct / attempted</th><th>Avg time</th><th>Trend</th><th>Mastery</th></tr></thead>
@@ -67,7 +85,7 @@
           </tbody>
         </table>
       </div>
-    </section>
+    </details>
   {% endif %}
 
   {% if advice %}
@@ -86,6 +104,34 @@
       </ul>
     </section>
   {% endif %}
+
+  <details class="fold my-posts" id="my-posts">
+    <summary><h2>My posts</h2>{% if posts %} <span class="muted small">{{ posts|length }}</span>{% endif %}</summary>
+    {% if not posts %}
+      <p class="muted small">Answers and comments you post in a problem's discussion show up here.</p>
+    {% else %}
+      {% set n_answers = posts|selectattr('kind', 'equalto', 'answer')|list|length %}
+      {% set n_comments = posts|length - n_answers %}
+      <p class="muted small">{{ n_answers }} answer{{ '' if n_answers == 1 else 's' }} ·
+        {{ n_comments }} comment{{ '' if n_comments == 1 else 's' }}</p>
+      <ul class="post-list">
+        {% for p in posts %}
+          <li>
+            <div class="post-list-head">
+              <a href="{{ p.url }}">{{ p.problem }}</a>
+              <span class="chip">{{ 'Answer' if p.kind == 'answer' else 'Comment' }}</span>
+              {% if p.kind == 'answer' %}
+                <span class="muted small">{{ '%+d'|format(p.score) if p.score else '0' }} vote{{ '' if p.score|abs == 1 else 's' }} ·
+                  {{ p.replies }} comment{{ '' if p.replies == 1 else 's' }}</span>
+              {% endif %}
+              <span class="muted small">{{ p.created_at|ist }}{% if p.edited %} · edited{% endif %}</span>
+            </div>
+            <p class="post-list-body">{{ p.snippet|tex }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </details>
 
   <div class="profile-recs">
     <section>
@@ -116,4 +162,16 @@
     </section>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll("details.fold").forEach((d) => {
+    const key = "profile-open-" + d.id;
+    try { if (localStorage.getItem(key) === "1") d.open = true; } catch (e) { /* private mode */ }
+    d.addEventListener("toggle", () => {
+      try { localStorage.setItem(key, d.open ? "1" : "0"); } catch (e) { /* private mode */ }
+    });
+  });
+</script>
 {% endblock %}

@@ -20,6 +20,7 @@
     try { var v = localStorage.getItem(OPEN_KEY); return v === null ? null : v === "1"; } catch (e) { return null; }
   }
   function setOpen(open, remember) {
+    if (!open && panel.classList.contains("nb-full")) setFull(false);
     if (layout) layout.classList.toggle("notebook-open", open);
     panel.hidden = !open;
     if (toggle) toggle.setAttribute("aria-pressed", open ? "true" : "false");
@@ -30,6 +31,7 @@
   var handle = document.getElementById("nb-resize");
   if (handle) handle.hidden = false;      // CSS hides it unless the panel is open beside the problem
   if (toggle) toggle.addEventListener("click", function () { setOpen(panel.hidden, true); });
+  var api_ = window.MathNotebook = { toggle: function () { setOpen(panel.hidden, true); }, newPage: null };
 
   // ------------------------------------------------------------ resizing
 
@@ -109,21 +111,35 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var tabs = $("nb-tabs"), pageEl = $("nb-page"), emptyEl = $("nb-empty"), saveEl = $("nb-save");
-  var titleIn = $("nb-title"), bodyIn = $("nb-body"), preview = $("nb-preview");
+  var titleIn = $("nb-title"), bodyIn = $("nb-body");
+  var editor = LiveEditor.create(bodyIn, {
+    placeholder: bodyIn.dataset.placeholder,
+    onChange: function (text) {
+      var p = page();
+      if (!p) return;
+      p.body = text;
+      markDirty("body");
+    },
+  });
   var canvas = $("nb-canvas"), wrap = $("nb-canvas-wrap"), imagesEl = $("nb-images"), fileIn = $("nb-file");
   var ctx = canvas.getContext("2d");
   var L = S.limits, W = L.sketchWidth;
 
   // Two sets of pages: this problem's ("problem", Solve only) and the running notes. pages and
   // current always belong to the scope on show; the other keeps its place in scopes[name].current.
-  function latest(list) {
-    var best = -1;
-    list.forEach(function (p, i) { if (best < 0 || p.updated_at > list[best].updated_at) best = i; });
-    return best;
+  var NOTE_KEY = "notebook-running-note";
+  function rememberedNote() {
+    try {
+      var id = Number(localStorage.getItem(NOTE_KEY));
+      return S.running.pages.findIndex(function (p) { return p.id === id; });
+    } catch (e) { return -1; }
+  }
+  function rememberNote(p) {
+    try { if (p) localStorage.setItem(NOTE_KEY, p.id); else localStorage.removeItem(NOTE_KEY); } catch (e) { /* private mode */ }
   }
   var scopes = {
     problem: S.pages ? { pages: S.pages, createUrl: S.createUrl, limit: L.pages, current: S.pages.length ? 0 : -1 } : null,
-    running: { pages: S.running.pages, createUrl: S.running.createUrl, limit: S.running.limit, current: latest(S.running.pages) },
+    running: { pages: S.running.pages, createUrl: S.running.createUrl, limit: S.running.limit, current: rememberedNote() },
   };
   // Each kind of note has its own side to open on (Settings): problem pages and running notes.
   if (scopes.problem) scopes.problem.mode = prefs.mode === "sketch" ? "sketch" : "write";
@@ -140,7 +156,7 @@
   var tool = { kind: "pen", color: "ink", width: 3 };
   var undoStack = [], redoStack = [];
 
-  function page() { return current >= 0 ? pages[current] : null; }
+  function page() { return current >= 0 && !pages[current].stub ? pages[current] : null; }
   function findPage(id) {
     var all = scopes.running.pages.concat(scopes.problem ? scopes.problem.pages : []);
     return all.find(function (x) { return x.id === id; });
@@ -236,22 +252,127 @@
   });
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
 
+  // ------------------------------------------------------------ full screen
+
+  var fullBtn = $("nb-full");
+  function setFull(on) {
+    panel.classList.toggle("nb-full", on);
+    document.body.classList.toggle("nb-fullscreen", on);
+    fullBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    var label = on ? "Exit full screen (Esc)" : "Full screen";
+    fullBtn.title = label;
+    fullBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+    if (!on && typeof unpeek === "function") unpeek();
+    if (mode === "sketch") layoutCanvas();
+  }
+  fullBtn.addEventListener("click", function () { setFull(!panel.classList.contains("nb-full")); });
+
+  var peekBtn = $("nb-peek"), peekBox = null, peekPinned = false, peekDownAt = 0, peekSwallowUp = false;
+  function pageOptions() {
+    return document.querySelector("[data-answer-form] .options") ||
+           document.querySelector(".options:not(.print-options)");
+  }
+  function realOptionInputs() { var o = pageOptions(); return o ? o.querySelectorAll("input") : []; }
+  function syncPeekOptions() {
+    if (!peekBox) return;
+    var real = realOptionInputs();
+    Array.prototype.forEach.call(peekBox.querySelectorAll(".option"), function (el, i) {
+      el.classList.toggle("picked", !!(real[i] && real[i].checked));
+    });
+  }
+  function unpeek() {
+    peekPinned = false;
+    if (peekBox) { peekBox.hidden = true; peekBox.classList.remove("pinned"); }
+  }
+  function peek() {
+    var src = document.querySelector(".statement");
+    if (!src) return;
+    if (!peekBox) {
+      peekBox = document.createElement("div");
+      peekBox.className = "nb-peek";
+      peekBox.setAttribute("role", "note");
+      peekBox.addEventListener("click", function (e) {
+        var opt = e.target.closest && e.target.closest(".option");
+        if (!opt || !peekPinned) return;
+        var i = Array.prototype.indexOf.call(peekBox.querySelectorAll(".option"), opt);
+        var input = realOptionInputs()[i];
+        if (input && !input.disabled) { input.click(); syncPeekOptions(); }
+      });
+      panel.appendChild(peekBox);
+    }
+    peekBox.innerHTML = src.innerHTML;
+    var opts = pageOptions();
+    if (opts && !panel.contains(opts)) {
+      var copy = opts.cloneNode(true);
+      Array.prototype.forEach.call(copy.querySelectorAll("input, .option-tag"), function (n) { n.remove(); });
+      copy.classList.add("nb-peek-options");
+      peekBox.appendChild(copy);
+      syncPeekOptions();
+    }
+    peekBox.hidden = false;
+  }
+  if (peekBtn) {
+    peekBtn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      if (peekPinned) { unpeek(); peekSwallowUp = true; return; }
+      peekDownAt = Date.now();
+      peek();
+    });
+    peekBtn.addEventListener("pointerup", function () {
+      if (peekSwallowUp) { peekSwallowUp = false; return; }
+      if (Date.now() - peekDownAt < 350 && peekBox && !peekBox.hidden) {
+        peekPinned = true; peekBox.classList.add("pinned");
+      } else unpeek();
+    });
+    ["pointercancel", "pointerleave", "blur"].forEach(function (ev) {
+      peekBtn.addEventListener(ev, function () { if (!peekPinned) unpeek(); });
+    });
+    peekBtn.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat && !peekPinned) peek(); } });
+    peekBtn.addEventListener("keyup", function () { if (!peekPinned) unpeek(); });
+    peekBtn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !panel.classList.contains("nb-full")) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) || sel.length) return;
+    setFull(false);
+  });
+
   // ------------------------------------------------------------ pages and tabs
 
+  var runPick = $("nb-running-pick"), runSelect = $("nb-running-select"), runAdd = $("nb-running-add");
   var findIn = $("nb-find"), countEl = $("nb-running-count"), fromEl = $("nb-from"), printLink = $("nb-print");
   var problemPrintHref = printLink ? printLink.getAttribute("href") : "";
-  var problemPlaceholder = bodyIn.placeholder;
-  var FIND_FROM = 6;               // "Find a note" appears once there are this many running notes
+  var problemPlaceholder = bodyIn.dataset.placeholder;
+  var FIND_FROM = 6;
 
   function matchesFind(p) {
     var q = findIn.hidden ? "" : findIn.value.trim().toLowerCase();
-    return !q || (p.title + "\n" + p.body).toLowerCase().indexOf(q) >= 0;
+    return !q || (p.title || "Untitled").toLowerCase().indexOf(q) >= 0;
+  }
+
+  function renderRunningPicker() {
+    runSelect.innerHTML = "";
+    if (current < 0) {
+      var ph = new Option(pages.length ? "Choose a note…" : "No notes yet", "");
+      ph.disabled = !pages.length;
+      runSelect.appendChild(ph);
+    }
+    pages.forEach(function (p, i) {
+      if (i !== current && !matchesFind(p)) return;
+      runSelect.appendChild(new Option(p.title || "Untitled", String(i)));
+    });
+    runSelect.value = current >= 0 ? String(current) : "";
+    runSelect.disabled = !pages.length;
+    runAdd.disabled = pages.length >= scopes.running.limit;
   }
 
   function renderTabs() {
     tabs.innerHTML = "";
     if (countEl) countEl.textContent = scopes.running.pages.length ? "(" + scopes.running.pages.length + ")" : "";
     findIn.hidden = scope !== "running" || scopes.running.pages.length < FIND_FROM;
+    tabs.hidden = scope === "running";
+    runPick.hidden = scope !== "running";
+    if (scope === "running") { renderRunningPicker(); return; }
     pages.forEach(function (p, i) {
       if (i !== current && !matchesFind(p)) return;
       var b = document.createElement("button");
@@ -278,25 +399,41 @@
   function select(i) {
     if (i !== current) flush();
     current = i;
+    if (scope === "running") rememberNote(i >= 0 ? pages[i] : null);
     undoStack = []; redoStack = [];
     forgetSelection();
     renderTabs();
+    var raw = current >= 0 ? pages[current] : null;
+    if (raw && raw.stub) { loadNote(raw); return; }
     var p = page();
     emptyEl.hidden = !!p;
     pageEl.hidden = !p;
     paintLinks();
     if (!p) return;
     titleIn.value = p.title;
-    bodyIn.value = p.body;
+    editor.setValue(p.body);
     renderFrom(p);
-    renderPreview();
     renderImages();
-    // A page that is only a sketch opens on Sketch, one that is only text on Write, an empty one on
-    // the side chosen in Settings; one with both stays on the side in use.
     var hasInk = !!(p.sketch && p.sketch.strokes && p.sketch.strokes.length), hasText = /\S/.test(p.body);
     var want = hasInk ? (hasText ? mode : "sketch") : hasText ? "write" : scopes[scope].mode;
     if (want !== mode) setMode(want);
     else if (mode === "sketch") layoutCanvas();
+  }
+
+  function loadNote(stub) {
+    emptyEl.hidden = pageEl.hidden = true;
+    paintLinks();
+    setStatus("Loading…");
+    api("GET", S.pageBase + stub.id).then(function (res) {
+      Object.assign(stub, res.page);
+      delete stub.stub;
+      if (pages[current] !== stub) return;
+      setStatus(Object.keys(dirty).length ? "Unsaved…" : "Saved");
+      select(current);
+    }).catch(function (err) {
+      setStatus(err.message, "offline");
+      if (pages[current] === stub) { current = -1; renderTabs(); emptyEl.hidden = false; }
+    });
   }
 
   // Where a running note was started, linked unless it is the problem on screen.
@@ -318,7 +455,7 @@
       if (scope === inScope) {
         findIn.value = "";
         select(list.length - 1);
-        (mode === "write" ? bodyIn : titleIn).focus();
+        (mode === "write" ? editor : titleIn).focus();
       } else {
         scopes[inScope].current = list.length - 1;
         renderTabs();
@@ -349,7 +486,7 @@
     panel.querySelectorAll("[data-nb-empty]").forEach(function (el) { el.hidden = el.dataset.nbEmpty !== scope; });
     $("nb-start").textContent = running ? "Start a note" : "Start a page";
     $("nb-delete").textContent = running ? "Delete note" : "Delete page";
-    bodyIn.placeholder = running ? bodyIn.dataset.runningPlaceholder : problemPlaceholder;
+    editor.setPlaceholder(running ? bodyIn.dataset.runningPlaceholder : problemPlaceholder);
     tabs.setAttribute("aria-label", running ? "Running notes" : "Pages");
   }
 
@@ -387,6 +524,8 @@
   panel.querySelectorAll("[data-nb-scope]").forEach(function (b) {
     b.addEventListener("click", function () { setScope(b.dataset.nbScope); });
   });
+  runSelect.addEventListener("change", function () { if (runSelect.value !== "") select(Number(runSelect.value)); });
+  runAdd.addEventListener("click", createPage);
   findIn.addEventListener("input", renderTabs);
   findIn.addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
@@ -405,8 +544,9 @@
     api("DELETE", S.pageBase + p.id).then(function () {
       var i = list.indexOf(p);
       if (i >= 0) list.splice(i, 1);
-      if (scope === inScope) select(Math.min(current, list.length - 1));
-      else { scopes[inScope].current = Math.min(scopes[inScope].current, list.length - 1); renderTabs(); }
+      var next = inScope === "running" ? -1 : Math.min(inScope === scope ? current : scopes[inScope].current, list.length - 1);
+      if (scope === inScope) select(next);
+      else { scopes[inScope].current = next; renderTabs(); }
       setStatus("Deleted");
     }).catch(function (err) { setStatus(err.message, "offline"); });
   });
@@ -414,28 +554,13 @@
   titleIn.addEventListener("input", function () {
     var p = page();
     p.title = titleIn.value;
-    var tab = tabs.querySelector('[data-i="' + current + '"]');
+    var tab = scope === "running" ? runSelect.selectedOptions[0] : tabs.querySelector('[data-i="' + current + '"]');
     if (tab) tab.textContent = p.title || "Untitled";
     markDirty("title");
   });
-  titleIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); bodyIn.focus(); } });
+  titleIn.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); editor.focus(); } });
 
   // ------------------------------------------------------------ write mode
-
-  var previewTimer = null;
-  function renderPreview() {
-    var src = bodyIn.value;
-    preview.hidden = !/\$/.test(src);       // plain text needs no preview
-    if (preview.hidden) return;
-    preview.innerHTML = window.MathPractice.texToHtml(src);
-    window.MathPractice.renderMath(preview);
-  }
-  bodyIn.addEventListener("input", function () {
-    page().body = bodyIn.value;
-    markDirty("body");
-    clearTimeout(previewTimer);
-    previewTimer = setTimeout(renderPreview, 250);
-  });
 
   panel.querySelectorAll("[data-nb-mode]").forEach(function (b) {
     b.addEventListener("click", function () { setMode(b.dataset.nbMode); });
@@ -905,6 +1030,7 @@
     if (e.type === "pointerup" && e.pointerType === "mouse") updateCursor(e);
     else hideGhost();
   }
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   canvas.addEventListener("pointerup", endStroke);
   canvas.addEventListener("pointercancel", endStroke);
   canvas.addEventListener("pointerleave", function () { if (!erasing) hideGhost(); });
@@ -953,7 +1079,18 @@
       });
     });
   });
-  $("nb-width").addEventListener("change", function (e) { tool.width = Number(e.target.value); });
+  var WIDTH_PEN_KEY = "nb-pen-width", widthSelect = $("nb-width");
+  try {
+    var savedPen = localStorage.getItem(WIDTH_PEN_KEY);
+    if (savedPen && widthSelect.querySelector('option[value="' + savedPen + '"]')) {
+      widthSelect.value = savedPen;
+      tool.width = Number(savedPen);
+    }
+  } catch (e) { /* private mode */ }
+  widthSelect.addEventListener("change", function (e) {
+    tool.width = Number(e.target.value);
+    try { localStorage.setItem(WIDTH_PEN_KEY, e.target.value); } catch (err) { /* private mode */ }
+  });
 
   document.addEventListener("keydown", function (e) {
     if (mode !== "sketch" || panel.hidden || !page()) return;
@@ -1088,6 +1225,11 @@
   // ------------------------------------------------------------ start
 
   onShow = function () { if (mode === "sketch") layoutCanvas(); };
+  api_.newPage = function () {
+    if (panel.hidden) setOpen(true, true);
+    if (pages.length >= scopes[scope].limit) { setStatus(scope === "running" ? "No room for another note" : "No room for another page", "offline"); return; }
+    createPage();
+  };
   setMode(scopes[scope].mode);
   paintScope();
   select(current);

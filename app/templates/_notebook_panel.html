@@ -1,8 +1,10 @@
-{% from "_macros.html" import eraser_icon, lasso_icon %}
+{% from "_macros.html" import eraser_icon, lasso_icon, print_icon, fullscreen_icons %}
 {# The notebook panel (static/js/notebook.js, app/notes.py). On Solve it sits beside the problem and
    switches between this problem's pages and the running notes; on the Notebook screen (embedded)
    it holds the running notes only. #}
-<aside class="notebook{{ ' notebook-embedded' if embedded }}" id="notebook" aria-label="{{ 'Running notes' if embedded else 'Notebook' }}" {{ 'hidden' if not embedded }}>
+{% set lines = settings.sketch_lines %}
+<aside class="notebook{{ ' notebook-embedded' if embedded }}" id="notebook" aria-label="{{ 'Running notes' if embedded else 'Notebook' }}" {{ 'hidden' if not embedded }}
+       {% if lines == 'none' %}data-lines="none"{% else %}style="--nb-line: {{ lines }}px"{% endif %}>
   <div class="nb-head">
     <h2>{{ 'Running notes' if embedded else 'Notebook' }}</h2>
     <span class="save-state" id="nb-save" aria-live="polite"></span>
@@ -10,13 +12,18 @@
     {% if notebook.loggedIn %}
       {# notebook.js points these at the note on screen (or, for Print, this problem's pages). All the
          running notes at once: the print view's Running notes. #}
-      <a class="small" id="nb-print" target="_blank" rel="noopener"
+      <a class="nb-icon-btn" id="nb-print" target="_blank" rel="noopener" title="Print" aria-label="Print"
          href="{{ url_for('notes.print_view', source='running') if embedded else url_for('notes.print_view', problem=p.id) }}"
-         data-running-href="{{ url_for('notes.print_view', source='running') }}">Print</a>
+         data-running-href="{{ url_for('notes.print_view', source='running') }}">{{ print_icon() }}</a>
       <a class="small" id="nb-tex" href="{{ url_for('notes.running_tex') }}" hidden
          title="Download this note as a LaTeX file, sketches as TikZ (pasted images are left out)">LaTeX</a>
       <a class="small" id="nb-overleaf" href="{{ url_for('notes.running_overleaf') }}" target="_blank" rel="noopener" hidden
          title="Open this note as a new Overleaf project (sends it to overleaf.com)">Overleaf</a>
+      {% if not embedded %}
+        <button type="button" class="nb-peek-btn" id="nb-peek" title="Hold to see the question" aria-label="Hold to see the question">Question</button>
+      {% endif %}
+      <button type="button" class="nb-icon-btn" id="nb-full" aria-pressed="false"
+              title="Full screen (Esc to leave)" aria-label="Full screen">{{ fullscreen_icons() }}</button>
     {% endif %}
     {% if not embedded %}
       <button type="button" class="link-button" data-nb-close aria-label="Close notebook">✕</button>
@@ -36,6 +43,10 @@
     {% endif %}
     <input type="search" id="nb-find" placeholder="Find a note…" aria-label="Find a running note" hidden>
     <div class="nb-tabs" id="nb-tabs" role="tablist" aria-label="Pages"></div>
+    <div class="nb-running-pick" id="nb-running-pick" hidden>
+      <select id="nb-running-select" aria-label="Running note"></select>
+      <button type="button" id="nb-running-add" class="nb-add" title="New note" aria-label="New note">+</button>
+    </div>
 
     <div id="nb-empty" class="nb-empty">
       <p class="muted" data-nb-empty="problem">No pages yet. Type your working, sketch a diagram, or paste a photo of your rough work.</p>
@@ -55,10 +66,25 @@
       <p class="nb-from muted small" id="nb-from" hidden></p>
 
       <section data-nb-pane="write">
-        <textarea id="nb-body" rows="10" aria-label="Notes"
-                  placeholder="Working, ideas, where you got stuck… Use $x^2$ for maths. Paste or drop an image to attach it."
-                  data-running-placeholder="The result, in your words. Use $x^2$ for inline maths and $$\sum_n a_n$$ for a display."></textarea>
-        <div class="nb-preview statement" id="nb-preview" hidden></div>
+        <div id="nb-body" class="nb-live" role="group" aria-label="Notes"
+             data-placeholder="Working, ideas, where you got stuck… Use $x^2$ for maths. Paste or drop an image to attach it."
+             data-running-placeholder="The result, in your words. Use $x^2$ for inline maths and $$\sum_n a_n$$ for a display."></div>
+        <details class="nb-help small">
+          <summary>Maths shortcuts</summary>
+          <p class="muted">Use these inside <code>$…$</code> or <code>$$…$$</code>.</p>
+          <table>
+            <tr><td><code>\C \R \N \Z \Q \F</code></td><td>number sets ℂ ℝ ℕ ℤ ℚ 𝔽; <code>\Rn{3}</code> is ℝ³</td></tr>
+            <tr><td><code>\abs{x} \norm{v}</code></td><td>|x|, ‖v‖, sized to fit</td></tr>
+            <tr><td><code>\set{…} \floor{x} \ceil{x}</code></td><td>braces, ⌊x⌋, ⌈x⌉</td></tr>
+            <tr><td><code>\ip{u}{v}</code></td><td>⟨u, v⟩</td></tr>
+            <tr><td><code>\conj{z} \Re \Im \Arg \cis</code></td><td>conjugate, Re, Im, Arg, cis</td></tr>
+            <tr><td><code>\ii \ee \dd</code></td><td>upright i, e, d</td></tr>
+            <tr><td><code>\dv{y}{x} \pd{f}{x}</code></td><td>dy/dx, ∂f/∂x as fractions</td></tr>
+            <tr><td><code>\eps \inv \T</code></td><td>ε, ⁻¹, ᵀ</td></tr>
+            <tr><td><code>\tr \rank \sgn \lcm \im \span \id</code></td><td>operator names</td></tr>
+            <tr><td><code>\Var \Cov \E \Hom \Aut</code></td><td>variance, covariance, 𝔼, Hom, Aut</td></tr>
+          </table>
+        </details>
       </section>
 
       <section data-nb-pane="sketch" hidden>

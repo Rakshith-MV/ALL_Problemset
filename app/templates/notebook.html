@@ -11,7 +11,11 @@
   {% endif %}
 </div>
 
-{% with embedded = true %}{% include "_notebook_panel.html" %}{% endwith %}
+{% set n_running = notebook.running.pages|length if notebook.loggedIn else 0 %}
+<details class="running-dropdown" id="running-dropdown">
+  <summary class="button secondary">Running notes{% if n_running %} <span class="muted">({{ n_running }})</span>{% endif %}</summary>
+  {% with embedded = true %}{% include "_notebook_panel.html" %}{% endwith %}
+</details>
 
 {% if not has_anything %}
   <p class="empty">Nothing here yet. Open any problem and use the <strong>Notebook</strong> button beside it to start a page — problems you check answers on will show up here too.</p>
@@ -86,7 +90,7 @@
                   {% if e.sketched %}<span class="chip">Sketch</span>{% endif %}
                   {% if e.images %}<span class="chip">{{ e.images }} image{{ 's' if e.images != 1 }}</span>{% endif %}
                   <span class="spacer"></span>
-                  <span class="muted small">Updated {{ e.updated_at[:16] }} UTC</span>
+                  <span class="muted small">Updated {{ e.updated_at|ist }}</span>
                 </div>
                 {% if e.snippet %}<div class="card-statement nb-snippet">{{ e.snippet|tex }}</div>{% endif %}
               </a>
@@ -113,7 +117,24 @@
 {% endif %}
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/notebook.js') }}"></script>
+<script>
+  (function () {
+    var dd = document.getElementById("running-dropdown");
+    if (!dd) return;
+    var scripts = ["{{ url_for('static', filename='js/live_editor.js') }}",
+                   "{{ url_for('static', filename='js/notebook.js') }}"];
+    dd.addEventListener("toggle", function () {
+      if (!dd.open || dd.dataset.loaded) return;
+      dd.dataset.loaded = "1";
+      scripts.forEach(function (src) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.async = false;
+        document.body.appendChild(s);
+      });
+    });
+  })();
+</script>
 <script>
   // Ticking: a problem can be listed twice (attempted and in notes), so boxes with the
   // same value stay in step and the count is of distinct problems.

@@ -139,6 +139,26 @@ def start_mock(client, **form):
     return resp.headers["Location"].rsplit("/", 1)[1]
 
 
+def google_signup(client, app, email, name="Test", password=None):
+    """Sign up (or in) through a stubbed Google OAuth, then finish the setup page."""
+    profile = {"sub": "sub-" + email.lower(), "email": email, "name": name}
+
+    class FakeGoogle:
+        def authorize_access_token(self):
+            return {"userinfo": profile}
+
+    class FakeOAuth:
+        google = FakeGoogle()
+
+    app.extensions["google_oauth"] = FakeOAuth()
+    resp = client.get("/auth/login/google/callback")
+    assert resp.status_code == 302
+    data = {"name": name or "Test"}
+    if password:
+        data.update(password=password, confirm=password)
+    return client.post("/auth/setup", data=data)
+
+
 # ---------------------------------------------------------------- source files and templates
 
 @pytest.mark.parametrize("paper_id", sorted(KEYS))
@@ -297,7 +317,7 @@ def test_mock_replay_scores_hand_computed(client, app):
     assert (total["correct"], total["wrong"], total["blank"]) == (22, 7, 11)
     assert total["time_sec"] == 60 * 29
     page = html(client.get(f"/mock/{mid}/result"))
-    assert "47<span" in page and "placeholder marking rules" in page
+    assert "47<span" in page and "aren't confirmed against an official source" in page
     assert client.post(f"/mock/{mid}/state", json={"responses": {}}).status_code == 409
     assert client.get(f"/mock/{mid}").headers["Location"].endswith("/result")
 
@@ -1694,13 +1714,13 @@ def test_subject_progress_rings_and_first_vs_latest(app):
         assert s["rings"]["solved"] == pytest.approx(4 / s["total"])
         assert s["avg_time_sec"] == pytest.approx(200)
         assert s["rings"]["speed"] == pytest.approx(min(1, s["budget_sec"] / 200))
-        assert s["accuracy_change"] == {"first": 0.0, "latest": 1.0, "n": 4}
-        assert s["time_change"] == {"first": 300, "latest": 100, "n": 4}
+        assert s["accuracy_change"] == {"overall": 0.5, "latest": 1.0, "n": 4}
+        assert s["time_change"] == {"overall": 200, "latest": 100, "n": 4}
         assert [b["mean"] for b in s["accuracy_series"]] == [0.0, 1.0]
         assert overall["answers"] == 8
 
     page = html(c.get("/auth/profile"))
-    assert "By area" in page and "Linear Algebra" in page and "+100 pts" in page and "3:20 faster" in page
+    assert "By area" in page and "Linear Algebra" in page and "+50 pts" in page and "1:40 faster" in page
 
 
 def test_gate_questions_keep_their_topics_but_the_drop_down_hides_them_and_orphans_are_dropped(client, app):

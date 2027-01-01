@@ -9,9 +9,9 @@
   var box = document.getElementById("q-timer");
   var text = document.getElementById("q-timer-text");
   var field = document.getElementById("q-elapsed");
-  if (!box || !text) return;
+  if (!field) return;
 
-  var limit = Number(box.dataset.limit) || 0;
+  var limit = box ? Number(box.dataset.limit) || 0 : 0;
   var active = 0;                   // milliseconds on the question so far, excluding hidden time
   var since = document.hidden ? null : Date.now();
   var stopped = false;
@@ -24,7 +24,7 @@
   }
 
   function tick() {
-    if (stopped) return;
+    if (stopped || !box || !text) return;
     var sec = Math.floor(elapsedMs() / 1000);
     text.textContent = format(sec);
     box.classList.toggle("over", limit > 0 && sec >= limit);

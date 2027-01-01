@@ -1,4 +1,4 @@
-{# Profile page pieces: three progress rings per subject and the first-vs-latest charts.
+{# Profile page pieces: three progress rings per subject and the overall-vs-latest comparison and charts.
    Data comes from analytics.subject_progress. #}
 
 {% macro ring(fill, value, label, sub='') %}
@@ -21,15 +21,15 @@
   {# kind "accuracy": higher is better; "time": lower is better. #}
   {% if cmp %}
     {% if kind == 'accuracy' %}
-      {% set diff = ((cmp.latest - cmp.first) * 100)|round|int %}
+      {% set diff = ((cmp.latest - cmp.overall) * 100)|round|int %}
       {% set better, worse = diff >= 5, diff <= -5 %}
-      <span>{{ (cmp.first * 100)|round|int }}% → <strong>{{ (cmp.latest * 100)|round|int }}%</strong></span>
+      <span>{{ (cmp.overall * 100)|round|int }}% → <strong>{{ (cmp.latest * 100)|round|int }}%</strong></span>
       <span class="chip {{ 'trend-improving' if better else ('trend-declining' if worse else 'trend-steady') }}">
         {{ '↑ +' ~ diff ~ ' pts' if better else ('↓ ' ~ diff ~ ' pts' if worse else '→ steady') }}</span>
     {% else %}
-      {% set diff = (cmp.latest - cmp.first)|round|int %}
-      {% set better, worse = diff <= -(cmp.first * 0.1), diff >= cmp.first * 0.1 %}
-      <span>{{ cmp.first|round|int|duration }} → <strong>{{ cmp.latest|round|int|duration }}</strong></span>
+      {% set diff = (cmp.latest - cmp.overall)|round|int %}
+      {% set better, worse = diff <= -(cmp.overall * 0.1), diff >= cmp.overall * 0.1 %}
+      <span>{{ cmp.overall|round|int|duration }} → <strong>{{ cmp.latest|round|int|duration }}</strong></span>
       <span class="chip {{ 'trend-improving' if better else ('trend-declining' if worse else 'trend-steady') }}">
         {{ '↑ ' ~ (-diff)|duration ~ ' faster' if better else ('↓ ' ~ diff|duration ~ ' slower' if worse else '→ steady') }}</span>
     {% endif %}
@@ -89,9 +89,9 @@
       {% endif %}
     </div>
     <dl class="compare">
-      <dt>Accuracy{% if s.accuracy_change %} <span class="muted small">first {{ s.accuracy_change.n }} vs latest {{ s.accuracy_change.n }}</span>{% endif %}</dt>
+      <dt>Accuracy{% if s.accuracy_change %} <span class="muted small">overall vs last {{ s.accuracy_change.n }}</span>{% endif %}</dt>
       <dd>{{ change(s.accuracy_change, 'accuracy') }}</dd>
-      <dt>Time per question{% if s.time_change %} <span class="muted small">first {{ s.time_change.n }} vs latest {{ s.time_change.n }}</span>{% endif %}</dt>
+      <dt>Time per question{% if s.time_change %} <span class="muted small">overall vs last {{ s.time_change.n }}</span>{% endif %}</dt>
       <dd>{{ change(s.time_change, 'time') }}</dd>
     </dl>
     {% for n in s.pace_notes %}

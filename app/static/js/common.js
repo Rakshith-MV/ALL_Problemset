@@ -19,6 +19,22 @@
     document.head.appendChild(s);
   }
 
+  var MACROS = {
+    "\\C": "\\mathbb{C}", "\\R": "\\mathbb{R}", "\\N": "\\mathbb{N}", "\\Z": "\\mathbb{Z}",
+    "\\Q": "\\mathbb{Q}", "\\F": "\\mathbb{F}", "\\E": "\\mathbb{E}", "\\Rn": "\\mathbb{R}^{#1}",
+    "\\abs": "\\left|#1\\right|", "\\norm": "\\left\\|#1\\right\\|", "\\set": "\\left\\{#1\\right\\}",
+    "\\floor": "\\left\\lfloor #1\\right\\rfloor", "\\ceil": "\\left\\lceil #1\\right\\rceil",
+    "\\ip": "\\left\\langle #1,#2\\right\\rangle",
+    "\\conj": "\\overline{#1}", "\\Re": "\\operatorname{Re}", "\\Im": "\\operatorname{Im}",
+    "\\Arg": "\\operatorname{Arg}", "\\cis": "\\operatorname{cis}", "\\ii": "\\mathrm{i}", "\\ee": "\\mathrm{e}",
+    "\\dd": "\\mathrm{d}", "\\dv": "\\frac{\\mathrm{d}#1}{\\mathrm{d}#2}", "\\pd": "\\frac{\\partial #1}{\\partial #2}",
+    "\\eps": "\\varepsilon", "\\inv": "^{-1}", "\\T": "^{\\top}", "\\tr": "\\operatorname{tr}",
+    "\\rank": "\\operatorname{rank}", "\\sgn": "\\operatorname{sgn}", "\\lcm": "\\operatorname{lcm}",
+    "\\Var": "\\operatorname{Var}", "\\Cov": "\\operatorname{Cov}", "\\id": "\\operatorname{id}",
+    "\\im": "\\operatorname{im}", "\\span": "\\operatorname{span}", "\\Hom": "\\operatorname{Hom}",
+    "\\Aut": "\\operatorname{Aut}",
+  };
+
   function renderMath(root) {
     var pending = (root || document).querySelectorAll(".math:not([data-rendered])");
     if (!pending.length) return;
@@ -30,6 +46,7 @@
       try {
         katex.render(el.textContent, el, {
           displayMode: el.dataset.display === "1", throwOnError: false, output: "html",
+          macros: Object.assign({}, MACROS),
         });
       } catch (e) {
         el.classList.add("katex-error");
@@ -46,21 +63,33 @@
   function textHtml(s) {
     return escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
   }
-  function texToHtml(src) {
+  function texToHtml(src, offsets) {
     var out = [], last = 0, m;
+    function text(from, to) {
+      var html = textHtml(src.slice(from, to));
+      return offsets && to > from ? '<span class="tx" data-o="' + from + '">' + html + "</span>" : html;
+    }
+    src = src || "";
     MATH_RE.lastIndex = 0;
-    while ((m = MATH_RE.exec(src || ""))) {
-      out.push(textHtml(src.slice(last, m.index)));
+    while ((m = MATH_RE.exec(src))) {
+      out.push(text(last, m.index));
       var display = m[1] !== undefined;
-      out.push('<span class="math" data-display="' + (display ? 1 : 0) + '">' +
+      out.push('<span class="math" data-display="' + (display ? 1 : 0) + '"' +
+               (offsets ? ' data-o="' + m.index + '" data-e="' + (m.index + m[0].length) + '"' : "") + ">" +
                escapeHtml(display ? m[1] : m[2]) + "</span>");
       last = m.index + m[0].length;
     }
-    out.push(textHtml((src || "").slice(last)));
+    out.push(text(last, src.length));
     return out.join("");
   }
 
-  window.MathPractice = { renderMath: renderMath, texToHtml: texToHtml };
+  function mathSpans(src) {
+    var re = new RegExp(MATH_RE.source, "g"), out = [], m;
+    while ((m = re.exec(src || ""))) out.push([m.index, m.index + m[0].length]);
+    return out;
+  }
+
+  window.MathPractice = { renderMath: renderMath, texToHtml: texToHtml, mathSpans: mathSpans };
 
   document.addEventListener("DOMContentLoaded", function () {
     renderMath(document);
@@ -95,7 +124,7 @@
           var panel = box.querySelector(".multi-panel");
           panel.classList.remove("align-right");
           if (panel.getBoundingClientRect().right > document.documentElement.clientWidth - 8) panel.classList.add("align-right");
-        } else if (dirty) box.closest("form").submit();
+        } else if (dirty && !box.hasAttribute("data-stay")) box.closest("form").submit();
       });
       box.addEventListener("keydown", function (e) {
         if (e.key === "Escape") { box.open = false; summary.focus(); }
@@ -154,6 +183,8 @@
         var target = document.getElementById(btn.dataset.reveal);
         if (target) { target.hidden = false; renderMath(target); }
         btn.hidden = true;
+        var used = document.querySelector("form[data-answer-form] input[name=hint_used]");
+        if (used) used.value = "1";
       });
     });
 
@@ -170,4 +201,49 @@
       update();
     });
   });
+
+  // Back/Forward settings staleness reload.
+  var stamp = document.querySelector('meta[name="settings-stamp"]');
+  if (stamp) {
+    var stampKey = "settings-stamp";
+    if (location.pathname === "/settings") {
+      try { localStorage.setItem(stampKey, stamp.content); } catch (e) { /* private mode */ }
+    }
+    window.addEventListener("pageshow", function (e) {
+      var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (!(e.persisted || (nav && nav.type === "back_forward"))) return;
+      var latest = null;
+      try { latest = localStorage.getItem(stampKey); } catch (err) { /* private mode */ }
+      if (latest && latest !== stamp.content) location.reload();
+    });
+  }
+
+  // Time on site heartbeat for Review > Site stats (app/sitestats.py).
+  var beatUrl = document.body && document.body.dataset.beat;
+  if (beatUrl && navigator.sendBeacon) {
+    var IDLE_MS = 120000;
+    var lastUse = Date.now(), pending = 0, since = document.hidden ? null : Date.now();
+    var markUse = function () { lastUse = Date.now(); };
+    ["pointerdown", "pointermove", "keydown", "scroll", "touchstart", "input"].forEach(function (ev) {
+      window.addEventListener(ev, markUse, { passive: true, capture: true });
+    });
+    var collect = function () {
+      var now = Date.now();
+      if (since !== null) pending += Math.max(0, Math.min(now, lastUse + IDLE_MS) - since);
+      since = document.hidden ? null : now;
+    };
+    var send = function () {
+      collect();
+      var sec = Math.round(pending / 1000);
+      if (sec < 1) return;
+      var body = new FormData();
+      body.append("s", sec);
+      if (navigator.sendBeacon(beatUrl, body)) pending = 0;
+    };
+    setInterval(function () { if (!document.hidden) send(); }, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) send(); else { since = Date.now(); markUse(); }
+    });
+    window.addEventListener("pagehide", send);
+  }
 })();

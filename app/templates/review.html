@@ -7,7 +7,8 @@
   <div class="page-head">
     <h1>Review</h1>
     <p class="muted">{{ counts.get('needs_review', 0) }} need review · {{ counts.get('published', 0) }} published · {{ total }} total
-      · <a href="{{ url_for('reports.review_list') }}">User reports{{ ' (' ~ open_reports ~ ' open)' if open_reports }}</a></p>
+      · <a href="{{ url_for('reports.review_list') }}">User reports{{ ' (' ~ open_reports ~ ' open)' if open_reports }}</a>
+      · <a href="{{ url_for('sitestats.page') }}">Site stats</a></p>
   </div>
 
   {# ---------------------------------------------------------- paper files #}

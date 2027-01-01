@@ -91,18 +91,18 @@
   A dropdown holding a checklist. Several ticked values are OR-ed; none ticked means "all".
   The page reloads when the dropdown is closed (common.js). Fill it with check_item calls.
 #}
-{% macro multi_filter(name, label, any_label, selected) %}
+{% macro multi_filter(name, label, any_label, selected, stay=false) %}
   <div class="multi-filter">
     <span class="multi-label">{{ label }}</span>
-    <details data-multi-filter data-any="{{ any_label }}">
+    <details data-multi-filter {{ 'data-stay' if stay }} data-any="{{ any_label }}">
       <summary>{{ (selected|length ~ ' selected') if selected else any_label }}</summary>
       <div class="multi-panel">{{ caller() }}</div>
     </details>
   </div>
 {% endmacro %}
 
-{% macro topic_filter(f, fv) %}
-  {% call multi_filter('topic', 'Topic', 'All topics', f.topic) %}
+{% macro topic_filter(f, fv, stay=false) %}
+  {% call multi_filter('topic', 'Topic', 'All topics', f.topic, stay) %}
     {% for t in fv.topics %}
       <div class="multi-group">{{ t.name }}</div>
       {{ check_item('topic', t.id, 'All of ' ~ t.name, f.topic) }}
@@ -141,6 +141,26 @@
   </svg>
 {% endmacro %}
 
+{# A printer, for the notebook's Print link. #}
+{% macro print_icon(size=18) %}
+  <svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>
+  </svg>
+{% endmacro %}
+
+{# Corner arrows pointing out (enter full screen) and in (leave it); the notebook's Full screen button shows one. #}
+{% macro fullscreen_icons(size=18) %}
+  <svg class="icon icon-enter" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+  </svg>
+  <svg class="icon icon-exit" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
+  </svg>
+{% endmacro %}
+
 {% macro meta_chips(p, names) %}
   <span class="chip">{{ TYPE_NAMES[p.type] }}</span>
   {% if p.difficulty %}<span class="chip diff-{{ p.difficulty }}">{{ DIFFICULTY[p.difficulty] }}</span>{% endif %}
@@ -149,7 +169,7 @@
 {# Author line under a community post (solve.html), with Edit/Delete for its author or an admin. #}
 {% macro post_meta(post) %}
   <div class="post-meta muted small">
-    <span>{{ post.author }} · {{ post.created_at }} UTC{% if post.edited %} · edited{% endif %}</span>
+    <span>{{ post.author }} · {{ post.created_at|ist }}{% if post.edited %} · edited{% endif %}</span>
     {% if post.mine %}
       <details class="post-edit">
         <summary>Edit</summary>
@@ -172,7 +192,7 @@
 {% macro report_item(r, next_url) %}
   <div class="report-item">
     <p class="report-head"><span class="chip">{{ r.label }}</span>
-      <span class="muted small">{{ r.reporter }} · {{ r.created_at[:16] }}{% if r.updated_at != r.created_at %} · updated {{ r.updated_at[:16] }}{% endif %}</span></p>
+      <span class="muted small">{{ r.reporter }} · {{ r.created_at|ist }}{% if r.updated_at != r.created_at %} · updated {{ r.updated_at|ist }}{% endif %}</span></p>
     {% if r.message %}<div class="report-message">{{ r.message|tex }}</div>{% endif %}
     {% if r.suggested_tags %}<p class="small">Suggested tags: <strong>{{ r.suggested_tags }}</strong></p>{% endif %}
     <form method="post" action="{{ url_for('reports.review_update', rid=r.id) }}" class="report-actions">

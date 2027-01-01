@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import multi_filter, check_item, topic_filter %}
 {% block title %}Mock exams · GS Practice{% endblock %}
 {% block content %}
 <div class="mock-home">
@@ -26,6 +27,37 @@
   {% endif %}
 
   <section>
+    <h2>Build your own mock</h2>
+    <p class="muted">Choose the topics you want to practise, or leave Topic on <strong>All topics</strong> to combine everything.
+      Exam, year and type narrow it down the same way as in the Problem bank; questions are drawn at random from what matches.</p>
+    <form class="custom-mock" method="post" action="{{ url_for('main.mock_start') }}"
+          data-confirm="Start a timed mock? The clock starts immediately and keeps running if you leave the page.">
+      <input type="hidden" name="custom" value="1">
+      <div class="filters">
+        {{ topic_filter(f, fv, true) }}
+        {% call multi_filter('exam', 'Exam', 'All exams', f.exam, true) %}
+          {% for x in fv.exams %}{{ check_item('exam', x, x, f.exam) }}{% endfor %}
+        {% endcall %}
+        {% call multi_filter('year', 'Year', 'All years', f.year, true) %}
+          {% for y in fv.years %}{{ check_item('year', y, y, f.year) }}{% endfor %}
+        {% endcall %}
+        {% call multi_filter('type', 'Type', 'All types', f.type, true) %}
+          {% for t in fv.types %}{{ check_item('type', t, TYPE_NAMES[t], f.type) }}{% endfor %}
+        {% endcall %}
+        <label>Questions
+          <input type="number" name="count" min="1" max="100" step="1" value="{{ custom_defaults.count }}" class="narrow-input" required>
+        </label>
+        <label>Minutes
+          <input type="number" name="minutes" min="1" max="300" step="1" value="{{ custom_defaults.minutes }}" class="narrow-input" required>
+        </label>
+      </div>
+      <p class="muted small">Tick as many as you like in each dropdown. If fewer questions match than you ask for, you get all of them.
+        Practice scoring: +1 for each correct answer, no negative marking.</p>
+      <div class="actions"><button type="submit" class="primary">Build and start</button></div>
+    </form>
+  </section>
+
+  <section>
     <h2>Replay a past paper</h2>
     <p class="muted">The full paper under exam conditions: timer, question palette, mark for review, auto-submit when time runs out.</p>
     <div class="card-grid">
@@ -39,7 +71,7 @@
           {% if held > 0 %}
             <p class="small warn-text">{{ held }} question{{ ' is' if held == 1 else 's are' }} held for review{{ ' (answers not from the official key)' if p.answer_source == 'unofficial' }}.</p>
           {% endif %}
-          {% if not p.rules_verified %}<p class="small warn-text">Scoring rules are placeholders.</p>{% endif %}
+          {% if not p.rules_verified %}<p class="small warn-text">Scoring rules not confirmed against an official source.</p>{% endif %}
           <form method="post" action="{{ url_for('main.mock_start') }}"
                 data-confirm="Start a timed mock? The {{ minutes }}-minute clock starts immediately and keeps running if you leave the page.">
             <input type="hidden" name="paper_id" value="{{ p.id }}">

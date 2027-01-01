@@ -3,6 +3,7 @@
 {% block content %}
 <div class="settings">
   <div class="page-head">
+    <a href="{{ back }}" id="settings-back" class="back-arrow" title="Back" aria-label="Back">←</a>
     <h1>Settings</h1>
     <p class="muted small">
       {% if current_user.is_authenticated %}Saved to your account, so they follow you to any device.
@@ -54,6 +55,15 @@
           {% endfor %}
         </div>
       </div>
+      <div class="setting-row">
+        <span class="setting-name">Lines on the sketch pad</span>
+        <div class="choice-pills" role="radiogroup" aria-label="Lines on the sketch pad">
+          {% for value, label in choices.sketch_lines.items() %}
+            <label class="pill"><input type="radio" name="sketch_lines" value="{{ value }}" class="sr-only" {{ 'checked' if s.sketch_lines == value }}>{{ label }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <p class="muted small setting-help">Ruled lines behind your sketches, like a notebook page: how far apart they are, or none. Typed notes are not ruled.</p>
     </fieldset>
 
     <fieldset>
@@ -86,6 +96,16 @@
 {% endblock %}
 {% block scripts %}
 <script>
+  var form = document.querySelector(".settings-form");
+  if (form && window.fetch) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      fetch(form.action || location.href, { method: "POST", body: new URLSearchParams(new FormData(form)),
+                                            credentials: "same-origin", redirect: "manual" })
+        .then(function (r) { if (r.type !== "opaqueredirect" && !r.ok) throw new Error(); location.replace(location.href); })
+        .catch(function () { form.submit(); });
+    });
+  }
   // Preview the theme as soon as it's picked; Save keeps it.
   document.querySelectorAll('input[name="theme"]').forEach(function (input) {
     input.addEventListener("change", function () {

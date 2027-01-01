@@ -8,9 +8,10 @@
 <div class="solve-layout" id="solve-layout">
 <article class="solve">
   <nav class="solve-nav">
-    <a href="{{ url_for('main.browse') }}{{ suffix }}">← Problem bank</a>
+    <a href="{{ url_for('main.browse') }}{{ suffix }}" class="back-arrow" title="Problem bank" aria-label="Back to Problem bank">←</a>
     {% if nav.pos >= 0 %}<span class="muted">{{ nav.pos + 1 }} of {{ nav.count }}</span>{% endif %}
     <span class="spacer"></span>
+    <button type="button" class="link-button small muted shortcuts-hint" data-shortcuts title="Keyboard shortcuts (?)">Shortcuts <kbd>?</kbd></button>
     {% if bookmark.loggedIn %}
       <button type="button" class="secondary bm-toggle {{ 'on' if bookmark.bookmarked }}" id="bm-toggle"
               data-url="{{ bookmark.url }}" aria-pressed="{{ 'true' if bookmark.bookmarked else 'false' }}"
@@ -20,9 +21,9 @@
          title="Log in to bookmark problems"><span class="bm-star" aria-hidden="true">★</span> Bookmark</a>
     {% endif %}
     <button type="button" class="secondary" id="nb-toggle" aria-pressed="false" aria-controls="notebook">Notebook</button>
-    {% if nav.prev %}<a class="button secondary" href="{{ url_for('main.solve', pid=nav.prev) }}{{ suffix }}">Previous</a>
+    {% if nav.prev %}<a class="button secondary" id="solve-prev" href="{{ url_for('main.solve', pid=nav.prev) }}{{ suffix }}">Previous</a>
     {% else %}<button class="secondary" disabled>Previous</button>{% endif %}
-    {% if nav.next %}<a class="button secondary" href="{{ url_for('main.solve', pid=nav.next) }}{{ suffix }}">Next</a>
+    {% if nav.next %}<a class="button secondary" id="solve-next" href="{{ url_for('main.solve', pid=nav.next) }}{{ suffix }}">Next</a>
     {% else %}<button class="secondary" disabled>Next</button>{% endif %}
   </nav>
 
@@ -75,7 +76,10 @@
   {% if not result %}
     <form method="post" action="{{ request.full_path }}" data-answer-form>
       {{ answer_input(p, chosen=chosen, name=('value' if p.type in ('NAT', 'SA') else 'choice'), nat_value=nat_value) }}
-      {% if timer %}<input type="hidden" name="elapsed" id="q-elapsed" value="">{% endif %}
+      {% if track %}
+        <input type="hidden" name="elapsed" id="q-elapsed" value="">
+        <input type="hidden" name="hint_used" value="">
+      {% endif %}
       {% if error %}<div class="banner error">{{ error }}</div>{% endif %}
       <div class="actions">
         <button type="submit" class="primary">Check answer</button>
@@ -86,7 +90,7 @@
                     hide_key=not result.correct) }}
     <section class="verdict {{ 'ok' if result.correct else 'bad' }}" aria-live="polite">
       <h2>{{ 'Correct' if result.correct else 'Not quite' }}</h2>
-      {% if time_taken %}
+      {% if time_taken and timer %}
         <p class="muted small">Time taken: {{ time_taken|round|int|duration }}{% if timer.limit and time_taken > timer.limit %} · over your {{ timer.limit|duration }} limit{% endif %}</p>
       {% endif %}
       {# A wrong answer doesn't give the key (or the solution, which shows it) away: have another go. #}
@@ -116,7 +120,7 @@
       <p class="small"><a href="{{ url_for('auth.login', next=request.path ~ '#report') }}">Log in</a> to report a mistake, a wrong answer or wrong tags.</p>
     {% else %}
       {% for r in report.open %}
-        <p class="small muted">You reported <strong>{{ r.label|lower }}</strong> on {{ r.created_at[:10] }}; it's waiting for review. Sending that kind again updates your report.</p>
+        <p class="small muted">You reported <strong>{{ r.label|lower }}</strong> on {{ r.created_at|ist("%d %b %Y") }}; it's waiting for review. Sending that kind again updates your report.</p>
       {% endfor %}
       <form method="post" action="{{ url_for('reports.submit', pid=p.id) }}" class="report-form">
         <fieldset>
@@ -219,8 +223,10 @@
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/live_editor.js') }}"></script>
 <script src="{{ url_for('static', filename='js/notebook.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shortcuts.js') }}"></script>
 {% if bookmark.loggedIn %}<script src="{{ url_for('static', filename='js/bookmarks.js') }}"></script>{% endif %}
-{% if timer and not result %}<script src="{{ url_for('static', filename='js/question_timer.js') }}"></script>{% endif %}
+{% if track and not result %}<script src="{{ url_for('static', filename='js/question_timer.js') }}"></script>{% endif %}
 {% if thread.access == 'open' %}<script src="{{ url_for('static', filename='js/community.js') }}"></script>{% endif %}
 {% endblock %}
