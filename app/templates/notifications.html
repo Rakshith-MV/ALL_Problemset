@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Notifications · Math Practice{% endblock %}
+{% block content %}
+<div class="results">
+  <div class="page-head"><h1>Notifications</h1></div>
+  {% if not items %}
+    {# The empty set: nothing here. Black braces on transparent; styles.css inverts them in dark mode. #}
+    <img class="empty-set" src="{{ url_for('static', filename='img/empty-set.png') }}" alt="No notifications"
+         width="124" height="160">
+  {% else %}
+    <ul class="post-list notification-list">
+      {% for n in items %}
+        <li class="{{ 'unread' if n.unread }}">
+          <div class="post-list-head">
+            <strong>{{ n.who }}</strong>
+            <span class="muted">{{ 'commented on your answer to' if n.on_mine else 'replied in a discussion you commented on, on' }}</span>
+            <a href="{{ n.url }}">{{ n.problem }}</a>
+            {% if n.unread %}<span class="chip">New</span>{% endif %}
+            <span class="muted small">{{ n.created_at|ist }}</span>
+          </div>
+          <p class="post-list-body">{{ n.snippet|tex }}</p>
+          <p class="notification-on muted small">{{ 'On your answer' if n.on_mine else 'On the answer' }}: {{ n.answer|tex }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}

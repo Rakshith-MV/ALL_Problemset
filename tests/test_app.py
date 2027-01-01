@@ -209,7 +209,7 @@ def test_browse_multiple_values_per_filter(client, app):
 def test_every_verdict_correct(client, app):
     expected = {k: v for paper_id in KEYS for k, v in expected_answers(paper_id).items()}
     with app.app_context():
-        published = queries.published(db.get_db())
+        published = queries.published(db.get_db(), "mathematics")
     assert len(published) == PUBLISHED
     for p in (p for p in published if p["paper_id"] in KEYS):
         right = expected[p["id"]]
@@ -1556,7 +1556,7 @@ def test_aptitude_is_left_out_of_generated_mocks_but_not_replays(app, gate):
                  "sections": [{"id": "Q", "name": "Mixed", "type": "any", "count": 20}]}
     with app.app_context():
         conn = db.get_db()
-        spec = queries.build_generated(conn, blueprint, seed=1)
+        spec = queries.build_generated(conn, blueprint, seed=1, subject="mathematics")
         ids = [i for s in spec["sections"] for i in s["problem_ids"]]
         assert sorted(ids) == [f"gate-live-2022-b{n}" for n in (11, 12, 13, 14)]
 

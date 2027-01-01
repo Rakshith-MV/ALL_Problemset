@@ -124,10 +124,41 @@ CREATE TABLE IF NOT EXISTS attempt (
     problem_id TEXT NOT NULL,
     response TEXT NOT NULL,      -- JSON
     correct INTEGER NOT NULL,
-    time_sec REAL,               -- seconds spent, when the student had the question timer on
+    time_sec REAL,               -- seconds on the question (tab visible), logged-in students' first solves
+    hint_used INTEGER NOT NULL DEFAULT 0,   -- 1 if the student opened the hint before answering
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS attempt_client ON attempt(client_id, problem_id);
+-- Logged-in students only: how often each opened each question. With `attempt` this shows who looked
+-- and gave up, which a wrong answer never records. Feeds the per-problem difficulty data.
+CREATE TABLE IF NOT EXISTS problem_view (
+    user_id INTEGER NOT NULL REFERENCES user(id),
+    problem_id TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 1,
+    first_viewed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    last_viewed_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, problem_id)
+);
+-- Live difficulty (app/rating.py). Student-derived, so it lives here and survives papers.db uploads.
+CREATE TABLE IF NOT EXISTS rating_answer (      -- each student's first answer per question, counted once
+    user_id INTEGER NOT NULL,
+    problem_id TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, problem_id)
+);
+CREATE TABLE IF NOT EXISTS user_rating (
+    user_id INTEGER PRIMARY KEY,
+    theta REAL NOT NULL DEFAULT 0,               -- strength, same scale as problem_rating.b
+    answers INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS problem_rating (
+    problem_id TEXT PRIMARY KEY,
+    b REAL NOT NULL,                             -- measured difficulty
+    answers INTEGER NOT NULL DEFAULT 0,          -- first answers counted
+    level INTEGER,                               -- shown 1/2/3 once answers >= MIN_ANSWERS; NULL = use the seed
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS mock (
     id TEXT PRIMARY KEY,
     client_id TEXT NOT NULL,
@@ -204,6 +235,13 @@ CREATE TABLE IF NOT EXISTS thread_post (
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS thread_post_problem ON thread_post(problem_id, parent_id);
+CREATE INDEX IF NOT EXISTS thread_post_parent ON thread_post(parent_id);
+-- Notifications (app/community.py) are worked out from thread_post; this only remembers when each
+-- student last opened them, so newer comments count as unread.
+CREATE TABLE IF NOT EXISTS notification_seen (
+    user_id INTEGER PRIMARY KEY REFERENCES user(id),
+    seen_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS thread_vote (
     post_id INTEGER NOT NULL REFERENCES thread_post(id) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES user(id),
@@ -212,6 +250,28 @@ CREATE TABLE IF NOT EXISTS thread_vote (
 );
 -- The problem bank's list as it was when a progress or bookmark filter was applied, so Previous/Next
 -- keep walking it while solving changes what the filter would match now (see queries.save_nav_list).
+-- Site traffic for Review > Site stats (app/sitestats.py). One row per visit: a browser's run of page
+-- loads with no 30-minute gap. No IP address is kept; the referrer is only its host.
+CREATE TABLE IF NOT EXISTS visit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id TEXT NOT NULL,                        -- the session cookie's cid
+    user_id INTEGER,                                -- set once the visitor is logged in
+    started_at TEXT NOT NULL DEFAULT (datetime('now')),
+    last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+    pages INTEGER NOT NULL DEFAULT 0,
+    active_sec REAL NOT NULL DEFAULT 0,             -- tab visible and in use, from the page heartbeat
+    entry_page TEXT,                                -- route of the first page, e.g. /problem/<pid>
+    referrer TEXT,                                  -- external host that sent the visitor, if any
+    device TEXT                                     -- mobile / tablet / desktop
+);
+CREATE INDEX IF NOT EXISTS visit_client ON visit(client_id, last_seen_at);
+CREATE INDEX IF NOT EXISTS visit_started ON visit(started_at);
+CREATE TABLE IF NOT EXISTS page_daily (             -- page loads per route and IST day
+    day TEXT NOT NULL,
+    page TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, page)
+);
 CREATE TABLE IF NOT EXISTS nav_list (
     id TEXT PRIMARY KEY,                            -- hash of problem_ids: the same list shares a row
     problem_ids TEXT NOT NULL,                      -- JSON list, in the bank's order
@@ -226,6 +286,7 @@ JSON_COLUMNS = {
     "problem": ("options", "answer", "topic_ids", "source", "review_notes"),
     "user": ("settings",),
     "attempt": ("response",),
+    "problem_view": (),
     "mock": ("problem_ids", "sections", "scoring_rules", "responses", "times", "flags", "result"),
     "note_page": ("sketch",),
     "note_image": (),
@@ -248,6 +309,7 @@ MIGRATIONS = [
     ("papers", "topic", "subject_id", "TEXT"),
     ("main", "attempt", "time_sec", "REAL"),
     ("main", "attempt", "user_id", "INTEGER"),
+    ("main", "attempt", "hint_used", "INTEGER NOT NULL DEFAULT 0"),
     ("main", "mock", "user_id", "INTEGER"),
     ("main", "user", "settings", "TEXT"),               # JSON, see app/settings.py
     ("main", "note_page", "from_problem_id", "TEXT"),   # where a running note was started, see app/notes.py
@@ -364,6 +426,7 @@ def connect(path, papers_path=None):
         conn.execute("UPDATE papers.topic SET subject_id = 'mathematics' WHERE subject_id IS NULL")
     # Indexed on columns added above, so it must run after the migration loop.
     conn.execute("CREATE INDEX IF NOT EXISTS attempt_user ON attempt(user_id, problem_id)")
+    conn.execute("CREATE INDEX IF NOT EXISTS mock_user ON mock(user_id)")
     conn.commit()
     conn.execute("PRAGMA foreign_keys = ON")
     _ready.add(_identity(path, papers_path))
@@ -396,7 +459,7 @@ def encode(table, values):
     out = dict(values)
     for col in JSON_COLUMNS[table]:
         if col in out and out[col] is not None:
-            out[col] = json.dumps(out[col], ensure_ascii=False)
+            out[col] = json.dumps(out[col], ensure_ascii=False, separators=(",", ":"))
     return out
 
 

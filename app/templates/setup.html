@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Finish your account · Math Practice{% endblock %}
+{% block content %}
+<form class="token-gate" method="post">
+  <h1>Finish your account</h1>
+  <p class="small muted">Signed in with Google as <strong>{{ current_user.email }}</strong>.</p>
+  {% if error %}<div class="banner error">{{ error }}</div>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <label>Name
+    <input type="text" name="name" value="{{ name }}" autocomplete="name" {% if not name %}autofocus{% endif %} required>
+  </label>
+  {% if not has_password %}
+    <p class="small muted">Optionally add a password to also log in with your email. Leave it blank to keep using Google only.</p>
+    <label>Password <span class="muted small">(optional)</span>
+      <input type="password" name="password" minlength="{{ min_len }}" autocomplete="new-password">
+    </label>
+    <label>Confirm password
+      <input type="password" name="confirm" minlength="{{ min_len }}" autocomplete="new-password">
+    </label>
+  {% endif %}
+  <button class="primary" type="submit">Continue</button>
+</form>
+{% endblock %}

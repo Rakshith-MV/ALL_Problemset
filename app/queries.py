@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analytics, cache, db, scoring
+from . import analytics, cache, db, rating, scoring
 
 SUBMIT_GRACE_SEC = 30          # network slack after a mock's deadline
 NAV_LIST_DAYS = 7              # a saved problem bank list (see save_nav_list) is kept this long
@@ -38,7 +38,7 @@ def _published_rows(conn, subject=None):
 def published(conn, subject=None):
     """Live questions: published, in an active paper; only subject's papers when given.
     Cached until the papers change (app/cache.py); each call gets its own dicts."""
-    return [dict(p) for p in _published_rows(conn, subject)]
+    return rating.apply(conn, [dict(p) for p in _published_rows(conn, subject)])
 
  
 # Branches the GATE papers tag their questions with (gate/2022/mathematics, ...). The questions keep
@@ -207,6 +207,7 @@ def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
     exams, years, papers, types, levels, topics = (
         filter_set(f.get(k)) for k in ("exam", "year", "paper", "type", "difficulty", "topic"))
     out = []
+    shown = rating.shown_levels(conn)
     rows = cache.memo(conn, f"published_sorted:{subject}",
                       lambda: sorted(_published_rows(conn, subject), key=sort_key))
     for p in rows:
@@ -221,7 +222,8 @@ def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
             continue
         if types and p["type"] not in types:
             continue
-        if levels and str(p["difficulty"]) not in levels:
+        difficulty = shown.get(p["id"], p["difficulty"])
+        if levels and str(difficulty) not in levels:
             continue
         if topics and not any(matches_topic(p, t) for t in topics):
             continue
@@ -237,7 +239,8 @@ def list_problems(conn, f, *, user_id=None, cid=None, subject=None):
             continue
         if f.get("bookmarked") and p["id"] not in marked:
             continue
-        out.append({**p, "solved": st, "bookmarked": p["id"] in marked})
+        out.append({**p, "difficulty": difficulty, "seed_difficulty": p["difficulty"],
+                    "solved": st, "bookmarked": p["id"] in marked})
     return out
 
 
@@ -267,7 +270,7 @@ def get_published_problem(conn, problem_id):
     paper = db.get(conn, "paper", p["paper_id"]) if p["paper_id"] else None
     if paper and not paper["active"]:
         return None
-    return p
+    return rating.apply(conn, [p])[0]
 
 
 # ---------------------------------------------------------------- mocks
@@ -328,6 +331,29 @@ def build_generated(conn, blueprint, seed=None, subject=None):
             "scoring_rules": blueprint.get("scoring_rules"), "held_back": short}
 
 
+CUSTOM_MAX_QUESTIONS, CUSTOM_MAX_MINUTES = 100, 300
+
+
+def build_custom(conn, f, count, minutes, seed=None, subject=None):
+    """A mock drawn at random from published questions matching filters `f` in `subject`."""
+    pool = list_problems(conn, {k: f.get(k) for k in ("exam", "year", "topic", "type", "difficulty")},
+                         subject=subject)
+    count = min(max(int(count), 1), CUSTOM_MAX_QUESTIONS)
+    minutes = min(max(int(minutes), 1), CUSTOM_MAX_MINUTES)
+    if not pool:
+        raise ValueError("No published questions match those choices yet. Try fewer filters.")
+    picked = random.Random(seed).sample(pool, min(count, len(pool)))
+    names = topic_names(conn)
+    topics = [names.get(t, t) for t in filter_set(f.get("topic"))]
+    title = "Custom mock - " + (", ".join(topics) if topics else "all topics")
+    return {"kind": "generated", "paper_id": None, "blueprint_id": "custom", "title": title[:120],
+            "sections": [{"id": "Q", "name": "Mixed", "problem_ids": [p["id"] for p in picked]}],
+            "duration_min": minutes,
+            "scoring_rules": {"verified": True, "note": "Practice scoring - +1 per correct answer, no negative marking.",
+                              "by_section": {"Q": {"correct": 1, "wrong": 0, "blank": 0}}},
+            "held_back": count - len(picked)}
+
+
 def create_mock(conn, cid, spec, user_id=None):
     now = time.time()
     mock = {**spec, "id": secrets.token_urlsafe(8), "client_id": cid, "user_id": user_id,
@@ -343,7 +369,7 @@ def mock_problems(conn, mock):
     ids = mock["problem_ids"]
     if not ids:
         return {}
-    rows = db.query(conn, "problem", f"WHERE id IN ({','.join('?' * len(ids))})", ids)
+    rows = rating.apply(conn, db.query(conn, "problem", f"WHERE id IN ({','.join('?' * len(ids))})", ids))
     return {p["id"]: p for p in rows}
 
 

@@ -10,7 +10,7 @@ and as a check that the incremental path hasn't drifted.
 import json
 import math
 
-from . import db, scoring
+from . import cache, db, rating, scoring
 
 DIFFICULTY_WEIGHT = {1: 1, 2: 1.5, 3: 2}
 RECENT_WINDOW = 20      # attempts; older ones are decayed out, not dropped outright
@@ -76,18 +76,30 @@ def _upsert(conn, user_id, topic_id, correct, time_sec, weight):
           "recent_attempted": recent_attempted, "recent_correct": recent_correct})
 
 
-def record_attempt(conn, user_id, problem, correct, time_sec=0):
+def record_attempt(conn, user_id, problem, correct, time_sec=0, hint_used=False, rate=True):
     """Call right after a graded `attempt` row is inserted for a logged-in user.
-    time_sec is 0 or None when the answer wasn't timed; those don't count towards average time."""
+    time_sec is 0 or None when the answer wasn't timed; those don't count towards average time.
+    Also feeds the live difficulty ratings (app/rating.py) unless rate is False."""
     if correct is None:
         return
+    if rate:
+        rating.record(conn, user_id, problem, correct, time_sec, hint_used,
+                      _time_budgets(conn).get(problem.get("paper_id")))
     time_sec = time_sec or 0
     weight = _weight(problem.get("difficulty"))
     for topic_id in problem.get("topic_ids") or ["untagged"]:
         _upsert(conn, user_id, topic_id, correct, time_sec, weight)
 
 
-def record_mock_result(conn, user_id, mock_result, problems):
+def record_view(conn, user_id, problem_id):
+    """A logged-in student opened a question's Solve page."""
+    conn.execute(
+        "INSERT INTO problem_view (user_id, problem_id) VALUES (?, ?) "
+        "ON CONFLICT(user_id, problem_id) DO UPDATE SET views = views + 1, last_viewed_at = datetime('now')",
+        (user_id, problem_id))
+
+
+def record_mock_result(conn, user_id, mock_result, problems, rate=True):
     """Call right after a mock is scored for a logged-in user.
 
     mock_result: the dict returned by scoring.score_mock (has 'questions', each
@@ -99,7 +111,7 @@ def record_mock_result(conn, user_id, mock_result, problems):
         problem = problems.get(q["problem_id"])
         if not problem:
             continue
-        record_attempt(conn, user_id, problem, q["outcome"] == "correct", q["time_sec"])
+        record_attempt(conn, user_id, problem, q["outcome"] == "correct", q["time_sec"], rate=rate)
 
 
 def recompute_user_stats(conn, user_id):
@@ -111,11 +123,11 @@ def recompute_user_stats(conn, user_id):
     for row in rows:
         problem = db.get(conn, "problem", row["problem_id"])
         if problem:
-            record_attempt(conn, user_id, problem, bool(row["correct"]), row["time_sec"])
+            record_attempt(conn, user_id, problem, bool(row["correct"]), row["time_sec"], rate=False)
     for mock in db.query(conn, "mock", "WHERE user_id = ? AND result IS NOT NULL ORDER BY started_at", (user_id,)):
         probs = db.query(conn, "problem", f"WHERE id IN ({','.join('?' * len(mock['problem_ids']))})",
                          mock["problem_ids"]) if mock["problem_ids"] else []
-        record_mock_result(conn, user_id, mock["result"], {p["id"]: p for p in probs})
+        record_mock_result(conn, user_id, mock["result"], {p["id"]: p for p in probs}, rate=False)
     conn.commit()
 
 
@@ -252,8 +264,7 @@ def recommendations(conn, user_id, limit=5, subject=None, insights=None):
 # ---------------------------------------------------------------- per-subject progress (Profile)
 
 DEFAULT_BUDGET_SEC = 180   # time per question when a paper has no duration
-COMPARE_WINDOW = 10        # answers in each of the "first" and "latest" groups
-MIN_COMPARE = 3            # fewer than this in each group is too little to compare
+MIN_COMPARE = 3            # fewer than this in the "latest" group is too little to compare
 TREND_BUCKETS = 8          # points on the progress charts
 APTITUDE_SUBJECT = "aptitude"
 
@@ -274,15 +285,23 @@ def answer_history(conn, user_id):
     return out
 
 
+NOT_SUBJECTS = {"gate"}
+
+
 def subjects_of(problem):
     """The top-level subjects a problem counts towards (aptitude questions form their own)."""
     if problem.get("aptitude"):
         return [APTITUDE_SUBJECT]
-    return list(dict.fromkeys(t.split("/")[0] for t in problem.get("topic_ids") or ["untagged"]))
+    tops = [t.split("/")[0] for t in problem.get("topic_ids") or []]
+    return list(dict.fromkeys(t for t in tops if t not in NOT_SUBJECTS)) or ["untagged"]
 
 
 def _time_budgets(conn):
     """{paper_id: seconds per question}, from each paper's duration and its number of questions."""
+    return dict(cache.memo(conn, "time_budgets", lambda: _build_time_budgets(conn)))
+
+
+def _build_time_budgets(conn):
     counts = dict(conn.execute("SELECT paper_id, COUNT(*) FROM problem WHERE status = 'published' "
                                "GROUP BY paper_id").fetchall())
     return {p["id"]: p["duration_min"] * 60 / counts[p["id"]]
@@ -293,13 +312,19 @@ def _mean(xs):
     return sum(xs) / len(xs) if xs else None
 
 
+def compare_window(n):
+    """How many of the latest answers to set against the overall figure: the last 10
+    up to 100 answers, the last 20 up to 150, the last 30 beyond."""
+    return 10 if n < 100 else 20 if n < 150 else 30
+
+
 def _compare(values):
-    """First vs latest COMPARE_WINDOW values (fewer when there aren't enough for two
-    separate groups) -> {first, latest, n} or None if there's too little to compare."""
-    k = min(COMPARE_WINDOW, len(values) // 2)
+    """Overall mean vs the mean of the latest compare_window values (at most half of them,
+    so the latest stay a minority) -> {overall, latest, n} or None if too few to compare."""
+    k = min(compare_window(len(values)), len(values) // 2)
     if k < MIN_COMPARE:
         return None
-    return {"first": _mean(values[:k]), "latest": _mean(values[-k:]), "n": k}
+    return {"overall": _mean(values), "latest": _mean(values[-k:]), "n": k}
 
 
 def _buckets(values):
@@ -390,6 +415,29 @@ def subject_progress(conn, user_id, subject=None, history=None):
     subjects.sort(key=lambda s: (-s["answers"], s["name"]))
     overall = _summarise(history, problems, budgets, len(pub)) if history else None
     return overall, subjects
+
+
+def exam_progress(conn, user_id, subject=None, history=None):
+    """-> [exam, ...] for the Profile page's By exam cards, scoped to `subject` when given."""
+    from .queries import published
+    problems = _in_subject(conn, _problem_index(conn), subject)
+    exam_of = {p["id"]: p["exam"] for p in db.query(conn, "paper")}
+    totals = {}
+    for p in published(conn, subject):
+        e = exam_of.get(p["paper_id"])
+        if e:
+            totals[e] = totals.get(e, 0) + 1
+    budgets = _time_budgets(conn)
+    by_exam = {}
+    for a in (answer_history(conn, user_id) if history is None else history):
+        p = problems.get(a["problem_id"])
+        e = p and exam_of.get(p["paper_id"])
+        if e:
+            by_exam.setdefault(e, []).append(a)
+    exams = [{"id": e, "name": e, **_summarise(answers, problems, budgets, totals.get(e, 0))}
+             for e, answers in by_exam.items()]
+    exams.sort(key=lambda s: (-s["answers"], s["name"]))
+    return exams
 
 
 # ---------------------------------------------------------------- attempt-or-skip advice (mocks)

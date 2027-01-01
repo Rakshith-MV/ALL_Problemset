@@ -4,6 +4,7 @@ Run:   .venv/Scripts/python flask_app.py      (http://127.0.0.1:8000)
 Sync:  .venv/Scripts/flask --app app sync     (normally automatic, see papers.py)
 """
 
+import datetime
 import os
 import re
 import secrets
@@ -95,6 +96,8 @@ def answer_text(problem, answer, key=False):
             return f"{value - tol:g} to {value + tol:g}"
         return f"{value:g}" if isinstance(value, float) else str(value)
     items = answer if isinstance(answer, list) else [answer]
+    if not all(isinstance(i, int) and 0 <= i < len(LETTERS) for i in items):
+        return ", ".join(str(i) for i in items)
     if problem["type"] == "TF":
         return "True" if items[0] == 0 else "False"
     return ", ".join(f"({LETTERS[i]})" for i in items)
@@ -107,6 +110,17 @@ def source_label(problem):
 
 def localtime(ts):
     return time.strftime("%d %b %Y, %H:%M", time.localtime(ts)) if ts else ""
+
+
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30), "IST")
+
+
+def ist(stamp, fmt="%d %b %Y, %H:%M IST"):
+    """A UTC 'YYYY-MM-DD HH:MM:SS' stamp from SQLite, shown in Indian Standard Time."""
+    if not stamp:
+        return ""
+    t = datetime.datetime.strptime(stamp[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+    return t.astimezone(IST).strftime(fmt)
 
 
 def filesize(n):
@@ -146,6 +160,11 @@ def create_app(test_config=None):
         if not key_file.exists():
             key_file.write_text(secrets.token_hex(32))
         app.config["SECRET_KEY"] = key_file.read_text().strip()
+    if os.environ.get("BEHIND_PROXY"):
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        app.config["SESSION_COOKIE_SECURE"] = True
+        app.config["REMEMBER_COOKIE_SECURE"] = True
     if test_config:
         app.config.update(test_config)
 
@@ -179,6 +198,9 @@ def create_app(test_config=None):
     else:
         app.extensions["google_oauth"] = None
 
+    from . import compress
+    compress.init_app(app)
+
     @app.before_request
     def before():
         if "cid" not in session:
@@ -199,12 +221,16 @@ def create_app(test_config=None):
     app.add_template_filter(tex)
     app.add_template_filter(duration)
     app.add_template_filter(localtime)
+    app.add_template_filter(ist)
     app.add_template_filter(filesize)
     app.add_template_global(answer_text)
     app.add_template_global(source_label)
     app.jinja_env.globals.update(LETTERS=LETTERS, DIFFICULTY=DIFFICULTY,
-                                 TYPE_NAMES=TYPE_NAMES, STATUS_LABEL=STATUS_LABEL,
-                                 google_oauth_enabled=app.extensions["google_oauth"] is not None)
+                                 TYPE_NAMES=TYPE_NAMES, STATUS_LABEL=STATUS_LABEL)
+
+    @app.context_processor
+    def google_oauth_flag():
+        return {"google_oauth_enabled": app.extensions.get("google_oauth") is not None}
 
     from .views import bp
     app.register_blueprint(bp)
@@ -218,11 +244,16 @@ def create_app(test_config=None):
     from .bookmarks import bp as bookmarks_bp
     app.register_blueprint(bookmarks_bp)
 
-    from .community import bp as community_bp
+    from .community import bp as community_bp, header_state
     app.register_blueprint(community_bp)
+    app.context_processor(header_state)
 
     from .reports import bp as reports_bp
     app.register_blueprint(reports_bp)
+
+    from . import sitestats
+    app.register_blueprint(sitestats.bp)
+    app.after_request(sitestats.track)
 
     from . import settings
     app.register_blueprint(settings.bp)
@@ -273,5 +304,56 @@ def create_app(test_config=None):
                    f"{counts['topics']} topics ({counts['left_out']} not published, left out)")
         click.echo(f"typeset formulas included: {counts['math']}")
         click.echo("Upload it to the website's data folder as papers.db.")
+
+    @app.cli.command("compact-notes")
+    def compact_notes_command():
+        """Store every sketch in the compact form (app/notes.py pack_sketch). Safe to run again."""
+        import json
+        from . import notes
+        conn = db.connect(app.config["DATABASE"], app.config["PAPERS_DATABASE"])
+        before = conn.execute("SELECT COALESCE(SUM(LENGTH(sketch)), 0) FROM note_page").fetchone()[0]
+        changed = 0
+        for row in conn.execute("SELECT id, sketch FROM note_page WHERE sketch LIKE '%\"p\":%'").fetchall():
+            sketch = notes.unpack_sketch(json.loads(row["sketch"]))
+            packed = notes.pack_sketch({**sketch, "strokes": [s for s in sketch.get("strokes") or [] if s.get("p")]})
+            conn.execute("UPDATE note_page SET sketch = ? WHERE id = ?",
+                         (json.dumps(packed, separators=(",", ":")), row["id"]))
+            changed += 1
+        conn.commit()
+        after = conn.execute("SELECT COALESCE(SUM(LENGTH(sketch)), 0) FROM note_page").fetchone()[0]
+        click.echo(f"compacted {changed} pages: sketches {before / 1e6:.1f} MB -> {after / 1e6:.1f} MB")
+        conn.close()
+
+    @app.cli.command("ratings")
+    def ratings_command():
+        """Rebuild the live difficulty ratings (app/rating.py) from all answers so far."""
+        from . import analytics, rating
+        conn = db.connect(app.config["DATABASE"], app.config["PAPERS_DATABASE"])
+        counts = rating.rebuild(conn, analytics._time_budgets(conn))
+        click.echo(f"counted {counts['answers']} first answers from {counts['students']} students "
+                   f"on {counts['questions']} questions")
+        click.echo(f"questions with enough answers ({rating.MIN_ANSWERS}+) for a measured difficulty: "
+                   f"{counts['measured']}")
+        conn.close()
+
+    @app.cli.command("stats")
+    @click.option("--days", type=int, default=30, help="How many days back (0: all time).")
+    def stats_command(days):
+        """Print the headline numbers from Review > Site stats."""
+        from . import sitestats
+        conn = db.connect(app.config["DATABASE"], app.config["PAPERS_DATABASE"])
+        s = sitestats.compute(conn, days or None)
+        t, u, p = s["traffic"], s["users"], s["practice"]
+        click.echo(f"last {days} days" if days else "all time")
+        a = s["active"]
+        click.echo(f"active people: today {a['dau']}, 7 days {a['wau']}, 30 days {a['mau']}")
+        click.echo(f"people {t['people']}, browsers {t['visitors']} (returning {t['returning']}, logged in {t['members']}), "
+                   f"visits {t['visits']}, page views {t['pages']}, time on site {duration(t['active_sec'])}")
+        click.echo(f"users {u['total']} (new {u['new']}; Google {u['google']}, password {u['password']})")
+        click.echo(f"answers {p['answers']} by {p['people']} people, mocks finished {p['mocks_finished']} "
+                   f"of {p['mocks_started']}")
+        for r in s["pages"]:
+            click.echo(f"  {r['views']:>6}  {r['page']}")
+        conn.close()
 
     return app

@@ -35,3 +35,7 @@ data/papers.db
 data/papers.db-*
 data/papers_web.db
 data/app.db.before-papers-split
+DA
+PH
+PH_Keys
+venv

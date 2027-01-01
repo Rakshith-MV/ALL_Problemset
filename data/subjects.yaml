@@ -95,8 +95,10 @@
       - id: general-aptitude
         name: General Aptitude
         children:
+          - {id: verbal, name: Verbal aptitude}
           - {id: quantitative, name: Quantitative aptitude}
           - {id: reasoning, name: Logical reasoning}
+          - {id: spatial, name: Spatial aptitude}
           - {id: data-interpretation, name: Data interpretation}
       - id: statistics
         name: Statistics
@@ -418,3 +420,43 @@
       children:
         - {id: comprehension, name: Reading comprehension}
         - {id: argument, name: Arguments and inference}
+
+- id: data-science-ai
+  name: Data Science and Artificial Intelligence
+  description: GATE DA — probability, statistics, linear algebra, calculus, programming, databases, machine learning and AI.
+  aliases: ["Data Science & Artificial Intelligence", "Data Science", "GATE DA", "DA"]
+  topics:
+    - id: da-probability-statistics
+      name: Probability and Statistics
+      children:
+        - {id: probability, name: Probability and random variables}
+        - {id: statistics, name: Statistics and inference}
+    - id: da-linear-algebra
+      name: Linear Algebra
+    - id: da-calculus-optimization
+      name: Calculus and Optimization
+      children:
+        - {id: calculus, name: Calculus}
+        - {id: optimization, name: Optimization}
+    - id: programming-dsa
+      name: Programming, Data Structures and Algorithms
+      children:
+        - {id: programming, name: Programming in Python}
+        - {id: data-structures, name: Data structures}
+        - {id: algorithms, name: Algorithms and complexity}
+    - id: database-warehousing
+      name: Database Management and Warehousing
+      children:
+        - {id: er-relational, name: ER model and relational schema}
+        - {id: sql-algebra, name: Relational algebra and SQL}
+        - {id: normalization, name: Normal forms and functional dependencies}
+        - {id: indexing, name: File organization and indexing}
+        - {id: warehousing, name: Data warehousing and transformations}
+    - id: da-machine-learning
+      name: Machine Learning
+    - id: artificial-intelligence
+      name: Artificial Intelligence
+      children:
+        - {id: search, name: Search (informed and uninformed)}
+        - {id: logic, name: Propositional and predicate logic}
+        - {id: probabilistic-reasoning, name: Reasoning under uncertainty}

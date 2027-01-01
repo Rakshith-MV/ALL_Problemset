@@ -19,6 +19,7 @@ import json
 import math
 import re
 import secrets
+import threading
 import time
 from pathlib import Path
 from urllib.parse import urlencode
@@ -43,6 +44,7 @@ MAX_IMAGES_PER_PAGE = 20
 MAX_IMAGE_BYTES = 1_500_000         # after the browser has resized it
 USER_IMAGE_QUOTA = 200 * 1024 * 1024
 SKETCH_WIDTH = 1000                 # logical canvas width; the height grows on request
+SKETCH_STRIP_MIN, SKETCH_STRIP_MAX = 40, 200   # height range of one strip of a printed sketch (see sketch_svg)
 SKETCH_MIN_H, SKETCH_MAX_H = 400, 6000
 # Pen colours by name, so the canvas can follow the light/dark theme. These are
 # the colours used on paper (the print view); the screen uses the theme's.
@@ -129,19 +131,112 @@ def clean_sketch(raw):
     return {"h": h, "strokes": out}
 
 
+SIMPLIFY_TOLERANCE = 0.35
+
+
+def simplify(p, tol=SIMPLIFY_TOLERANCE):
+    """[x, y, x, y, ...] -> the same line with points it doesn't need dropped. Ends always kept."""
+    n = len(p) // 2
+    if n < 3:
+        return list(p)
+    keep = [False] * n
+    keep[0] = keep[-1] = True
+    tol2 = tol * tol
+    stack = [(0, n - 1)]
+    while stack:
+        a, b = stack.pop()
+        ax, ay, bx, by = p[2 * a], p[2 * a + 1], p[2 * b], p[2 * b + 1]
+        dx, dy = bx - ax, by - ay
+        length2 = dx * dx + dy * dy
+        worst, at = -1.0, -1
+        for i in range(a + 1, b):
+            x, y = p[2 * i] - ax, p[2 * i + 1] - ay
+            d2 = (x * x + y * y) if length2 == 0 else (x * dy - y * dx) ** 2 / length2
+            if d2 > worst:
+                worst, at = d2, i
+        if worst > tol2:
+            keep[at] = True
+            stack += [(a, at), (at, b)]
+    return [v for i in range(n) if keep[i] for v in (p[2 * i], p[2 * i + 1])]
+
+
+def pack_sketch(sketch):
+    """A cleaned sketch (absolute "p") -> the stored form (simplified, steps in tenths as "d")."""
+    out = []
+    for s in sketch.get("strokes") or []:
+        t = [round(v * 10) for v in simplify(s["p"])]
+        d = t[:2] + [t[i] - t[i - 2] for i in range(2, len(t))]
+        out.append({"c": s["c"], "w": s["w"], "d": d})
+    return {**sketch, "strokes": out}
+
+
+def unpack_sketch(sketch):
+    """Stored sketch -> absolute "p" coordinates, as the browser and the print view use them."""
+    strokes = (sketch or {}).get("strokes")
+    if not strokes or all("d" not in s for s in strokes):
+        return sketch or {}
+    out = []
+    for s in strokes:
+        if "d" not in s:
+            out.append(s)
+            continue
+        d, p = s["d"], []
+        x, y = 0, 0
+        for i in range(0, len(d), 2):
+            x, y = x + d[i], y + d[i + 1]
+            p += [x / 10, y / 10]
+        out.append({"c": s["c"], "w": s["w"], "p": p})
+    return {**sketch, "strokes": out}
+
+
 def _stroke_path(pts):
-    """SVG path data through the points: quadratic curves via the midpoints, as the browser draws it."""
-    d = [f"M{pts[0]:g} {pts[1]:g}"]
-    for i in range(2, len(pts) - 2, 2):
-        d.append(f"Q{pts[i]:g} {pts[i + 1]:g} {(pts[i] + pts[i + 2]) / 2:g} {(pts[i + 1] + pts[i + 3]) / 2:g}")
-    if len(pts) >= 4:
-        d.append(f"L{pts[-2]:g} {pts[-1]:g}")
+    """SVG path data through the points: quadratic curves via the midpoints, relative steps."""
+    t = [round(v * 10) for v in pts]
+
+    def n(v):
+        return f"{v / 10:g}"
+    d = [f"M{n(t[0])} {n(t[1])}"]
+    cx, cy = t[0], t[1]
+    for i in range(2, len(t) - 2, 2):
+        mx, my = (t[i] + t[i + 2]) // 2, (t[i + 1] + t[i + 3]) // 2
+        d.append(f"q{n(t[i] - cx)} {n(t[i + 1] - cy)} {n(mx - cx)} {n(my - cy)}")
+        cx, cy = mx, my
+    if len(t) >= 4:
+        d.append(f"l{n(t[-2] - cx)} {n(t[-1] - cy)}")
     return "".join(d)
 
 
+def _sketch_cuts(spans, height):
+    """Where to cut a printed sketch into strips: crossing fewest strokes, middle of widest band."""
+    crossing = [0] * (height + 1)
+    for lo, hi in spans:
+        a, b = max(0, int(lo)), min(height, int(hi) + 1)
+        if a < b:
+            crossing[a] += 1
+            crossing[b] -= 1
+    for y in range(1, height + 1):
+        crossing[y] += crossing[y - 1]
+    cuts, top = [], 0
+    while height - top > SKETCH_STRIP_MAX:
+        lo, hi = top + SKETCH_STRIP_MIN, top + SKETCH_STRIP_MAX
+        least = min(crossing[lo:hi + 1])
+        best, run_start, best_len = lo, None, -1
+        for y in range(lo, hi + 2):
+            if y <= hi and crossing[y] == least:
+                run_start = y if run_start is None else run_start
+            elif run_start is not None:
+                if y - run_start > best_len:
+                    best, best_len = (run_start + y - 1) // 2, y - run_start
+                run_start = None
+        cuts.append(best)
+        top = best
+    return cuts
+
+
 def sketch_svg(sketch):
-    """A page's strokes as inline SVG for the print view, cropped to what was drawn."""
-    strokes = (sketch or {}).get("strokes") or []
+    """A page's strokes as inline SVG strips for the print view, cropped to what was drawn."""
+    sketch = unpack_sketch(sketch)
+    strokes = sketch.get("strokes") or []
     if not strokes:
         return Markup("")
     bottom = max(max(s["p"][1::2]) + s["w"] for s in strokes)
@@ -149,12 +244,19 @@ def sketch_svg(sketch):
     paths = []
     for s in strokes:
         pts = s["p"]
-        if len(pts) == 2:       # a single tap: draw a dot
+        if len(pts) == 2:
             pts = pts + [pts[0] + 0.1, pts[1]]
-        paths.append(f'<path d="{_stroke_path(pts)}" stroke="{INKS[s["c"]]}" stroke-width="{s["w"]}"/>')
-    return Markup(f'<svg class="sketch-print" viewBox="0 0 {SKETCH_WIDTH} {height}" fill="none" '
-                  f'stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">'
-                  + "".join(paths) + "</svg>")
+        ys = pts[1::2]
+        paths.append((min(ys) - s["w"], max(ys) + s["w"],
+                      f'<path d="{_stroke_path(pts)}" stroke="{INKS[s["c"]]}" stroke-width="{s["w"]}"/>'))
+    strips = []
+    cuts = _sketch_cuts([(lo, hi) for lo, hi, _ in paths], height)
+    for top, bottom in zip([0] + cuts, cuts + [height]):
+        h = bottom - top
+        inside = "".join(m for lo, hi, m in paths if hi >= top and lo <= top + h)
+        strips.append(f'<svg viewBox="0 {top} {SKETCH_WIDTH} {h}" fill="none" stroke-linecap="round" '
+                      f'stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">{inside}</svg>')
+    return Markup('<div class="sketch-print">' + "".join(strips) + "</div>")
 
 
 def _images(conn, page_id):
@@ -174,7 +276,7 @@ def source_of(conn, pid):
 
 def page_json(conn, page):
     out = {"id": page["id"], "title": page["title"], "body": page["body"],
-           "sketch": page["sketch"] or {}, "updated_at": page["updated_at"],
+           "sketch": unpack_sketch(page["sketch"]), "updated_at": page["updated_at"],
            "images": _images(conn, page["id"])}
     if page["problem_id"] == RUNNING:
         out["from"] = source_of(conn, page.get("from_problem_id"))
@@ -185,6 +287,13 @@ def pages_for(conn, user_id, pid):
     rows = db.query(conn, "note_page", "WHERE user_id = ? AND problem_id = ? ORDER BY position, id",
                     (user_id, pid))
     return [page_json(conn, p) for p in rows]
+
+
+def running_index(conn, user_id):
+    """The running notes as stubs (id, title, updated_at), fetched lazily via GET /api/pages/<id>."""
+    rows = conn.execute("SELECT id, title, updated_at FROM note_page WHERE user_id = ? AND problem_id = ? "
+                        "ORDER BY position, id", (user_id, RUNNING)).fetchall()
+    return [{"id": r["id"], "title": r["title"], "updated_at": r["updated_at"], "stub": True} for r in rows]
 
 
 def notebook_state(conn, pid):
@@ -198,7 +307,7 @@ def notebook_state(conn, pid):
         "loggedIn": True,
         "prefs": prefs,
         "pid": pid,
-        "running": {"pages": pages_for(conn, current_user.id, RUNNING),
+        "running": {"pages": running_index(conn, current_user.id),
                     "createUrl": url_for("notes.create_running"), "limit": MAX_RUNNING_NOTES},
         "pageBase": url_for("notes.page_api", page_id=0)[:-1],
         "imageBase": url_for("notes.delete_image", image_id="x")[:-1],
@@ -281,10 +390,12 @@ def create_running():
                      {"from_problem_id": src})
 
 
-@bp.route("/api/pages/<int:page_id>", methods=["PATCH", "DELETE"])
+@bp.route("/api/pages/<int:page_id>", methods=["GET", "PATCH", "DELETE"])
 @api_login_required
 def page_api(page_id):
     conn, page = _own_page(page_id)
+    if request.method == "GET":
+        return jsonify(page=page_json(conn, page))
     if request.method == "DELETE":
         _delete_image_files(conn, "page_id = ?", (page_id,))
         conn.execute("DELETE FROM note_image WHERE page_id = ?", (page_id,))
@@ -302,7 +413,7 @@ def page_api(page_id):
         if "body" in body:
             changes["body"] = clean_body(body["body"])
         if "sketch" in body:
-            changes["sketch"] = clean_sketch(body["sketch"])
+            changes["sketch"] = pack_sketch(clean_sketch(body["sketch"]))
     except ValueError as e:
         return jsonify(error=str(e)), 400
     if changes:
@@ -412,7 +523,34 @@ def _utc_seconds(text):
     return calendar.timegm(time.strptime(text, "%Y-%m-%d %H:%M:%S"))
 
 
+_history_cache = {}
+_history_lock = threading.Lock()
+HISTORY_CACHE_USERS = 256
+
+
+def _history_version(conn, user_id):
+    a = conn.execute("SELECT COUNT(*), MAX(id) FROM attempt WHERE user_id = ?", (user_id,)).fetchone()
+    m = conn.execute("SELECT COUNT(*), MAX(submitted_at) FROM mock WHERE user_id = ? AND result IS NOT NULL",
+                     (user_id,)).fetchone()
+    return tuple(a) + tuple(m)
+
+
 def attempt_history(conn, user_id):
+    """Cached _attempt_history: rebuilt only when the student has answered something since."""
+    file = next((r["file"] for r in conn.execute("PRAGMA database_list") if r["name"] == "main"), "")
+    key, version = (file, user_id), _history_version(conn, user_id)
+    hit = _history_cache.get(key)
+    if hit is not None and hit[0] == version:
+        return dict(hit[1])
+    history = _attempt_history(conn, user_id)
+    with _history_lock:
+        if len(_history_cache) >= HISTORY_CACHE_USERS:
+            _history_cache.pop(next(iter(_history_cache)))
+        _history_cache[key] = (version, history)
+    return dict(history)
+
+
+def _attempt_history(conn, user_id):
     """{problem_id: {at, response, correct, where, tries, solved}} from practice checks and
     submitted mocks. at/response/correct/where describe the latest answer; at is unix time."""
     out = {}
@@ -443,6 +581,18 @@ def _pages_by_problem(conn, user_id):
     return out
 
 
+def _page_summaries(conn, user_id):
+    """{problem_id: [page summaries]} without loading or decoding full stroke JSON."""
+    out = {}
+    for r in conn.execute(
+            "SELECT problem_id, body, updated_at, "
+            "COALESCE(json_array_length(sketch, '$.strokes'), 0) > 0 AS inked "
+            "FROM note_page WHERE user_id = ? ORDER BY position, id", (user_id,)):
+        out.setdefault(r["problem_id"], []).append(
+            {"body": r["body"] or "", "updated_at": r["updated_at"], "sketch": {"strokes": [1]} if r["inked"] else {}})
+    return out
+
+
 def _problems(conn, ids, subject=None):
     """{id: problem} for those ids that exist, a query per few hundred instead of one per problem;
     only those in subject's papers when given."""
@@ -465,7 +615,7 @@ def index():
     conn = get_db()
     uid = current_user.id
     f = current_filters()
-    pages_by = _pages_by_problem(conn, uid)
+    pages_by = _page_summaries(conn, uid)
     history = attempt_history(conn, uid)
     subject = subjects.current_id()
     problems = _problems(conn, set(pages_by) | set(history), subject)

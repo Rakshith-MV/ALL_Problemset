@@ -2,12 +2,12 @@
 
 import re
 
-from flask import (Blueprint, abort, current_app, redirect, render_template, request,
-                   url_for)
+from flask import (Blueprint, abort, current_app, flash, redirect, render_template, request,
+                   session, url_for)
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from . import analytics, db, settings, subjects
+from . import analytics, community, db, settings, subjects
 from .db import get_db
 from .models import User
 
@@ -51,6 +51,7 @@ def signup():
             row = db.get(conn, "user", user_id)
             settings.adopt_session(conn, row)
             login_user(User(row))
+            session["auth_via"] = "password"
             return redirect(_safe_next(url_for("main.browse")))
     return render_template("signup.html", error=error, email=email, name=name)
 
@@ -72,6 +73,7 @@ def login():
         else:
             settings.adopt_session(conn, row)
             login_user(User(row))
+            session["auth_via"] = "password"
             return redirect(_safe_next(url_for("main.browse")))
     return render_template("login.html", error=error, email=email)
 
@@ -87,6 +89,7 @@ def google_login():
     oauth = current_app.extensions.get("google_oauth")
     if oauth is None:
         abort(404)
+    session["login_next"] = _safe_next("")
     return oauth.google.authorize_redirect(url_for("auth.google_callback", _external=True))
 
 
@@ -100,6 +103,7 @@ def google_callback():
     sub, email = profile["sub"], profile.get("email", "").strip().lower()
 
     conn = get_db()
+    created = False
     row = db.decode("user", conn.execute("SELECT * FROM user WHERE google_sub = ?", (sub,)).fetchone())
     if row is None:
         existing = _find_user_by_email(conn, email) if email else None
@@ -108,13 +112,76 @@ def google_callback():
             row = db.get(conn, "user", existing["id"])
         else:
             user_id = db.insert(conn, "user", {
-                "email": email, "name": profile.get("name"), "password_hash": None, "google_sub": sub,
+                "email": email, "name": (profile.get("name") or "").strip() or None,
+                "password_hash": None, "google_sub": sub,
             })
             row = db.get(conn, "user", user_id)
+            created = True
         conn.commit()
     settings.adopt_session(conn, row)
     login_user(User(row))
-    return redirect(url_for("main.browse"))
+    session["auth_via"] = "google"
+    nxt = session.pop("login_next", "") or url_for("main.browse")
+    if created or not row["name"]:
+        return redirect(url_for("auth.setup", next=nxt))
+    return redirect(nxt)
+
+
+@bp.route("/setup", methods=["GET", "POST"])
+@login_required
+def setup():
+    """Finish an account after Google sign-up: a name and optional password."""
+    nxt = _safe_next(url_for("main.browse"))
+    has_password = bool(current_user.password_hash)
+    error = None
+    name = (current_user.name or "").strip()
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        password = request.form.get("password", "")
+        if not name:
+            error = "Enter your name."
+        elif password and len(password) < MIN_PASSWORD_LEN:
+            error = f"Password must be at least {MIN_PASSWORD_LEN} characters."
+        elif password and password != request.form.get("confirm", ""):
+            error = "The two passwords don't match."
+        else:
+            values = {"name": name}
+            if password:
+                values["password_hash"] = generate_password_hash(password)
+            conn = get_db()
+            db.update(conn, "user", current_user.id, values)
+            conn.commit()
+            return redirect(nxt)
+    return render_template("setup.html", error=error, name=name, next=nxt,
+                           has_password=has_password, min_len=MIN_PASSWORD_LEN)
+
+
+@bp.route("/password", methods=["GET", "POST"])
+@login_required
+def change_password():
+    """Change the password (ask for current password unless signed in via Google)."""
+    if not current_user.password_hash:
+        return redirect(url_for("auth.setup", next=url_for("auth.profile")))
+    need_current = session.get("auth_via") != "google"
+    error = None
+    if request.method == "POST":
+        current = request.form.get("current", "")
+        password = request.form.get("password", "")
+        if need_current and not check_password_hash(current_user.password_hash, current):
+            error = "Your current password is incorrect."
+        elif len(password) < MIN_PASSWORD_LEN:
+            error = f"Password must be at least {MIN_PASSWORD_LEN} characters."
+        elif password != request.form.get("confirm", ""):
+            error = "The two passwords don't match."
+        else:
+            conn = get_db()
+            db.update(conn, "user", current_user.id, {"password_hash": generate_password_hash(password)})
+            conn.commit()
+            flash("Password changed.", "ok")
+            return redirect(url_for("auth.profile"))
+    return render_template("change_password.html", error=error, need_current=need_current,
+                           google=current_app.extensions.get("google_oauth") is not None,
+                           min_len=MIN_PASSWORD_LEN)
 
 
 @bp.get("/profile")
@@ -126,7 +193,9 @@ def profile():
     insights = analytics.topic_insights(conn, current_user.id, subject, history)
     weak, untouched = analytics.recommendations(conn, current_user.id, subject=subject, insights=insights)
     overall, areas = analytics.subject_progress(conn, current_user.id, subject, history)
+    exams = analytics.exam_progress(conn, current_user.id, subject, history)
     advice = analytics.attempt_advice(conn, current_user.id, subject)
+    posts = community.my_posts(conn, current_user.id)
     return render_template("profile.html", insights=insights, weak=weak, untouched=untouched,
-                           overall=overall, subjects=areas, advice=advice,
+                           overall=overall, subjects=areas, exams=exams, advice=advice, posts=posts,
                            timer_on=settings.question_timer() is not None)

@@ -2,10 +2,13 @@
 
 scoring_rules JSON:
     {"verified": bool, "note": str,
-     "by_section": {"A": {"correct": 3, "wrong": -1, "blank": 0}, ...},
+     "by_section": {"A": {"correct": 3, "wrong": -1, "blank": 0, "limit": 15}, ...},
      "by_type":    {"MCQ": {...}, "TF": {...}}}
 A problem's rule is looked up by its source section, then by its type, then
 falls back to the problem's own marks/negative_marks, then to +1/0/0.
+
+"limit" is an "attempt any N" rule (CSIR-UGC NET): only the first N answered questions of the
+section are marked, the rest are not counted, and the section's maximum is N questions' worth.
 """
 
 
@@ -44,11 +47,12 @@ def rule_for(problem, rules):
     rule = rule or (rules.get("by_type") or {}).get(problem["type"])
     if rule:
         return {"correct": rule.get("correct", 1), "wrong": rule.get("wrong", 0),
-                "blank": rule.get("blank", 0)}
+                "blank": rule.get("blank", 0), "limit": rule.get("limit")}
     return {
         "correct": problem.get("marks") if problem.get("marks") is not None else 1,
         "wrong": -(problem.get("negative_marks") or 0),
         "blank": 0,
+        "limit": None,
     }
 
 
@@ -66,19 +70,29 @@ def score_mock(problems, sections, responses, times, rules):
     for sec in sections:
         s = {"id": sec["id"], "name": sec["name"], "score": 0.0, "max": 0.0,
              "correct": 0, "wrong": 0, "blank": 0}
+        limit = rule_for({"type": "", "source": {"section": sec["id"]}}, rules).get("limit")
+        answered = 0
         for pid in sec["problem_ids"]:
             p = problems[pid]
             rule = rule_for({**p, "source": {**(p.get("source") or {}), "section": sec["id"]}}, rules)
             resp = responses.get(pid)
             verdict = grade(p, resp)
             outcome = "blank" if verdict is None else ("correct" if verdict else "wrong")
-            marks = rule[outcome]
+            extra = False
+            if verdict is not None:
+                answered += 1
+                extra = bool(limit) and answered > limit
+                if extra:
+                    outcome = "blank"
+            marks = 0 if extra else rule[outcome]
             t = float(times.get(pid) or 0)
 
             for bucket in (s, total):
                 bucket["score"] += marks
-                bucket["max"] += rule["correct"]
+                bucket["max"] += 0 if limit else rule["correct"]
                 bucket[outcome] += 1
+            if extra:
+                s["extra"] = s.get("extra", 0) + 1
             total["time_sec"] += t
 
             for tid in p.get("topic_ids") or ["untagged"]:
@@ -93,7 +107,12 @@ def score_mock(problems, sections, responses, times, rules):
 
             questions.append({"problem_id": pid, "section": sec["id"], "response": resp,
                               "answer": p["answer"], "outcome": outcome, "marks": marks,
-                              "time_sec": t})
+                              "time_sec": t, **({"extra": True} if extra else {})})
+        if limit:
+            full = min(limit, len(sec["problem_ids"])) * rule_for({"type": "", "source": {"section": sec["id"]}}, rules)["correct"]
+            s["max"] = full
+            s["limit"] = limit
+            total["max"] += full
         by_section.append(s)
 
     for tb in by_topic.values():

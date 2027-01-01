@@ -5,6 +5,8 @@ to any device. Visitors who aren't logged in keep them in their session cookie, 
 those carry over when they sign up or log in to an account that has none yet.
 """
 
+from urllib.parse import urlsplit
+
 from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
@@ -34,6 +36,13 @@ CHOICES = {
         "open": "Always open",
         "closed": "Always closed",
     },
+    "sketch_lines": {               # pixels between the ruled lines on the sketch pad
+        "none": "None",
+        "20": "Close",
+        "24": "Normal",
+        "32": "Wide",
+        "40": "Wider",
+    },
     "timer": {
         "off": "Off",
         "on": "On",
@@ -42,7 +51,7 @@ CHOICES = {
 # time_limit is a number of minutes (0 = no limit), not one of a fixed list of choices; subject
 # is the id of the subject being practised (None until chosen; see app/subjects.py).
 DEFAULTS = {"theme": "system", "notebook_mode": "write", "running_mode": "write",
-            "notebook_open": "remember",
+            "notebook_open": "remember", "sketch_lines": "24",
             "timer": "off", "time_limit": 0, "subject": None}
 MAX_TIME_LIMIT = 180
 TIMER_KEYS = ("timer", "time_limit")        # only for logged-in users
@@ -104,6 +113,14 @@ def adopt_session(conn, user_row):
         conn.commit()
 
 
+def _back_url():
+    """Where the Back link on Settings goes: the page you opened Settings from (kept across saves)."""
+    ref = urlsplit(request.referrer or "")
+    if ref.netloc == request.host and ref.path != url_for("settings.page"):
+        session["settings_back"] = ref.path + (f"?{ref.query}" if ref.query else "")
+    return session.get("settings_back") or url_for("main.home")
+
+
 @bp.route("/settings", methods=["GET", "POST"])
 def page():
     if request.method == "POST":
@@ -114,4 +131,5 @@ def page():
         save(form)
         flash("Settings saved.", "ok")
         return redirect(url_for("settings.page"))
-    return render_template("settings.html", s=current(), choices=CHOICES, max_time_limit=MAX_TIME_LIMIT)
+    return render_template("settings.html", s=current(), choices=CHOICES, max_time_limit=MAX_TIME_LIMIT,
+                           back=_back_url())

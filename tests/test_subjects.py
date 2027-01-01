@@ -107,7 +107,8 @@ def choose(client, sid, **extra):
 def test_subjects_file_lists_the_tifr_subjects_with_unique_topics():
     listed = subjects.read_file(ROOT / "data" / "subjects.yaml")
     assert [s["id"] for s in listed] == ["mathematics", "physics", "chemistry", "biology",
-                                         "computer-science", "data-sciences", "science-education"]
+                                         "computer-science", "data-sciences", "science-education",
+                                         "data-science-ai"]
     tops = [t["id"] for s in listed for t in s["topics"]]
     assert len(tops) == len(set(tops)), "top-level topic ids must be unique across subjects"
     assert all(s["topics"] for s in listed)
@@ -115,10 +116,12 @@ def test_subjects_file_lists_the_tifr_subjects_with_unique_topics():
 
 def test_every_paper_in_data_is_filed_under_a_listed_subject(tmp_path):
     conn = db.connect(tmp_path / "x.db")
+    listed = {s["id"] for s in subjects.read_file(ROOT / "data" / "subjects.yaml")}
     papers.load_topics(conn, ROOT / "data" / "subjects.yaml")
     for path in sorted((ROOT / "data" / "papers").glob("*.md")):
         label = yaml.safe_load(path.read_text(encoding="utf-8").split("---")[1])["subject"]
-        assert subjects.resolve(conn, label) == ("mathematics", False), path.name
+        sid, created = subjects.resolve(conn, label)
+        assert not created and sid in listed, path.name
 
 
 def test_old_topics_file_format_still_loads(tmp_path):
@@ -281,7 +284,7 @@ def test_export_web_keeps_subjects(client, app, tmp_path):
     papers.export_web(db.default_papers_path(app.config["DATABASE"]), out)
     conn = db.connect(tmp_path / "site.db", out)
     assert dict(conn.execute("SELECT id, subject_id FROM paper").fetchall())["phys-test-2030"] == "physics"
-    assert len(conn.execute("SELECT * FROM subject").fetchall()) == 7
+    assert len(conn.execute("SELECT * FROM subject").fetchall()) == 8
     assert conn.execute("SELECT subject_id FROM topic WHERE id = 'classical-mechanics'").fetchone()[0] == "physics"
     assert len(queries.published(conn, "physics")) == 2
 

@@ -103,6 +103,12 @@ def home():
     return render_template("home.html", quotes=QUOTES)
 
 
+@bp.get("/how-it-works")
+def how_it_works():
+    from . import rating
+    return render_template("how_it_works.html", min_answers=rating.MIN_ANSWERS)
+
+
 # ---------------------------------------------------------------- browse + solve
 
 @bp.get("/browse")
@@ -178,7 +184,11 @@ def solve(pid):
     solved = queries.attempt_summary(conn, user_id=user_id, cid=g.cid).get(pid, False)
     if solved:
         timer = None                        # already solved: no clock, nothing to time
+    track = user_id is not None and not solved
     result, error, chosen, time_taken = None, None, [], None
+    if user_id is not None and request.method == "GET":
+        analytics.record_view(conn, user_id, pid)
+        conn.commit()
     if solved and request.method == "GET" and not request.args.get("retry"):
         # Coming back to a solved question shows it solved, with the answer revealed;
         # "Try again" (?retry=1) brings the blank form back.
@@ -192,11 +202,13 @@ def solve(pid):
         if verdict is None:
             error = "Choose an answer before checking."
         else:
-            time_taken = parse_elapsed(request.form) if timer else None
+            time_taken = parse_elapsed(request.form) if track else None
+            hint_used = int(track and request.form.get("hint_used") == "1")
             db.insert(conn, "attempt", {"client_id": g.cid, "user_id": user_id, "problem_id": pid,
-                                        "response": response, "correct": int(verdict), "time_sec": time_taken})
+                                        "response": response, "correct": int(verdict), "time_sec": time_taken,
+                                        "hint_used": hint_used})
             if user_id is not None:
-                analytics.record_attempt(conn, user_id, problem, verdict, time_taken)
+                analytics.record_attempt(conn, user_id, problem, verdict, time_taken, hint_used=bool(hint_used))
             conn.commit()
             result = {"correct": verdict, "answer": problem["answer"]}
 
@@ -209,7 +221,7 @@ def solve(pid):
     paper = db.get(conn, "paper", problem["paper_id"]) if problem["paper_id"] else None
     return render_template(
         "solve.html", p=problem, paper=paper, nav=nav, qs=qs, result=result, error=error,
-        timer=timer, time_taken=time_taken,
+        timer=timer, track=track, time_taken=time_taken,
         chosen=chosen if problem["type"] not in ("NAT", "SA") else [],
         nat_value=(chosen[0] if chosen and problem["type"] in ("NAT", "SA") else None),
         last=({"response": json.loads(last["response"]), "correct": bool(last["correct"])}
@@ -229,10 +241,20 @@ def mock_home():
     blueprints = queries.blueprints_for(queries.load_blueprints(current_app.config["BLUEPRINT_DIR"]).values(),
                                         subject)
     return render_template("mock_home.html", papers=queries.papers_summary(conn, subject),
+                           f={k: [] for k in MULTI_FILTERS},
+                           fv=queries.filter_values(conn, aptitude=False, subject=subject),
+                           custom_defaults={"count": 20, "minutes": 60},
                            blueprints=[{**b, "questions": sum(s["count"] for s in b["sections"])}
                                        for b in blueprints],
                            active=[m for m in history if not m["submitted"]],
                            done=[m for m in history if m["submitted"]])
+
+
+def _whole_number(raw, default):
+    try:
+        return int(float(raw))
+    except (TypeError, ValueError, OverflowError):
+        return default
 
 
 @bp.post("/mock/start")
@@ -240,7 +262,12 @@ def mock_start():
     conn = get_db()
     paper_id, blueprint_id = request.form.get("paper_id"), request.form.get("blueprint_id")
     try:
-        if paper_id:
+        if request.form.get("custom"):
+            spec = queries.build_custom(conn, current_filters(request.form),
+                                        _whole_number(request.form.get("count"), 20),
+                                        _whole_number(request.form.get("minutes"), 60),
+                                        subject=subjects.current_id())
+        elif paper_id:
             spec = queries.build_replay(conn, paper_id)
         else:
             bp_ = queries.load_blueprints(current_app.config["BLUEPRINT_DIR"]).get(blueprint_id or "")
@@ -277,7 +304,9 @@ def mock_session(mid):
         "submitUrl": url_for("main.mock_submit", mid=mid),
         "resultUrl": url_for("main.mock_result", mid=mid),
     }
-    return render_template("mock_session.html", mock=mock, problems=problems, state=state,
+    by_section = (mock["scoring_rules"] or {}).get("by_section") or {}
+    limits = {s["id"]: by_section[s["id"]]["limit"] for s in mock["sections"] if (by_section.get(s["id"]) or {}).get("limit")}
+    return render_template("mock_session.html", mock=mock, problems=problems, state=state, limits=limits,
                            rules_verified=bool((mock["scoring_rules"] or {}).get("verified")))
 
 

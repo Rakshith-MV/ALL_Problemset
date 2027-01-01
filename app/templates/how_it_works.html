@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}How it works · Math Practice{% endblock %}
+{% block content %}
+<style>
+  .hiw { max-width: 760px; margin: 0 auto; line-height: 1.6; }
+  .hiw h1 { font-size: 2rem; margin: 0 0 0.5rem; }
+  .hiw .lede { font-size: 1.1rem; color: var(--muted); margin: 0 0 2rem; }
+  .hiw section { margin: 0 0 2.5rem; }
+  .hiw h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
+  .hiw h3 { font-size: 1.05rem; margin: 1.2rem 0 0.3rem; }
+  .hiw p, .hiw li { color: var(--text); }
+  .hiw ul, .hiw ol { padding-left: 1.3rem; margin: 0.5rem 0; }
+  .hiw li { margin: 0.3rem 0; }
+  .hiw .toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+  .hiw .toc a { display: inline-block; padding: 0.3rem 0.8rem; border: 1px solid var(--border); border-radius: 999px;
+                background: var(--surface); text-decoration: none; color: var(--text); font-size: 0.92rem; }
+  .hiw .toc a:hover { border-color: var(--accent); color: var(--accent); }
+  .hiw .callout { background: var(--accent-soft); border-radius: var(--radius); padding: 1rem 1.2rem; margin: 1rem 0; }
+  .hiw .callout strong { color: var(--accent); }
+  .hiw .steps { counter-reset: step; list-style: none; padding: 0; }
+  .hiw .steps li { counter-increment: step; position: relative; padding-left: 2.4rem; margin: 0.8rem 0; }
+  .hiw .steps li::before { content: counter(step); position: absolute; left: 0; top: 0.05rem; width: 1.7rem; height: 1.7rem;
+                           border-radius: 50%; background: var(--accent); color: var(--accent-text); font-weight: 600;
+                           display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+  .hiw .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-top: 0.8rem; }
+  .hiw .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+               padding: 0.9rem 1rem; box-shadow: var(--shadow); }
+  .hiw .card h3 { margin-top: 0; }
+  .hiw .card p { margin: 0; font-size: 0.95rem; }
+  .hiw .examples { display: grid; gap: 0.5rem; margin: 0.8rem 0; }
+  .hiw .example { display: flex; gap: 0.7rem; align-items: baseline; padding: 0.55rem 0.8rem; border-radius: var(--radius);
+                  background: var(--surface-2); font-size: 0.95rem; }
+  .hiw .example .tag { flex: none; font-weight: 600; min-width: 5.5rem; }
+  .hiw .up { color: var(--bad); } .hiw .down { color: var(--ok); } .hiw .same { color: var(--muted); }
+  .hiw .cta { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+</style>
+
+<article class="hiw">
+  <h1>How this site works</h1>
+  <p class="lede">Past papers from CSIR NET, GATE, TIFR and NBHM, with their official answer keys. You can practise
+    them one question at a time or sit them as timed mock exams. Most of the checking is done by the students who use the site.</p>
+
+  <ul class="toc">
+    <li><a href="#peer-review">Checked by students</a></li>
+    <li><a href="#community">Discussions</a></li>
+    <li><a href="#difficulty">How difficulty is worked out</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#privacy">What stays private</a></li>
+    <li><a href="#contribute">Contribute</a></li>
+  </ul>
+
+  <section id="peer-review">
+    <h2>Checked by the students who use it</h2>
+    <p>Every question is typed in from the official question paper, and its answer comes from the official key.
+      Typing up thousands of questions full of formulas does produce mistakes, though, and official keys are sometimes wrong too.
+      So the site is <strong>mostly reviewed by its own students</strong>:</p>
+    <ul>
+      <li><strong>Report a problem.</strong> Every question has a Report button. You can flag a mistake in the question
+        (a typo, a missing condition, a wrong figure or option), an answer key that looks wrong, or topic tags that
+        are wrong or missing. Each report is read, and the question is fixed for everyone.</li>
+      <li><strong>Discuss it.</strong> Once you have solved a question, you can join its discussion. If a key really is
+        wrong, someone there usually shows why.</li>
+      <li><strong>Your answers set the difficulty.</strong> How hard a question is labelled ends up depending on how
+        students actually do on it. See <a href="#difficulty">below</a>.</li>
+    </ul>
+    <div class="callout"><strong>See something off?</strong> Please report it, even if you're not sure. A report
+      takes ten seconds and saves the next student from going round in circles.</div>
+  </section>
+
+  <section id="community">
+    <h2>Join the discussions</h2>
+    <p>Every question has its own discussion where students post solutions, vote on them and comment.
+      It only opens once you've <strong>solved the question</strong>, either in practice or in a mock, so nobody gets
+      the answer before they've had a go.</p>
+    <ul>
+      <li><strong>Post your solution</strong>, even when one is already there. A different method, a shorter argument
+        or a counterexample nobody else thought of helps more people than you'd expect.</li>
+      <li><strong>Vote</strong> up the explanations that helped you, so the clearest ones rise to the top.</li>
+      <li><strong>Comment</strong> to ask about a step you didn't follow, or to point out a gap.</li>
+      <li><strong>Get notified.</strong> When someone comments on your answer, or replies under an answer you
+        commented on, the bell at the top shows it. Click it to see the comments and jump straight to each one.</li>
+      <li>Write maths the same way as everywhere else on the site, between dollar signs: <code>$\int_0^1 f(x)\,dx$</code>.</li>
+    </ul>
+    <p>Explaining a solution is one of the best ways to check you really understand it. Posting also
+      makes the site better for everyone who comes after you.</p>
+  </section>
+
+  <section id="difficulty">
+    <h2>How difficulty is worked out</h2>
+    <p>Each question is labelled <strong>Easy</strong>, <strong>Medium</strong> or <strong>Hard</strong>.
+      Labels start from a careful first guess, then follow how students actually do.</p>
+
+    <h3>The starting label</h3>
+    <p>Before anyone has answered a question, its label comes from the paper itself. For GATE that means its marks
+      and section: General Aptitude counts as easy, a 1-mark Maths question as medium, and 2-mark questions as hard.
+      Numerical-answer and multiple-select questions move up a level, because you can't guess them.
+      Questions from the other exams were rated individually.</p>
+
+    <h3>Then your answers take over</h3>
+    <p>Every student gets a hidden <strong>strength</strong> score and every question a hidden <strong>difficulty</strong> score,
+      on the same scale. From the two, the site predicts how likely you are to get a question right.
+      After each answer, both scores move according to how surprising the result was:</p>
+    <div class="examples">
+      <div class="example"><span class="tag same">Expected</span><span>A strong student gets it right. That tells us
+        little, so the difficulty barely moves.</span></div>
+      <div class="example"><span class="tag down">Easier</span><span>A student who usually struggles gets it right.
+        The question is probably easier than we thought.</span></div>
+      <div class="example"><span class="tag up">Harder</span><span>A strong student gets it wrong. The question is
+        probably harder than we thought.</span></div>
+    </div>
+    <p>It works much like the ratings in chess: who you beat matters as much as whether you win. Your own strength
+      goes up when you solve questions that others find hard.</p>
+
+    <h3>Kept fair and steady</h3>
+    <ol class="steps">
+      <li><strong>The label doesn't change until {{ min_answers }} students have answered.</strong> Before that, you
+        see the starting label, so a few lucky or unlucky answers can't relabel a question.</li>
+      <li><strong>After that, it only changes when the evidence is clear.</strong> A question sitting near the line
+        between two levels keeps its label instead of flipping back and forth.</li>
+      <li><strong>Only your first answer counts.</strong> Coming back to try again doesn't count twice, and nor
+        does a question you meet again in a mock.</li>
+      <li><strong>Lucky guesses count for less.</strong> A four-option multiple-choice question can be guessed right a
+        quarter of the time, so a right answer there says less than a right numerical answer.</li>
+      <li><strong>Hints and rushed answers count half.</strong> So does a wrong answer given in a few seconds, since it
+        was probably a guess.</li>
+      <li><strong>New students count for less at first.</strong> Until we've seen a few of your answers, we don't know
+        how strong you are, so your answers move a question's difficulty less.</li>
+    </ol>
+    <p>Only signed-in students' answers are counted.</p>
+  </section>
+
+  <section id="features">
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card"><h3>Problem bank</h3>
+        <p>Filter by exam, year, topic, question type, difficulty, and solved or unsolved. Ctrl-click to pick several
+          values at once. Previous and Next follow your filters.</p></div>
+      <div class="card"><h3>Mock exams</h3>
+        <p>Sit a real past paper with its official time limit and marking scheme, negative marks included, or build
+          a mixed mock from the topics you choose. Results show your score section by section.</p></div>
+      <div class="card"><h3>Notifications</h3>
+        <p>The bell at the top counts new comments on your answers, and replies in discussions you've joined.
+          An empty list shows the empty set: nothing new.</p></div>
+      <div class="card"><h3>Bookmarks</h3>
+        <p>Flag any question to come back to, with a short note to yourself ("revisit after compactness").
+          They're all on <em>My bookmarks</em>, one click from the question.</p></div>
+      <div class="card"><h3>Notebook</h3>
+        <p>A private scratch pad beside every question: type with maths, sketch with a pen or finger on a ruled pad,
+          paste images. <em>Running notes</em> collect the results you want to remember across questions.</p></div>
+      <div class="card"><h3>Download your notes</h3>
+        <p>Every notebook has a print view. Use your browser's <em>Print → Save as PDF</em> to download your working
+          and running notes as a PDF to revise from offline.</p></div>
+      <div class="card"><h3>Your progress</h3>
+        <p>Your profile shows accuracy and mastery by topic, weighted by difficulty. It also shows which topics are
+          weak, whether you're improving, and pace notes such as answers that were rushed or slow.</p></div>
+      <div class="card"><h3>Question timer</h3>
+        <p>Turn on a visible clock per question in Settings to practise under exam pressure. Your time is
+          recorded either way, for your pace notes.</p></div>
+      <div class="card"><h3>Settings</h3>
+        <p>Light or dark theme, notebook text or sketch mode, line spacing on the sketch pad, and the timer.
+          They follow your account to any device.</p></div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2>What stays private</h2>
+    <ul>
+      <li>Your notebooks, running notes and bookmarks are only ever shown to you.</li>
+      <li>Your strength score is used only to work out question difficulty, and nobody else sees it.</li>
+      <li>Visitors who aren't signed in aren't tracked. Their answers don't count towards difficulty.</li>
+      <li>Discussion posts and votes are public to everyone who has solved that question.</li>
+    </ul>
+    <div class="cta">
+      <a href="{{ url_for('main.browse') }}" class="button primary">Start solving</a>
+      {% if not current_user.is_authenticated %}<a href="{{ url_for('auth.signup') }}" class="button">Sign up to join the discussions</a>{% endif %}
+    </div>
+  </section>
+
+  <section id="contribute">
+    <h2>Want to contribute?</h2>
+    <p>Typing up a paper, checking answer keys, writing solutions, suggesting a feature: help of every kind is
+      welcome. If you'd like to contribute, send an email to
+      <a href="mailto:werakshith@gmail.com?subject=Contributing%20to%20Math%20Practice">werakshith@gmail.com</a>.</p>
+  </section>
+</article>
+{% endblock %}

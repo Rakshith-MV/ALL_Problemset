@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Site stats · Review · Math Practice{% endblock %}
+
+{% macro span(sec) -%}
+  {%- set sec = sec or 0 -%}
+  {%- if sec < 60 %}{{ sec|round|int }} s
+  {%- elif sec < 3600 %}{{ (sec / 60)|round|int }} min
+  {%- else %}{{ '%.1f'|format(sec / 3600) }} h{% endif -%}
+{%- endmacro %}
+{% macro pct(x) %}{{ '—' if x is none else ((x * 100)|round|int ~ '%') }}{% endmacro %}
+{% macro tile(value, label, of=none) %}
+  <div class="stat"><span class="stat-value">{{ value }}{% if of %}<span class="stat-of"> {{ of }}</span>{% endif %}</span>
+    <span class="stat-label">{{ label }}</span></div>
+{% endmacro %}
+
+{# A single-series column chart: bars from the baseline, the peak labelled, a tooltip on each bar. #}
+{% macro columns(rows, key, label, tip, axis) %}
+  {% set peak = rows|map(attribute=key)|max or 0 %}
+  <figure class="colchart">
+    <figcaption><strong>{{ label }}</strong> <span class="small muted">· peak {{ peak }}</span></figcaption>
+    <div class="colchart-plot" role="img" aria-label="{{ label }}, peak {{ peak }}">
+      {% for r in rows %}
+        <span class="col" title="{{ tip(r) }}" data-tip="{{ tip(r) }}">
+          <span style="height: {{ (100 * r[key] / peak) if peak else 0 }}%"></span></span>
+      {% endfor %}
+    </div>
+    <div class="colchart-axis small muted"><span>{{ axis(rows[0]) }}</span><span>{{ axis(rows[-1]) }}</span></div>
+  </figure>
+{% endmacro %}
+
+{% macro day_tip(r) %}{{ r.day }}: {{ r.people }} people, {{ r.visitors }} browsers, {{ r.visits }} visits, {{ r.pages }} pages, {{ span(r.active_sec) }}{% endmacro %}
+{% macro day_axis(r) %}{{ r.day[5:] }}{% endmacro %}
+{% macro answers_tip(r) %}{{ r.day }}: {{ r.answers }} answers, {{ r.signups }} sign-ups{% endmacro %}
+{% macro hour_tip(r) %}{{ '%02d:00'|format(r.hour) }}–{{ '%02d:59'|format(r.hour) }} IST: {{ r.visits }} visits{% endmacro %}
+{% macro hour_axis(r) %}{{ '%02d:00'|format(r.hour) }}{% endmacro %}
+
+{% macro ranked(rows, key, count, head, blank='') %}
+  {% if rows %}
+    {% set top = rows|map(attribute=count)|max %}
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>{{ head }}</th></tr></thead>
+      <tbody>{% for r in rows %}<tr><td class="wrap">{{ r[key] or blank }}</td>
+        <td><span class="bar-cell"><span class="bar"><span style="width: {{ 100 * r[count] / top }}%"></span></span>{{ r[count] }}</span></td></tr>{% endfor %}</tbody>
+    </table></div>
+  {% else %}<p class="empty">Nothing yet.</p>{% endif %}
+{% endmacro %}
+
+{% block content %}
+{% set t, u, p, c = s.traffic, s.users, s.practice, s.community %}
+{% set act, mix = s.active, s.device_mix %}
+<div class="review site-stats">
+  <div class="page-head">
+    <h1>Site stats</h1>
+    <p class="muted"><a href="{{ url_for('main.review') }}" class="back-arrow" title="Review" aria-label="Back to Review">←</a> · Days in India time. Visits by you while logged in to Review, and by bots, aren't counted.</p>
+  </div>
+
+  <div class="segmented" role="group" aria-label="Period">
+    {% for k in ranges %}
+      <a href="{{ url_for('sitestats.page', range=k) }}" class="{{ 'active' if range_key == k }}">{{ 'All time' if k == 'all' else 'Last ' ~ k ~ ' days' }}</a>
+    {% endfor %}
+  </div>
+
+  <h2>Traffic</h2>
+  {% if s.tracked_from %}<p class="small muted">Visits and time on site are counted from {{ s.tracked_from|ist }}; the
+    other sections go back to the start.</p>{% endif %}
+  <p class="small muted">A person is a logged-in account (on every browser it has used, before and after
+    logging in), or a browser that has never logged in. So one student on a phone and a laptop counts once,
+    but someone who never logs in still counts once per browser and again after clearing cookies.</p>
+  <h3>Active people right now</h3>
+  <p class="small muted">The same whatever period is picked above.</p>
+  <div class="score-row">
+    {{ tile(act.dau, 'Today') }}
+    {{ tile(act.wau, 'Last 7 days') }}
+    {{ tile(act.mau, 'Last 30 days') }}
+    {{ tile('%.1f'|format(act.avg_daily), 'On an average day (last 30)') }}
+    {{ tile(pct(act.stickiness), 'Stickiness (average day ÷ 30 days)') }}
+  </div>
+
+  <h3>In this period</h3>
+  <div class="score-row">
+    {{ tile(t.people, 'People') }}
+    {{ tile(t.anonymous, 'Of them never logged in (browsers)') }}
+    {{ tile(t.visitors, 'Browsers') }}
+    {{ tile(t.visits, 'Visits') }}
+    {{ tile(t.pages, 'Page views') }}
+    {{ tile(span(t.active_sec), 'Total time on site') }}
+    {{ tile(span(t.median_sec) if t.median_sec else '—', 'Median time per visit') }}
+    {{ tile('%.1f'|format(t.pages_per_visit) if t.pages_per_visit else '—', 'Pages per visit') }}
+    {{ tile(pct(t.bounce), 'Left after one page') }}
+    {{ tile(t.returning, 'Returning visitors') }}
+    {{ tile(t.members, 'Logged-in visitors') }}
+    {{ tile(t.live, 'Here now (5 min)') }}
+  </div>
+
+  {% if s.daily|length > 1 %}
+    <div class="chart-pair">
+      {{ columns(s.daily, 'people', 'People per day', day_tip, day_axis) }}
+      {{ columns(s.daily, 'answers', 'Answers per day', answers_tip, day_axis) }}
+    </div>
+  {% endif %}
+  {{ columns(s.hours, 'visits', 'Visits by hour of day (IST)', hour_tip, hour_axis) }}
+
+  <details class="stats-table">
+    <summary>Day by day</summary>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Day</th><th>People</th><th>Browsers</th><th>Visits</th><th>Pages</th><th>Time</th><th>Answers</th><th>Sign-ups</th></tr></thead>
+      <tbody>{% for r in s.daily|reverse %}<tr><td>{{ r.day }}</td><td>{{ r.people }}</td><td>{{ r.visitors }}</td><td>{{ r.visits }}</td><td>{{ r.pages }}</td>
+        <td>{{ span(r.active_sec) }}</td><td>{{ r.answers }}</td><td>{{ r.signups }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+
+  <div class="stats-grid">
+    <section>
+      <h3>Most viewed pages</h3>
+      {{ ranked(s.pages, 'page', 'views', 'Views') }}
+    </section>
+    <section>
+      <h3>Where visits start</h3>
+      {{ ranked(s.entries, 'page', 'visits', 'Visits') }}
+    </section>
+    <section>
+      <h3>Referrers</h3>
+      {{ ranked(s.referrers, 'host', 'visits', 'Visits', blank='Direct or unknown') }}
+    </section>
+    <section>
+      <h3>Devices</h3>
+      {% if s.devices %}
+        {% set top = s.devices|map(attribute='people')|max %}
+        <div class="table-wrap"><table>
+          <thead><tr><th></th><th>People</th><th>Browsers</th><th>Visits</th></tr></thead>
+          <tbody>{% for r in s.devices %}<tr><td class="wrap">{{ r.device or 'Unknown' }}</td>
+            <td><span class="bar-cell"><span class="bar"><span style="width: {{ 100 * r.people / top }}%"></span></span>{{ r.people }}</span></td>
+            <td>{{ r.browsers }}</td><td>{{ r.visits }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        <p class="small muted">A person on a phone and a laptop is counted under both.</p>
+      {% else %}<p class="empty">Nothing yet.</p>{% endif %}
+    </section>
+    <section>
+      <h3>Devices per logged-in person</h3>
+      {% if mix.users %}
+        <div class="score-row">
+          {{ tile('%.1f'|format(mix.browsers_per_user), 'Browsers each') }}
+          {{ tile(mix.multi_browser, 'On 2+ browsers', 'of ' ~ mix.users) }}
+          {{ tile(mix.multi_kind, 'On 2+ kinds of device', 'of ' ~ mix.users) }}
+        </div>
+        {{ ranked(mix.combos, 'combo', 'people', 'People') }}
+      {% else %}<p class="empty">No logged-in visits in this period.</p>{% endif %}
+    </section>
+  </div>
+
+  <h2>Accounts</h2>
+  <div class="score-row">
+    {{ tile(u.total, 'Accounts') }}
+    {{ tile(u.new, 'New in this period') }}
+    {{ tile(u.google, 'With Google sign-in') }}
+    {{ tile(u.password, 'With a password') }}
+  </div>
+
+  <h2>Practice</h2>
+  <div class="score-row">
+    {{ tile(p.answers, 'Answers') }}
+    {{ tile(p.people, 'People answering') }}
+    {{ tile(p.students, 'Of them logged in') }}
+    {{ tile(pct(p.accuracy), 'Answered right') }}
+    {{ tile(pct(p.hint_rate), 'Opened the hint') }}
+    {{ tile(span(p.solve_sec), 'Time on questions') }}
+    {{ tile(p.mocks_finished, 'Mocks finished', 'of ' ~ p.mocks_started) }}
+    {{ tile(p.mocks_auto, 'Auto-submitted at time-up') }}
+    {{ tile(p.mocks_generated, 'Generated mocks started') }}
+    {{ tile(span(p.mock_sec), 'Time in mocks') }}
+  </div>
+
+  <div class="stats-grid">
+    <section>
+      <h3>Most answered questions</h3>
+      {% if s.questions %}<div class="table-wrap"><table>
+        <thead><tr><th>Question</th><th>Answers</th><th>Right</th><th>Avg time</th></tr></thead>
+        <tbody>{% for q in s.questions %}<tr>
+          <td><a href="{{ url_for('main.solve', pid=q.problem_id) }}">{{ q.label }}</a></td><td>{{ q.answers }}</td>
+          <td>{{ pct(q.accuracy) }}</td><td>{{ q.avg_sec|duration if q.avg_sec else '—' }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p class="empty">No answers yet.</p>{% endif %}
+    </section>
+    <section>
+      <h3>Opened but never answered</h3>
+      <p class="small muted">Logged-in students who looked at a question and left it.</p>
+      {% if s.given_up %}<div class="table-wrap"><table>
+        <thead><tr><th>Question</th><th>Students</th></tr></thead>
+        <tbody>{% for q in s.given_up %}<tr>
+          <td><a href="{{ url_for('main.solve', pid=q.problem_id) }}">{{ q.label }}</a></td><td>{{ q.students }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p class="empty">None.</p>{% endif %}
+    </section>
+    <section>
+      <h3>Papers</h3>
+      {% if s.papers %}<div class="table-wrap"><table>
+        <thead><tr><th>Paper</th><th>Answers</th><th>Right</th><th>Students</th></tr></thead>
+        <tbody>{% for r in s.papers %}<tr><td>{{ r.title }}</td><td>{{ r.answers }}</td><td>{{ pct(r.accuracy) }}</td>
+          <td>{{ r.students }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p class="empty">No answers yet.</p>{% endif %}
+    </section>
+    <section>
+      <h3>Most active students</h3>
+      {% if s.students %}<div class="table-wrap"><table>
+        <thead><tr><th>Student</th><th>On questions</th><th>In mocks</th><th>On site</th><th>Answers</th><th>Mocks</th></tr></thead>
+        <tbody>{% for r in s.students %}<tr><td title="{{ r.email }}">{{ r.name }}</td><td>{{ span(r.solve_sec) }}</td>
+          <td>{{ span(r.mock_sec) }}</td><td>{{ span(r.active_sec) }}</td>
+          <td>{{ r.answers }}</td><td>{{ r.mocks }}</td></tr>{% endfor %}</tbody>
+      </table></div>{% else %}<p class="empty">No activity yet.</p>{% endif %}
+    </section>
+  </div>
+
+  <h2>Community and tools</h2>
+  <div class="score-row">
+    {{ tile(c.answers, 'Discussion answers') }}
+    {{ tile(c.comments, 'Comments') }}
+    {{ tile(c.posters, 'People posting') }}
+    {{ tile(c.votes, 'Votes (all time)') }}
+    {{ tile(c.reports, 'Question reports') }}
+    {{ tile(c.note_pages, 'Notebook pages added') }}
+    {{ tile(c.note_users, 'People using notebooks') }}
+    {{ tile(c.bookmarks, 'Bookmarks added') }}
+  </div>
+
+  <p class="small muted stats-foot">Raw numbers: <a href="{{ url_for('sitestats.page', range=range_key, format='json') }}">JSON</a>.
+    On the server: <code>flask --app app stats --days 30</code>.</p>
+</div>
+{% endblock %}

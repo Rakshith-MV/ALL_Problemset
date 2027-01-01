@@ -8,8 +8,8 @@ their own posts; a Review admin (session["admin"]) can read any thread and delet
 any post. Bodies use the same $maths$ text as the paper files.
 """
 
-from flask import Blueprint, abort, flash, jsonify, redirect, request, session, url_for
-from flask_login import current_user
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, session, url_for
+from flask_login import current_user, login_required
 
 from . import db, queries
 from .db import get_db
@@ -215,3 +215,104 @@ def delete(post_id):
     conn.execute("UPDATE thread_post SET deleted = 1, body = '', updated_at = ? WHERE id = ?", (_now(), post_id))
     conn.commit()
     return _done(pid, "community", deleted=True)
+
+
+# ---------------------------------------------------------------- notifications
+
+NOTIFY_LIMIT = 50
+_FOR_ME = ("FROM thread_post c JOIN thread_post a ON a.id = c.parent_id JOIN user u ON u.id = c.user_id "
+           "WHERE a.deleted = 0 AND c.deleted = 0 AND c.user_id != :me "
+           "AND (a.user_id = :me OR EXISTS (SELECT 1 FROM thread_post m WHERE m.parent_id = a.id "
+           "AND m.user_id = :me AND m.deleted = 0 AND m.id < c.id))")
+
+
+def _seen_at(conn, user_id):
+    row = conn.execute("SELECT seen_at FROM notification_seen WHERE user_id = ?", (user_id,)).fetchone()
+    return row["seen_at"] if row else ""
+
+
+def unread_count(conn, user_id):
+    return conn.execute(f"SELECT COUNT(*) {_FOR_ME} AND c.created_at > :seen",
+                        {"me": user_id, "seen": _seen_at(conn, user_id)}).fetchone()[0]
+
+
+def notifications(conn, user_id):
+    from . import source_label
+    seen = _seen_at(conn, user_id)
+    rows = conn.execute(
+        f"SELECT c.id, c.problem_id, c.body, c.created_at, c.user_id, u.name, a.body AS answer_body, "
+        f"a.user_id = :me AS on_mine {_FOR_ME} ORDER BY c.created_at DESC, c.id DESC LIMIT :limit",
+        {"me": user_id, "limit": NOTIFY_LIMIT}).fetchall()
+    out = []
+    for r in rows:
+        problem = db.get(conn, "problem", r["problem_id"])
+        if problem is None:
+            continue
+        out.append({"who": author_name(r), "problem": source_label(problem), "snippet": snippet(r["body"]),
+                    "answer": snippet(r["answer_body"]), "created_at": r["created_at"],
+                    "on_mine": bool(r["on_mine"]), "unread": r["created_at"] > seen,
+                    "url": url_for("main.solve", pid=r["problem_id"]) + f"#post-{r['id']}"})
+    return out
+
+
+def mark_seen(conn, user_id):
+    conn.execute("INSERT INTO notification_seen (user_id, seen_at) VALUES (?, ?) "
+                 "ON CONFLICT(user_id) DO UPDATE SET seen_at = excluded.seen_at", (user_id, _now()))
+
+
+@bp.get("/notifications")
+@login_required
+def notifications_page():
+    conn = get_db()
+    items = notifications(conn, current_user.id)
+    mark_seen(conn, current_user.id)
+    conn.commit()
+    return render_template("notifications.html", items=items)
+
+
+def header_state():
+    """For base.html: the unread count on the header's bell (logged-in students only)."""
+    if not current_user.is_authenticated:
+        return {}
+    try:
+        return {"unread_notifications": unread_count(get_db(), current_user.id)}
+    except Exception:
+        return {}
+
+
+SNIPPET = 160
+
+
+def snippet(body):
+    """The start of a post for a list, cut so it never ends inside a $maths$ span."""
+    from .mathrender import MATH_RE
+    text = " ".join(body.split())
+    if len(text) <= SNIPPET:
+        return text
+    cut = SNIPPET
+    for m in MATH_RE.finditer(text):
+        if m.start() < cut < m.end():
+            cut = m.start()
+            break
+    return text[:cut].rstrip() + " …"
+
+
+def my_posts(conn, user_id):
+    """The profile's list of a student's own answers and comments, newest first."""
+    from . import source_label
+    rows = conn.execute(
+        "SELECT p.*, COALESCE((SELECT SUM(value) FROM thread_vote v WHERE v.post_id = p.id), 0) AS score, "
+        "(SELECT COUNT(*) FROM thread_post c WHERE c.parent_id = p.id AND c.deleted = 0) AS replies "
+        "FROM thread_post p WHERE p.user_id = ? AND p.deleted = 0 ORDER BY p.created_at DESC, p.id DESC",
+        (user_id,)).fetchall()
+    posts = []
+    for r in rows:
+        problem = db.get(conn, "problem", r["problem_id"])
+        if problem is None:
+            continue
+        posts.append({"id": r["id"], "kind": "answer" if r["parent_id"] is None else "comment",
+                      "problem": source_label(problem), "snippet": snippet(r["body"]),
+                      "url": url_for("main.solve", pid=r["problem_id"]) + f"#post-{r['id']}",
+                      "score": r["score"], "replies": r["replies"], "created_at": r["created_at"],
+                      "edited": r["updated_at"] != r["created_at"]})
+    return posts
